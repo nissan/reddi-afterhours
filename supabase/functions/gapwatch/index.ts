@@ -1,6 +1,9 @@
 // GapWatch backend (issue #4): CoinGecko proxy and scanner. Deno, Supabase Edge Functions.
 // The CoinGecko key exists only here, as a function secret; the APK never sees it.
 import postgres from 'npm:postgres@3.4.5'
+import { createSolanaRpc } from 'npm:@solana/kit@8.5.0'
+import { hasSeekerGenesisToken } from 'npm:@solana-mobile/skr-genesis-token@1.0.1'
+import { fastScanDue, tierFor, type Tier } from '../_shared/tier.ts'
 import { verifySignIn, type SignedSession } from '../_shared/siws.ts'
 
 import {
@@ -75,6 +78,26 @@ async function scan(): Promise<Response> {
   return json({ ok: true, stocks: r.quotes.stocks.length, warnings: r.warnings, coingeckoCalls: calls })
 }
 
+// Mainnet, read-only: the Genesis Token lives on mainnet even when the judge's wallet flow is devnet.
+const mainnetRpc = createSolanaRpc(env('SOLANA_MAINNET_RPC_URL') || 'https://api.mainnet-beta.solana.com')
+
+/** Never blocks a save: a failed lookup keeps the standard tier and says so. */
+async function tierOf(wallet: string): Promise<{ tier: Tier; tierCheck: 'ok' | 'failed' }> {
+  try {
+    return { tier: tierFor(await hasSeekerGenesisToken(mainnetRpc as never, wallet as never)), tierCheck: 'ok' }
+  } catch {
+    return { tier: 'standard', tierCheck: 'failed' }
+  }
+}
+
+/** Called every minute by the fast cron; scans only for Genesis watchers and a stale board. */
+async function fastScan(): Promise<Response> {
+  const [{ n }] = await sql`select count(*)::int as n from gapwatch.watchlists where tier = 'genesis'`
+  const [row] = await sql`select scanned_at from gapwatch.board where id = 1`
+  if (!fastScanDue(n, row ? new Date(row.scanned_at) : null, new Date())) return json({ ok: true, skipped: true })
+  return await scan()
+}
+
 const STOCK_IDS = new Set(['tesla', 'nvidia', 'apple'])
 
 /** Thresholds and stocks from the app, bounded so a bad client cannot store nonsense. */
@@ -106,10 +129,12 @@ async function saveWatchlist(req: Request): Promise<Response> {
   if (!v.ok) return json({ error: `sign-in rejected: ${v.reason}` }, 401)
   const w = cleanWatchlist(body)
   if (!w) return json({ error: 'invalid thresholds or stocks' }, 400)
-  await sql`insert into gapwatch.watchlists (wallet, thresholds, stocks, updated_at)
-            values (${v.address}, ${sql.json(w.thresholds as never)}, ${w.stocks}, now())
-            on conflict (wallet) do update set thresholds = excluded.thresholds, stocks = excluded.stocks, updated_at = now()`
-  return json({ ok: true, wallet: v.address, ...w })
+  const t = await tierOf(v.address)
+  await sql`insert into gapwatch.watchlists (wallet, thresholds, stocks, tier, updated_at)
+            values (${v.address}, ${sql.json(w.thresholds as never)}, ${w.stocks}, ${t.tier}, now())
+            on conflict (wallet) do update set thresholds = excluded.thresholds, stocks = excluded.stocks,
+              tier = excluded.tier, updated_at = now()`
+  return json({ ok: true, wallet: v.address, ...w, ...t })
 }
 
 Deno.serve(async (req) => {
@@ -123,7 +148,7 @@ Deno.serve(async (req) => {
     if (req.method === 'POST' && route === '/scan') {
       const secret = env('CRON_SECRET')
       if (!secret || req.headers.get('x-gapwatch-cron') !== secret) return json({ error: 'forbidden' }, 403)
-      return await scan()
+      return new URL(req.url).searchParams.get('fast') === '1' ? await fastScan() : await scan()
     }
     if (req.method === 'POST' && route === '/watchlist') return await saveWatchlist(req)
     return json({ error: 'not found' }, 404)
