@@ -1,11 +1,6 @@
-# Add files here to ignore them from prettier formatting
-/.expo
-/android
-/coverage
-/dist
-/ios
-/tmp
-pnpm-lock.yaml
-.agents
-agent
+# Generated or contract-owned files keep their own formatting
+docs/
+planning/
+handoff/
+*.md
 src/uniwind-types.d.ts
