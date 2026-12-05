@@ -394,7 +394,8 @@
         "eslint.config.js",
         ".github/workflows/*",
         "planning/intake.json",
-        "docs/DECISIONS.md"
+        "docs/DECISIONS.md",
+        ".prettierignore"
       ]
     },
     {
