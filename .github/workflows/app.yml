@@ -41,7 +41,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
       - run: npm ci
       - name: Generate the native Android project
         run: npx expo prebuild -p android --no-install
