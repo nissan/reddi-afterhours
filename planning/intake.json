@@ -36,7 +36,7 @@
           "ask": "alert-app",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "ab3afcdfbbaebed5f11c46572cc6fa8bddb4a22b0a4f80faffbe757dc60c77eb"
+          "body_sha256": "f9cc9cb3ec9401465aff3b90c10306d65e1162f9d70c8f5df802d95215c61659"
         },
         {
           "ask": "template-repo",
@@ -48,7 +48,7 @@
           "ask": "coingecko-core",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
-          "body_sha256": "e49a594afd3aa54d2411e5b2e5ad081d38f9d312d6aba8f22003fceb04e30f89"
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
         },
         {
           "ask": "phone-speed",
@@ -60,13 +60,13 @@
           "ask": "plan-issues",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "ab3afcdfbbaebed5f11c46572cc6fa8bddb4a22b0a4f80faffbe757dc60c77eb"
+          "body_sha256": "f9cc9cb3ec9401465aff3b90c10306d65e1162f9d70c8f5df802d95215c61659"
         },
         {
           "ask": "push-provider",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/7",
-          "body_sha256": "1847ba8fd82446ea6b3d0039ef4048ed5cb176ea422f3c2147c527b24ad74c3c"
+          "body_sha256": "ae83b376b2cb76b189bc638438251110570abc7f2ef2740b6bef62cb52ca6683"
         }
       ],
       "state": "working",
@@ -102,13 +102,13 @@
           "ask": "backing-question",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
-          "body_sha256": "e49a594afd3aa54d2411e5b2e5ad081d38f9d312d6aba8f22003fceb04e30f89"
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
         },
         {
           "ask": "pitch-why",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "ab3afcdfbbaebed5f11c46572cc6fa8bddb4a22b0a4f80faffbe757dc60c77eb"
+          "body_sha256": "f9cc9cb3ec9401465aff3b90c10306d65e1162f9d70c8f5df802d95215c61659"
         }
       ],
       "state": "working",
@@ -134,7 +134,7 @@
           "ask": "issuer-terms",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "ab3afcdfbbaebed5f11c46572cc6fa8bddb4a22b0a4f80faffbe757dc60c77eb"
+          "body_sha256": "f9cc9cb3ec9401465aff3b90c10306d65e1162f9d70c8f5df802d95215c61659"
         }
       ],
       "state": "working",
@@ -143,6 +143,63 @@
       "owned_paths": [
         "docs/PITCH.md",
         "planning/intake.json"
+      ]
+    },
+    {
+      "id": "2026-12-05-integrate-terms-and-judging",
+      "source": "Nissan in the ReddiREDD project thread, 5 Dec 2026 18:33 AEDT: integrate this into our plan (the Backpack and Securitize issuer findings). The coordinator added the judging fit checklist points for GapWatch: execution first (signed APK with wallet sign-in), fair-value bands instead of buy ranges (Bitquery weekend study), drift story only in this entry, Seeker bonuses, judging criteria.",
+      "asks": [
+        {
+          "id": "issuer-terms-plan",
+          "summary": "Integrate the four issuers' redemption terms and the market-closed state into the plan"
+        },
+        {
+          "id": "execution-first",
+          "summary": "Bring the signed APK with wallet sign-in forward"
+        },
+        {
+          "id": "fair-value-band",
+          "summary": "Reframe buy ranges as user-set fair-value bands, citing the Bitquery weekend study"
+        },
+        {
+          "id": "drift-story-here",
+          "summary": "Keep the after-hours drift story in this entry only"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "issuer-terms-plan",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
+        },
+        {
+          "ask": "execution-first",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/10",
+          "body_sha256": "f7c284d67d354fce00b9576df8d8e2e2bb97dec03383c54fc0cfda3e867a1219"
+        },
+        {
+          "ask": "fair-value-band",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/6",
+          "body_sha256": "ba983293e0fdea0a16429a41d7fb141d35e3cd732ab1873bb917b1fbdc35e447"
+        },
+        {
+          "ask": "drift-story-here",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "f9cc9cb3ec9401465aff3b90c10306d65e1162f9d70c8f5df802d95215c61659"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-gfn4nc",
+      "owned_paths": [
+        "docs/PITCH.md",
+        "docs/issues/*",
+        "planning/*",
+        "handoff/*"
       ]
     }
   ]

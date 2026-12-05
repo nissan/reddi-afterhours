@@ -12,7 +12,8 @@ Read [AGENTS.md](../AGENTS.md), run `python3 -B scripts/check.py`, then open [tr
 |---|---|---|
 | 1 | [#2](https://github.com/nissan/reddi-afterhours/issues/2) CI and dev build | Owner confirms scenarios; add the APK workflow; run `npx solana-mobile@latest doctor` on the Mac. |
 | 2 | [#3](https://github.com/nissan/reddi-afterhours/issues/3) gap engine | Design the inputs and session calendar, then build with recorded fixtures. |
-| 3 | [#4](https://github.com/nissan/reddi-afterhours/issues/4) backend | Choose hosting in Design (candidate: free Supabase project); owner creates the project and secret. |
+| 3 | [#6](https://github.com/nissan/reddi-afterhours/issues/6) + [#10](https://github.com/nissan/reddi-afterhours/issues/10) sign-in and signed APK | Execution first: wallet sign-in on the device and a signed release APK by 9 Dec, before polish. Owner creates the keystore. |
+| 4 | [#4](https://github.com/nissan/reddi-afterhours/issues/4) backend | Choose hosting in Design (candidate: free Supabase project); owner creates the project and secret. |
 
 ## Deadlines (Sydney time)
 

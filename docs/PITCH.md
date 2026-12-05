@@ -22,10 +22,20 @@ So there is real liquidity behind each token, but it is reachable only by eligib
 | Signal | When it fires | Why it matters |
 | --- | --- | --- |
 | Risk | Gap beyond the user's threshold on a liquid pool, or the wrapper is paused | A holder may be marked well below the share, or unable to exit at fair value |
-| Buy-in | Token at or below the user's range on a pool with at least $10k liquidity | A chance to buy the same exposure cheaper than the share, if the gap closes at the open |
+| Buy-in | Token at or below the fair-value band the user sets, on a pool with at least $10k liquidity, while its market is open | The same exposure cheaper than the user's own idea of fair value; not a forecast of the open |
 | Noise | Gap on a pool under $10k, or a wrapper with no CoinGecko price | One small trade can move a thin pool; acting on it is a trap |
 | Issuer note | Issuer's redemption window, pause status and terms shown beside the gap | The gap means something different when redemption is open (24/7 Ondo) than when it is not |
 | Market closed | A Securitize wrapper outside its quoted hours | Its market maker only quotes in extended hours, so a missing or stale price there is a closed market, not drift |
+
+## Evidence
+
+[Bitquery's weekend study](https://bitquery.io/investigations/tokenized-stocks-weekend-trading) (13 weekends from July 2026, updated in November with four more) found:
+
+- Weekend token moves pointed the right way 54% of the time; guessing that every stock opens higher scored 55%. Weekend prices are not a forecast.
+- By Sunday 6 pm ET tokens had priced in about 10% of Monday's opening move; most of it arrived after futures reopened.
+- Ten tokens rose over 10% by Sunday evening while the stock moved under 3%; 7 of the 9 still trading gave it back by Monday 9 am.
+
+That is why risk alerts lead, a spike with a flat reference is flagged as likely to revert, and buy-in alerts compare against a band the user chose instead of predicting the open.
 
 ## Honest limits
 
@@ -38,7 +48,7 @@ So there is real liquidity behind each token, but it is reachable only by eligib
 
 1. 0:00–0:20 · The problem: "Tesla closed at X. On Solana, TSLAx is trading at Y at 9 pm. Is that a risk or a bargain?"
 2. 0:20–0:50 · Why it happens: backed 1:1, but redemption needs the issuer and the market; pools never sleep.
-3. 0:50–1:40 · The app: connect and sign with Mobile Wallet Adapter, the gap board with CoinGecko attribution, set a risk threshold and a buy-in range.
+3. 0:50–1:40 · The app: connect and sign with Mobile Wallet Adapter, the gap board with CoinGecko attribution, set a risk threshold and a fair-value band.
 4. 1:40–2:30 · An alert lands on the lock screen; the widget shows the widest gaps; a thin pool is labelled noise.
 5. 2:30–3:00 · What CoinGecko powers (RWA prices, underlying reference, liquidity) and why it only makes sense on a phone.
 
