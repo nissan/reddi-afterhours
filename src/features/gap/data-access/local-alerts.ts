@@ -10,12 +10,13 @@ import * as TaskManager from 'expo-task-manager'
 import { router } from 'expo-router'
 import { Platform } from 'react-native'
 
-import { planNotifications, snooze, type Snoozes } from '@/features/gap/alert-plan'
+import { ALL_STOCKS, planNotifications, snooze, type Snoozes } from '@/features/gap/alert-plan'
 import type { AlertMemory } from '@/features/gap/gap-engine'
 import type { QuotesPayload } from '@/features/gap/quotes'
 import { gapStorage } from '@/features/gap/data-access/gap-storage'
 import { $thresholds } from '@/features/gap/data-access/use-thresholds'
 import { fetchQuotes } from '@/features/gap/data-access/use-quotes'
+import { refreshWidget } from '@/features/gap/widget/widget-data'
 
 export const SCAN_TASK = 'gapwatch-scan'
 const CATEGORY = 'gap-alert'
@@ -56,7 +57,9 @@ export async function runAlertCheck(board: QuotesPayload, now = new Date()): Pro
 
 TaskManager.defineTask(SCAN_TASK, async () => {
   try {
-    await runAlertCheck(await fetchQuotes())
+    const board = await fetchQuotes()
+    await runAlertCheck(board)
+    await refreshWidget(board)
     return BackgroundTask.BackgroundTaskResult.Success
   } catch {
     return BackgroundTask.BackgroundTaskResult.Failed
@@ -113,4 +116,14 @@ export function handleAlertResponse(response: Notifications.NotificationResponse
     default:
       router.push('/')
   }
+}
+
+/** The Pause alerts shortcut: quiet every stock for an hour. */
+export function pauseAllAlerts(now = new Date()) {
+  gapStorage.set(SNOOZE_KEY, JSON.stringify(snooze(read<Snoozes>(SNOOZE_KEY, {}), ALL_STOCKS, now)))
+}
+
+export function alertsPausedUntil(now = new Date()): Date | null {
+  const until = read<Snoozes>(SNOOZE_KEY, {})[ALL_STOCKS] ?? 0
+  return until > now.getTime() ? new Date(until) : null
 }
