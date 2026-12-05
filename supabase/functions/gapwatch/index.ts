@@ -1,6 +1,7 @@
 // GapWatch backend (issue #4): CoinGecko proxy and scanner. Deno, Supabase Edge Functions.
 // The CoinGecko key exists only here, as a function secret; the APK never sees it.
 import postgres from 'npm:postgres@3.4.5'
+import { verifySignIn, type SignedSession } from '../_shared/siws.ts'
 
 import {
   loadUniverse,
@@ -74,6 +75,43 @@ async function scan(): Promise<Response> {
   return json({ ok: true, stocks: r.quotes.stocks.length, warnings: r.warnings, coingeckoCalls: calls })
 }
 
+const STOCK_IDS = new Set(['tesla', 'nvidia', 'apple'])
+
+/** Thresholds and stocks from the app, bounded so a bad client cannot store nonsense. */
+function cleanWatchlist(body: { thresholds?: Record<string, unknown>; stocks?: unknown }) {
+  const t = body.thresholds ?? {}
+  const n = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && v >= lo && v <= hi ? v : null)
+  const riskPct = n(t.riskPct, 0.5, 50)
+  const spikePct = n(t.spikePct, 2, 100)
+  const band = t.band as { kind?: string; pct?: unknown; maxUsd?: unknown } | undefined
+  const cleanBand =
+    band?.kind === 'pct-below' && n(band.pct, 0, 50) !== null
+      ? { kind: 'pct-below', pct: band.pct }
+      : band?.kind === 'usd' && n(band.maxUsd, 0.01, 1e7) !== null
+        ? { kind: 'usd', maxUsd: band.maxUsd }
+        : null
+  const stocks = Array.isArray(body.stocks) ? body.stocks.filter((x) => typeof x === 'string' && STOCK_IDS.has(x)) : []
+  if (riskPct === null || spikePct === null || !cleanBand || stocks.length === 0) return null
+  return { thresholds: { riskPct, spikePct, band: cleanBand }, stocks: stocks as string[] }
+}
+
+async function saveWatchlist(req: Request): Promise<Response> {
+  const body = (await req.json().catch(() => null)) as {
+    session?: SignedSession
+    thresholds?: Record<string, unknown>
+    stocks?: unknown
+  } | null
+  if (!body?.session) return json({ error: 'sign-in required' }, 401)
+  const v = await verifySignIn(body.session, { domain: 'reddi-afterhours', now: new Date(), maxAgeMs: 5 * 60_000 })
+  if (!v.ok) return json({ error: `sign-in rejected: ${v.reason}` }, 401)
+  const w = cleanWatchlist(body)
+  if (!w) return json({ error: 'invalid thresholds or stocks' }, 400)
+  await sql`insert into gapwatch.watchlists (wallet, thresholds, stocks, updated_at)
+            values (${v.address}, ${sql.json(w.thresholds as never)}, ${w.stocks}, now())
+            on conflict (wallet) do update set thresholds = excluded.thresholds, stocks = excluded.stocks, updated_at = now()`
+  return json({ ok: true, wallet: v.address, ...w })
+}
+
 Deno.serve(async (req) => {
   const route = new URL(req.url).pathname.replace(/^.*\/gapwatch/, '') || '/'
   try {
@@ -87,6 +125,7 @@ Deno.serve(async (req) => {
       if (!secret || req.headers.get('x-gapwatch-cron') !== secret) return json({ error: 'forbidden' }, 403)
       return await scan()
     }
+    if (req.method === 'POST' && route === '/watchlist') return await saveWatchlist(req)
     return json({ error: 'not found' }, 404)
   } catch (e) {
     console.error('gapwatch', route, e instanceof Error ? e.message : 'error')

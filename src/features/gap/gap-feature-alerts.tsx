@@ -1,0 +1,132 @@
+import * as Haptics from 'expo-haptics'
+import { Pressable, ScrollView, Text, View } from 'react-native'
+import { cn } from 'heroui-native/utils'
+
+import { DEFAULT_THRESHOLDS, type Thresholds } from '@/features/gap/gap-engine'
+import { useSaveWatchlist } from '@/features/gap/data-access/use-save-watchlist'
+import { useThresholds } from '@/features/gap/data-access/use-thresholds'
+import { STOCKS } from '@/features/gap/scan'
+
+function Stepper({
+  label,
+  hint,
+  value,
+  step,
+  min,
+  max,
+  onChange,
+}: {
+  label: string
+  hint: string
+  value: number
+  step: number
+  min: number
+  max: number
+  onChange: (v: number) => void
+}) {
+  const set = (v: number) => {
+    const next = Math.min(max, Math.max(min, Math.round(v * 10) / 10))
+    if (next === value) {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
+      return
+    }
+    void Haptics.selectionAsync()
+    onChange(next)
+  }
+  return (
+    <View className="gap-2 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
+      <Text className="text-base font-semibold text-neutral-900 dark:text-white">{label}</Text>
+      <Text className="text-sm text-neutral-500">{hint}</Text>
+      <View className="flex-row items-center justify-between">
+        <Pressable
+          accessibilityLabel={`Lower ${label}`}
+          className="h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-900"
+          onPress={() => set(value - step)}
+        >
+          <Text className="text-2xl text-neutral-900 dark:text-white">−</Text>
+        </Pressable>
+        <Text className="text-3xl font-bold tabular-nums text-neutral-900 dark:text-white">{value.toFixed(1)}%</Text>
+        <Pressable
+          accessibilityLabel={`Raise ${label}`}
+          className="h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-900"
+          onPress={() => set(value + step)}
+        >
+          <Text className="text-2xl text-neutral-900 dark:text-white">+</Text>
+        </Pressable>
+      </View>
+    </View>
+  )
+}
+
+export function GapFeatureAlerts() {
+  const { thresholds, update } = useThresholds()
+  const save = useSaveWatchlist()
+  const bandPct = thresholds.band.kind === 'pct-below' ? thresholds.band.pct : 2
+  const patch = (p: Partial<Thresholds>) => update({ ...thresholds, ...p })
+
+  return (
+    <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="gap-4 px-4 py-3">
+      <Text className="text-sm text-neutral-600 dark:text-neutral-300">
+        Alerts compare each Solana wrapper with the real share price. A fair-value band is your own view: it tells you
+        when a token is cheaper than that, not that it will rise.
+      </Text>
+      <Stepper
+        hint="Warn me when a liquid wrapper is this far from the share price, either way."
+        label="Risk threshold"
+        max={20}
+        min={0.5}
+        onChange={(riskPct) => patch({ riskPct })}
+        step={0.5}
+        value={thresholds.riskPct}
+      />
+      <Stepper
+        hint="Tell me when a token trades at least this far under the share price while its market is open."
+        label="Fair-value band"
+        max={20}
+        min={0}
+        onChange={(pct) => patch({ band: { kind: 'pct-below', pct } })}
+        step={0.5}
+        value={bandPct}
+      />
+      <Text className="text-xs text-neutral-500">
+        A rise of {thresholds.spikePct}% or more with a flat share price is flagged as a spike likely to revert, never
+        as a buy-in.
+      </Text>
+
+      <Pressable
+        accessibilityRole="button"
+        className={cn('items-center rounded-2xl bg-neutral-900 px-4 py-4 dark:bg-white', {
+          'opacity-60': save.isPending,
+        })}
+        disabled={save.isPending}
+        onPress={() => {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+          save.mutate(
+            { stocks: STOCKS.map((s) => s.id), thresholds },
+            {
+              onError: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
+              onSuccess: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+            },
+          )
+        }}
+      >
+        <Text className="text-base font-semibold text-white dark:text-black">
+          {save.isPending ? 'Waiting for your wallet…' : 'Sign in with your wallet and save'}
+        </Text>
+      </Pressable>
+      <Text className="text-xs text-neutral-500">
+        Signing in proves the alerts are yours. It is a message signature: no transaction, no fee.
+      </Text>
+      {save.isSuccess ? (
+        <Text className="text-sm text-emerald-700 dark:text-emerald-400">
+          Saved for {save.data.address.slice(0, 4)}…{save.data.address.slice(-4)}
+          {save.data.saved === 'device' ? ' on this phone (server not configured).' : '.'}
+        </Text>
+      ) : null}
+      {save.isError ? <Text className="text-sm text-red-600">{save.error.message}</Text> : null}
+      <Pressable onPress={() => update(DEFAULT_THRESHOLDS)}>
+        <Text className="text-center text-xs text-neutral-500 underline">Reset to defaults</Text>
+      </Pressable>
+    </ScrollView>
+  )
+}

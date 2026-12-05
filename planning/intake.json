@@ -396,6 +396,38 @@
         "planning/intake.json",
         "docs/DECISIONS.md"
       ]
+    },
+    {
+      "id": "2026-12-06-build-signin",
+      "source": "Autonomous build authorised by Nissan, 6 Dec 2026 09:03 AEDT. This change builds #6: alert settings (risk threshold, fair-value band) with haptics, Sign In With Solana through MWA, and a backend /watchlist endpoint that verifies the signature.",
+      "asks": [
+        {
+          "id": "signin",
+          "summary": "Sign in with Solana and save thresholds and fair-value bands"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "signin",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/6",
+          "body_sha256": "ba983293e0fdea0a16429a41d7fb141d35e3cd732ab1873bb917b1fbdc35e447"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/6",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-signin",
+      "owned_paths": [
+        "src/app/(gaps)/*",
+        "src/features/gap/*",
+        "src/features/gap/*/*",
+        "supabase/functions/*/*",
+        "scripts/sync-shared.mjs",
+        "package.json",
+        "package-lock.json",
+        "planning/intake.json",
+        "docs/DECISIONS.md"
+      ]
     }
   ]
 }
