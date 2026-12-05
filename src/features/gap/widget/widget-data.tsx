@@ -1,3 +1,5 @@
+'use no memo'
+
 import { requestWidgetUpdate, type WidgetTaskHandler } from 'react-native-android-widget'
 
 import { cachedQuotes } from '@/features/gap/data-access/use-quotes'
