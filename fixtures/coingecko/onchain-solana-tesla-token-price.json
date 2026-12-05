@@ -1,0 +1,20 @@
+{
+  "data": {
+    "id": "d1d04606-7bc2-437c-b824-8c6eef553aaa",
+    "type": "simple_token_price",
+    "attributes": {
+      "token_prices": {
+        "HMgreFGFGZswE8L2zF2hNeWaSunwFAV93gWiTB9tjFUv": null,
+        "KeGv7bsfR4MheC1CkmnAVceoApjrkvBhHYjWb67ondo": null,
+        "TSLAqBbv4CNCnzWFeB7LmydAyEiNMJtve7DYKLpdK4S": "409.3246875297082600915803182582",
+        "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB": "409.80197008897177006377420639989659227636726"
+      },
+      "total_reserve_in_usd": {
+        "HMgreFGFGZswE8L2zF2hNeWaSunwFAV93gWiTB9tjFUv": null,
+        "KeGv7bsfR4MheC1CkmnAVceoApjrkvBhHYjWb67ondo": "1966.825985231546922464281",
+        "TSLAqBbv4CNCnzWFeB7LmydAyEiNMJtve7DYKLpdK4S": "466295.955772568082329873",
+        "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB": "1812404.33667366109325353394"
+      }
+    }
+  }
+}

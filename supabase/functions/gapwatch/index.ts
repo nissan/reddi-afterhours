@@ -1,0 +1,95 @@
+// GapWatch backend (issue #4): CoinGecko proxy and scanner. Deno, Supabase Edge Functions.
+// The CoinGecko key exists only here, as a function secret; the APK never sees it.
+import postgres from 'npm:postgres@3.4.5'
+
+import {
+  loadUniverse,
+  mintStateFromParsed,
+  scanQuotes,
+  type CoinGeckoGet,
+  type MintReader,
+  type UniverseEntry,
+} from '../_shared/scan.ts'
+
+const env = (k: string) => Deno.env.get(k) ?? ''
+const sql = postgres(env('SUPABASE_DB_URL'), { prepare: false, max: 1 })
+
+const CG_PRO = env('COINGECKO_PLAN') !== 'demo'
+const CG_BASE = CG_PRO ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3'
+const CG_HEADER = CG_PRO ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key'
+const RPC = env('SOLANA_RPC_URL') || 'https://api.mainnet-beta.solana.com'
+const UNIVERSE_TTL_MS = 24 * 60 * 60 * 1000
+
+const cg: CoinGeckoGet = async (path, params) => {
+  const url = `${CG_BASE}${path}?${new URLSearchParams(params)}`
+  const res = await fetch(url, { headers: { accept: 'application/json', [CG_HEADER]: env('COINGECKO_API_KEY') } })
+  // Never echo the URL or headers: the error names only the path and status.
+  if (!res.ok) throw new Error(`CoinGecko ${path} ${res.status}`)
+  return res.json()
+}
+
+const readMints: MintReader = async (mints) => {
+  const res = await fetch(RPC, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'getMultipleAccounts',
+      params: [mints, { encoding: 'jsonParsed' }],
+    }),
+  })
+  if (!res.ok) throw new Error(`Solana RPC ${res.status}`)
+  const body = (await res.json()) as { result?: { value?: unknown[] } }
+  const out: Record<string, ReturnType<typeof mintStateFromParsed>> = {}
+  ;(body.result?.value ?? []).forEach((acct, i) => {
+    if (acct) out[mints[i]] = mintStateFromParsed(acct)
+  })
+  return out
+}
+
+const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...extra } })
+
+async function universe(): Promise<{ entries: UniverseEntry[]; calls: number }> {
+  const [row] = await sql`select payload, updated_at from gapwatch.universe where id = 1`
+  if (row && Date.now() - new Date(row.updated_at).getTime() < UNIVERSE_TTL_MS)
+    return { entries: row.payload, calls: 0 }
+  const entries = await loadUniverse(cg)
+  await sql`insert into gapwatch.universe (id, payload, updated_at) values (1, ${sql.json(entries as never)}, now())
+            on conflict (id) do update set payload = excluded.payload, updated_at = excluded.updated_at`
+  return { entries, calls: entries.length }
+}
+
+async function scan(): Promise<Response> {
+  const u = await universe()
+  const r = await scanQuotes(cg, readMints, u.entries, new Date())
+  const calls = r.calls + u.calls
+  await sql.begin(async (tx) => {
+    await tx`insert into gapwatch.board (id, payload, scanned_at) values (1, ${tx.json(r.quotes as never)}, ${r.quotes.generatedAt})
+             on conflict (id) do update set payload = excluded.payload, scanned_at = excluded.scanned_at`
+    await tx`insert into gapwatch.scans (scanned_at, payload, warnings, coingecko_calls)
+             values (${r.quotes.generatedAt}, ${tx.json(r.quotes as never)}, ${tx.json(r.warnings as never)}, ${calls})`
+  })
+  return json({ ok: true, stocks: r.quotes.stocks.length, warnings: r.warnings, coingeckoCalls: calls })
+}
+
+Deno.serve(async (req) => {
+  const route = new URL(req.url).pathname.replace(/^.*\/gapwatch/, '') || '/'
+  try {
+    if (req.method === 'GET' && route === '/quotes') {
+      const [row] = await sql`select payload from gapwatch.board where id = 1`
+      if (!row) return json({ error: 'no scan yet' }, 503)
+      return json(row.payload, 200, { 'cache-control': 'public, max-age=60' })
+    }
+    if (req.method === 'POST' && route === '/scan') {
+      const secret = env('CRON_SECRET')
+      if (!secret || req.headers.get('x-gapwatch-cron') !== secret) return json({ error: 'forbidden' }, 403)
+      return await scan()
+    }
+    return json({ error: 'not found' }, 404)
+  } catch (e) {
+    console.error('gapwatch', route, e instanceof Error ? e.message : 'error')
+    return json({ error: 'upstream failure' }, 502)
+  }
+})

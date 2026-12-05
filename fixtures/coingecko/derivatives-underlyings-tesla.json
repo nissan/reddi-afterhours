@@ -1,0 +1,15 @@
+[
+  {
+    "id": "tesla",
+    "symbol": "tsla",
+    "name": "Tesla",
+    "underlying_type": "rwa",
+    "current_price": 405.3325,
+    "price_change_percentage_24h": -4.1,
+    "open_interest": 195193518.77,
+    "open_interest_change_percentage_1h": 0.27358425082347493,
+    "open_interest_change_percentage_24h": -14.8283985717045,
+    "funding_rate": 0.006006120219219415,
+    "total_volume": 1326143948.69
+  }
+]
