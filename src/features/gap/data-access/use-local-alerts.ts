@@ -16,8 +16,9 @@ import { refreshWidget } from '@/features/gap/widget/widget-data'
 type Shortcut = QuickActions.Action & { id: 'widest' | 'pause' }
 
 const SHORTCUTS: Shortcut[] = [
-  { id: 'widest', title: 'Widest gap now', icon: 'search' },
-  { id: 'pause', title: 'Pause alerts 1h', icon: 'pause' },
+  // No icon: the iOS built-in names render as blank circles on Android; the app icon is used instead.
+  { id: 'widest', title: 'Widest gap now' },
+  { id: 'pause', title: 'Pause alerts 1h' },
 ]
 
 function onShortcut(action: QuickActions.Action) {
