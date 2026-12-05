@@ -1,0 +1,26 @@
+name: Outcome intake
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  issues: read
+jobs:
+  outcome-intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Check current request mapping and issue readback
+        env:
+          INTAKE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/intake.py --base "$INTAKE_BASE" --live
+      - name: Check delivery contracts, mirrors and startup paths
+        run: python3 -B scripts/check.py

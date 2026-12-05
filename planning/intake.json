@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "repository": "nissan/reddi-afterhours",
+  "receipts": [
+    {
+      "id": "2026-12-05-seeker-afterhours-plan",
+      "source": "Nissan in the ReddiREDD project thread, 5 Dec 2026 17:22-17:55 AEDT: scope a separate native Seeker Mobile track entry (new repo from the required template) for after-hours tokenized-stock gap alerts with risk and buy-in ranges using phone features; chose repo name reddi-afterhours; asked to use the reddi-workbench flow to scope the plan and file issues, with design starting from the template; asked whether Firebase is needed or ntfy could be used.",
+      "asks": [
+        {
+          "id": "alert-app",
+          "summary": "Build a native Seeker mobile app that alerts on after-hours deviations of tokenized stocks: risk when the gap is too large, buy-in when the tokenized price is within or below a user range"
+        },
+        {
+          "id": "template-repo",
+          "summary": "Start from the mandatory Solana Mobile template in a new separate GitHub repo (name chosen: reddi-afterhours)"
+        },
+        {
+          "id": "coingecko-core",
+          "summary": "Build on the same CoinGecko API knowledge as reddi-redd without depending on its agents"
+        },
+        {
+          "id": "phone-speed",
+          "summary": "Use phone features to make it snappy"
+        },
+        {
+          "id": "plan-issues",
+          "summary": "Use the reddi-workbench flow to scope the plan and file the GitHub issues; design starts from the template, other pieces worked out at that stage"
+        },
+        {
+          "id": "push-provider",
+          "summary": "Do we need Firebase, or can we use ntfy like reddi-agent-protocol for free"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "alert-app",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "c55afb8a2afef5309cdf273119e2640f4ba3482639d73c6027003b5a1b38f632"
+        },
+        {
+          "ask": "template-repo",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/2",
+          "body_sha256": "337df37a87b02d59ecae809f656b80cb1f7fbc7fba52bd55d07b30b30d5ba2f3"
+        },
+        {
+          "ask": "coingecko-core",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "94ace3998b00b766c5a562dac9264506afbdeb974dfea3e36d36e04d4a1d6b53"
+        },
+        {
+          "ask": "phone-speed",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/8",
+          "body_sha256": "7a44393e7e7bdf7fd6974e2f45169f9009793c26495e8af86569a1fd28f0cd06"
+        },
+        {
+          "ask": "plan-issues",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "c55afb8a2afef5309cdf273119e2640f4ba3482639d73c6027003b5a1b38f632"
+        },
+        {
+          "ask": "push-provider",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/7",
+          "body_sha256": "1847ba8fd82446ea6b3d0039ef4048ed5cb176ea422f3c2147c527b24ad74c3c"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/2",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-gfn4nc",
+      "owned_paths": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "handoff/*",
+        "docs/*",
+        "docs/issues/*",
+        "planning/*",
+        "scripts/*",
+        "tests/*",
+        ".github/workflows/*"
+      ]
+    }
+  ]
+}
