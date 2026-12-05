@@ -10,7 +10,7 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 
-const identity: AppIdentity = { name: 'Reddi Afterhours', uri: 'reddi-afterhours://reddi-afterhours' }
+const identity: AppIdentity = { name: 'GapWatch', uri: 'reddi-afterhours://reddi-afterhours' }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 

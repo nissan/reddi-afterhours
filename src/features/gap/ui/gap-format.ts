@@ -1,0 +1,56 @@
+import type { GapReading, GapState, Redemption, Session, Signal } from '@/features/gap/gap-engine'
+
+export const SESSION_LABEL: Record<Session, string> = {
+  regular: 'US market open',
+  pre: 'Pre-market',
+  after: 'After hours',
+  overnight: 'Overnight',
+  weekend: 'Weekend',
+  holiday: 'US holiday',
+}
+
+export const STATE_LABEL: Record<Exclude<GapState, 'ok'>, string> = {
+  'no-price': 'No CoinGecko price',
+  thin: 'Thin pool: noise',
+  'market-closed': 'Market closed',
+}
+
+export const REDEMPTION_LABEL: Record<Redemption, string> = {
+  open: 'Redemption open now',
+  closed: 'Redemption closed now',
+  unknown: 'Redemption hours not published',
+}
+
+export function usd(v: number | null): string {
+  if (v === null) return '—'
+  return `$${v.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`
+}
+
+export function compactUsd(v: number | null): string {
+  if (v === null) return 'unknown'
+  if (v >= 1_000_000) return `$${(v / 1_000_000).toFixed(1)}M`
+  if (v >= 1_000) return `$${Math.round(v / 1_000)}k`
+  return `$${Math.round(v)}`
+}
+
+export function gapPct(r: GapReading): string {
+  if (r.gap === null) return '—'
+  const p = r.gap * 100
+  return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`
+}
+
+export function signalLabel(s: Signal): string {
+  if (s.kind === 'buy-in') return s.unusual ? 'Under your fair value (unusual)' : 'Under your fair value'
+  if (s.reason === 'paused') return 'Risk: issuer paused'
+  if (s.reason === 'spike-likely-to-revert') return 'Risk: spike, likely to revert'
+  return s.unusual ? 'Risk: gap while redemption is open' : 'Risk: gap past your threshold'
+}
+
+export function ago(from: Date, now: Date): string {
+  const m = Math.max(0, Math.round((now.getTime() - from.getTime()) / 60_000))
+  if (m < 1) return 'just now'
+  if (m < 60) return `${m} min ago`
+  const h = Math.round(m / 60)
+  if (h < 48) return `${h} h ago`
+  return `${Math.round(h / 24)} days ago`
+}
