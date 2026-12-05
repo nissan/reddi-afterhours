@@ -119,6 +119,31 @@
         "docs/issues/*",
         "planning/*"
       ]
+    },
+    {
+      "id": "2026-12-05-issuer-terms",
+      "source": "Nissan in the ReddiREDD project thread, 5 Dec 2026 18:12 AEDT: check Backpack's and Securitize's terms (follow-up to the pitch).",
+      "asks": [
+        {
+          "id": "issuer-terms",
+          "summary": "Check Backpack's and Securitize's tokenized stock terms"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "issuer-terms",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "ab3afcdfbbaebed5f11c46572cc6fa8bddb4a22b0a4f80faffbe757dc60c77eb"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-gfn4nc",
+      "owned_paths": [
+        "docs/PITCH.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
