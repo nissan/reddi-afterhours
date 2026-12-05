@@ -3,7 +3,7 @@
 import { requestWidgetUpdate, type WidgetTaskHandler } from 'react-native-android-widget'
 
 import { cachedQuotes } from '@/features/gap/data-access/use-quotes'
-import type { QuotesPayload } from '@/features/gap/quotes'
+import { SAMPLE_QUOTES, type QuotesPayload } from '@/features/gap/quotes'
 import { GapWidget } from '@/features/gap/widget/gap-widget'
 import { widestGaps } from '@/features/gap/widest'
 
@@ -20,5 +20,6 @@ export async function refreshWidget(board: QuotesPayload) {
 export const widgetTaskHandler: WidgetTaskHandler = async ({ widgetAction, renderWidget }) => {
   if (widgetAction === 'WIDGET_DELETED' || widgetAction === 'WIDGET_CLICK') return
   // Same cache the board writes, so the widget never calls the network itself.
-  renderWidget(render(cachedQuotes() ?? null))
+  // Before the first live load this is the labelled sample, as on the board.
+  renderWidget(render(cachedQuotes() ?? SAMPLE_QUOTES))
 }

@@ -43,7 +43,17 @@
       "expo-status-bar",
       "expo-font",
       "expo-notifications",
-      "expo-quick-actions",
+      [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "shortcut_gapwatch": {
+              "foregroundImage": "./assets/images/android-icon-foreground.png",
+              "backgroundColor": "#E6F4FE"
+            }
+          }
+        }
+      ],
       [
         "expo-local-authentication",
         {
