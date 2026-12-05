@@ -36,7 +36,7 @@
           "ask": "alert-app",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "c55afb8a2afef5309cdf273119e2640f4ba3482639d73c6027003b5a1b38f632"
+          "body_sha256": "ab3afcdfbbaebed5f11c46572cc6fa8bddb4a22b0a4f80faffbe757dc60c77eb"
         },
         {
           "ask": "template-repo",
@@ -48,7 +48,7 @@
           "ask": "coingecko-core",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
-          "body_sha256": "94ace3998b00b766c5a562dac9264506afbdeb974dfea3e36d36e04d4a1d6b53"
+          "body_sha256": "e49a594afd3aa54d2411e5b2e5ad081d38f9d312d6aba8f22003fceb04e30f89"
         },
         {
           "ask": "phone-speed",
@@ -60,7 +60,7 @@
           "ask": "plan-issues",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "c55afb8a2afef5309cdf273119e2640f4ba3482639d73c6027003b5a1b38f632"
+          "body_sha256": "ab3afcdfbbaebed5f11c46572cc6fa8bddb4a22b0a4f80faffbe757dc60c77eb"
         },
         {
           "ask": "push-provider",
@@ -82,6 +82,42 @@
         "scripts/*",
         "tests/*",
         ".github/workflows/*"
+      ]
+    },
+    {
+      "id": "2026-12-05-pitch-why",
+      "source": "Nissan in the ReddiREDD project thread, 5 Dec 2026 18:05-18:06 AEDT: asked whether after-hours drift is a real use case given tokenized stocks may be synthetic or backed, then asked to bake that reasoning into the pitch so the why is clear. Verified against Kraken's xStocks risk disclosure and Ondo Global Markets docs.",
+      "asks": [
+        {
+          "id": "backing-question",
+          "summary": "Are tokenized stocks backed by real shares with redemption liquidity, or synthetic; is after-hours drift a real use case"
+        },
+        {
+          "id": "pitch-why",
+          "summary": "Bake the backing and redemption logic into the pitch so the why is clear"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "backing-question",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "e49a594afd3aa54d2411e5b2e5ad081d38f9d312d6aba8f22003fceb04e30f89"
+        },
+        {
+          "ask": "pitch-why",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "ab3afcdfbbaebed5f11c46572cc6fa8bddb4a22b0a4f80faffbe757dc60c77eb"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-gfn4nc",
+      "owned_paths": [
+        "docs/*",
+        "docs/issues/*",
+        "planning/*"
       ]
     }
   ]
