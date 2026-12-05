@@ -36,7 +36,7 @@
           "ask": "alert-app",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "f9cc9cb3ec9401465aff3b90c10306d65e1162f9d70c8f5df802d95215c61659"
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
         },
         {
           "ask": "template-repo",
@@ -60,7 +60,7 @@
           "ask": "plan-issues",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "f9cc9cb3ec9401465aff3b90c10306d65e1162f9d70c8f5df802d95215c61659"
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
         },
         {
           "ask": "push-provider",
@@ -108,7 +108,7 @@
           "ask": "pitch-why",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "f9cc9cb3ec9401465aff3b90c10306d65e1162f9d70c8f5df802d95215c61659"
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
         }
       ],
       "state": "working",
@@ -134,7 +134,7 @@
           "ask": "issuer-terms",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "f9cc9cb3ec9401465aff3b90c10306d65e1162f9d70c8f5df802d95215c61659"
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
         }
       ],
       "state": "working",
@@ -189,7 +189,7 @@
           "ask": "drift-story-here",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
-          "body_sha256": "f9cc9cb3ec9401465aff3b90c10306d65e1162f9d70c8f5df802d95215c61659"
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
         }
       ],
       "state": "working",
@@ -200,6 +200,71 @@
         "docs/issues/*",
         "planning/*",
         "handoff/*"
+      ]
+    },
+    {
+      "id": "2026-12-06-judging-fit-scope",
+      "source": "Nissan approved (6 Dec 2026 08:38 AEDT, judging-fit thread) filing judging-fit scope issues; that thread filed #14-#17 in nissan/reddi-afterhours and asked this plan branch to add their graph entries, mirrors and intake, and link them from tracker #1.",
+      "asks": [
+        {
+          "id": "gap-history",
+          "summary": "Show how similar after-hours gaps closed at the next open"
+        },
+        {
+          "id": "holdings-exposure",
+          "summary": "Watch wallet holdings and show dollar exposure"
+        },
+        {
+          "id": "mwa-swap",
+          "summary": "Act on a fair-value alert with an MWA-signed swap (optional)"
+        },
+        {
+          "id": "skr-unlock",
+          "summary": "Unlock more watch slots with SKR, free for Genesis holders"
+        },
+        {
+          "id": "link-tracker",
+          "summary": "Link the new outcomes from tracker #1"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "gap-history",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/14",
+          "body_sha256": "1dd73ab603cf9b18674207a686681f45f6abbc4acf7a9a901a5a4da9873f3fe4"
+        },
+        {
+          "ask": "holdings-exposure",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/15",
+          "body_sha256": "6d4cbe30dd00139c7397882fa8eac6f76d166603670dd48e143580f56cf9f5c8"
+        },
+        {
+          "ask": "mwa-swap",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/16",
+          "body_sha256": "5f8a707a93a7afb125a4d2642fb05742580059e1a7befa4cbe467ed56493503f"
+        },
+        {
+          "ask": "skr-unlock",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/17",
+          "body_sha256": "0eacf0e5e2e04e510a52ca123ab41f720728e424286e35d063ac0caa390a733c"
+        },
+        {
+          "ask": "link-tracker",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-gfn4nc",
+      "owned_paths": [
+        "docs/issues/*",
+        "planning/*"
       ]
     }
   ]
