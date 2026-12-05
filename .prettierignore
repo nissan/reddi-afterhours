@@ -4,3 +4,4 @@ planning/
 handoff/
 *.md
 src/uniwind-types.d.ts
+fixtures/
