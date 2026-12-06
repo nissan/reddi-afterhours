@@ -18,9 +18,10 @@ export function useSaveWatchlist() {
 
   return useMutation({
     mutationFn: async ({ thresholds, stocks }: { thresholds: Thresholds; stocks: string[] }) => {
-      const account = wallet.account ?? (await wallet.connect())
+      // No wallet connected yet: one-hop Sign In With Solana (authorize + sign in one screen,
+      // wallet picks the account). Connected: request that account and check the wallet used it.
       const result = await executeWalletSignIn({
-        account,
+        account: wallet.account ?? undefined,
         cluster: cluster.id,
         session: createSignInSession(),
         signIn: wallet.signIn,

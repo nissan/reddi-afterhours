@@ -14,7 +14,8 @@ export async function executeWalletSignIn({
   signIn,
   statement,
 }: {
-  account: Account
+  /** Omit to let the wallet authorize and pick the account in the same step. */
+  account?: Account
   cluster: SolanaClusterId
   session: WalletSignInSession
   signIn: (signInPayload: SignInPayload) => Promise<SignInOutput>
@@ -22,7 +23,7 @@ export async function executeWalletSignIn({
 }) {
   const result = await signIn(createSignInPayload({ account, cluster, session, statement }))
 
-  if (result.account.address !== account.address) {
+  if (account && result.account.address !== account.address) {
     throw new Error('Signed-in account does not match the requested account.')
   }
 
