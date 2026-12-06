@@ -177,6 +177,15 @@ export interface GapReading {
   redemption: Redemption
 }
 
+/** The end of the last regular NYSE session before `t` (holidays and weekends skipped). */
+export function lastCloseBefore(t: Date): Date {
+  const step = 15 * 60 * 1000
+  let x = t.getTime()
+  for (let i = 0; i < 4 * 24 * 7 && sessionAt(new Date(x)).session !== 'regular'; i++) x -= step
+  while (sessionAt(new Date(x + 60_000)).session === 'regular') x += 60_000
+  return new Date(x + 60_000)
+}
+
 export function readGap(quote: WrapperQuote, ref: Reference, now: Date): GapReading {
   const { session } = sessionAt(now)
   const issuer = ISSUERS[quote.issuer]
@@ -187,13 +196,21 @@ export function readGap(quote: WrapperQuote, ref: Reference, now: Date): GapRead
   else if (quote.priceUsd === null) state = 'no-price'
   else if (quote.reserveUsd === null || quote.reserveUsd < THIN_POOL_USD) state = 'thin'
   const age = now.getTime() - ref.at.getTime()
+  // CoinGecko's underlyings price carries no timestamp, so the scan stamps it with the scan time.
+  // Observed 6 Dec 2026: it does not move over the weekend. Outside the US sessions it is the last
+  // close, whatever the stamp says, so label it with the real close time.
+  const closed = session === 'weekend' || session === 'holiday' || session === 'overnight'
+  const reference: GapReading['reference'] =
+    !closed && age <= LIVE_REFERENCE_MS
+      ? { label: 'live', at: ref.at }
+      : { label: 'last-close', at: closed ? lastCloseBefore(now) : ref.at }
   return {
     quote,
     session,
     state,
     gap,
     fairTokenUsd,
-    reference: { label: age <= LIVE_REFERENCE_MS ? 'live' : 'last-close', at: ref.at },
+    reference,
     redemption: issuer.redemption(session),
   }
 }
