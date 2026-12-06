@@ -1,0 +1,20 @@
+-- Run once by hand in the SQL editor after deploying the function. Do not commit the secret.
+-- 1. Store the scan secret (the same value as the function's CRON_SECRET):
+--    select vault.create_secret('<generated secret>', 'gapwatch_cron_secret');
+-- 2. Schedule the scan every 5 minutes:
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+select cron.schedule(
+  'gapwatch-scan',
+  '*/5 * * * *',
+  $$
+  select net.http_post(
+    url := 'https://<project-ref>.supabase.co/functions/v1/gapwatch/scan',
+    headers := jsonb_build_object(
+      'content-type', 'application/json',
+      'x-gapwatch-cron', (select decrypted_secret from vault.decrypted_secrets where name = 'gapwatch_cron_secret')
+    ),
+    body := '{}'::jsonb
+  );
+  $$
+);

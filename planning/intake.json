@@ -360,6 +360,43 @@
         "planning/intake.json",
         "docs/DECISIONS.md"
       ]
+    },
+    {
+      "id": "2026-12-06-build-backend",
+      "source": "Autonomous build authorised by Nissan, 6 Dec 2026 09:03 AEDT; backend hosting chosen by Nissan 09:05 (reddi-redd's Supabase, gapwatch schema). This change builds #4: migration, Edge Function proxy and scanner, shared scan module tested on real CoinGecko captures.",
+      "asks": [
+        {
+          "id": "backend",
+          "summary": "Keep the CoinGecko key out of the APK with a scanning backend"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "backend",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/4",
+          "body_sha256": "f0ba13ec175880155889e1943cf5c284afdd63965fe8864b9879135149e4ed8d"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/4",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-backend",
+      "owned_paths": [
+        "supabase/*",
+        "supabase/*/*",
+        "supabase/*/*/*",
+        "src/features/gap/*",
+        "fixtures/*",
+        "fixtures/*/*",
+        "scripts/sync-shared.mjs",
+        "package.json",
+        "tsconfig.json",
+        "eslint.config.js",
+        ".github/workflows/*",
+        "planning/intake.json",
+        "docs/DECISIONS.md",
+        ".prettierignore"
+      ]
     }
   ]
 }

@@ -25,6 +25,9 @@ jobs:
       - run: npm run lint:check
       - run: npm run format:check
       - run: npm test
+      - name: Type-check the Supabase function with Deno
+        working-directory: supabase/functions
+        run: echo '{"nodeModulesDir":"auto"}' > deno.json && npx -y deno@2 check gapwatch/index.ts
   android-debug-apk:
     needs: checks
     runs-on: ubuntu-latest

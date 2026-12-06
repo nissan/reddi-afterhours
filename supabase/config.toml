@@ -1,0 +1,4 @@
+# Only the GapWatch function is configured here; the project itself is reddi-redd's.
+[functions.gapwatch]
+# The app calls /quotes without a Supabase session; /scan checks its own secret.
+verify_jwt = false
