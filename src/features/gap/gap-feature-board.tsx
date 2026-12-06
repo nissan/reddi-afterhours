@@ -4,6 +4,7 @@ import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'reac
 import { classify, readGap, sessionAt } from '@/features/gap/gap-engine'
 import { referenceOf } from '@/features/gap/quotes'
 import { useQuotes } from '@/features/gap/data-access/use-quotes'
+import { useLocalAlerts } from '@/features/gap/data-access/use-local-alerts'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { ago, SESSION_LABEL, usd } from '@/features/gap/ui/gap-format'
 import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
@@ -11,6 +12,7 @@ import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
 export function GapFeatureBoard() {
   const quotes = useQuotes()
   const { thresholds } = useThresholds()
+  useLocalAlerts(quotes.isPlaceholderData ? undefined : quotes.data)
   const [now, setNow] = useState(() => new Date())
   const data = quotes.data
   // For the bundled sample, read it as of its capture time so its session label is truthful.

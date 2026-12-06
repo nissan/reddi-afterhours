@@ -17,7 +17,7 @@ function cached(): QuotesPayload | undefined {
   }
 }
 
-async function fetchQuotes(): Promise<QuotesPayload> {
+export async function fetchQuotes(): Promise<QuotesPayload> {
   if (!GAPWATCH_API_URL) return cached() ?? SAMPLE_QUOTES
   const res = await fetch(`${GAPWATCH_API_URL}/quotes`, { headers: { accept: 'application/json' } })
   if (!res.ok) throw new Error(`Quotes request failed: ${res.status}`)
