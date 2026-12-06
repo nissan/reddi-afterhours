@@ -502,6 +502,37 @@
         "docs/demo/*",
         "scripts/demo/*"
       ]
+    },
+    {
+      "id": "2026-12-06-build-seeker-tier",
+      "source": "Autonomous build authorised by Nissan, 6 Dec 2026 09:03 AEDT. This change builds #9's server-side tier: the backend checks the signed-in wallet for a Seeker Genesis Token on mainnet (read-only) and gives holders a 1-minute board through a fast cron that scans only when a holder is watching. The template's wallet tab already shows the Genesis badge and .skr name. dApp Store listing assets and submission stay with Nissan.",
+      "asks": [
+        {
+          "id": "seeker-tier",
+          "summary": "Genesis holders get a 1-minute scan tier, enforced server-side"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "seeker-tier",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/9",
+          "body_sha256": "d631a1c26483148479f5a1ecad49cfa2232951b0b6056d420876ac5a57a03337"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/9",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-seeker-tier",
+      "owned_paths": [
+        "src/features/gap/*",
+        "src/features/gap/*/*",
+        "supabase/functions/*/*",
+        "supabase/migrations/*",
+        "supabase/cron.sql.example",
+        "scripts/sync-shared.mjs",
+        "planning/intake.json",
+        "docs/DECISIONS.md"
+      ]
     }
   ]
 }

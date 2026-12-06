@@ -125,6 +125,14 @@ export function GapFeatureAlerts() {
           {save.data.saved === 'device' ? ' on this phone (server not configured).' : '.'}
         </Text>
       ) : null}
+      {save.data?.tier === 'genesis' ? (
+        <View className="flex-row items-center gap-2 rounded-2xl bg-violet-100 px-4 py-3 dark:bg-violet-950">
+          <Text className="text-base">◆</Text>
+          <Text className="flex-1 text-sm font-semibold text-violet-900 dark:text-violet-200">
+            Seeker Genesis holder: your board refreshes every minute.
+          </Text>
+        </View>
+      ) : null}
       {save.isError ? <Text className="text-sm text-red-600">{save.error.message}</Text> : null}
       <View className="flex-row items-center justify-between rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
         <View className="flex-1 pr-3">

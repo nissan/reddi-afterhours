@@ -18,3 +18,18 @@ select cron.schedule(
   );
   $$
 );
+-- 3. Seeker Genesis tier (#9): a 1-minute call that scans only when a Genesis holder is watching.
+select cron.schedule(
+  'gapwatch-scan-fast',
+  '* * * * *',
+  $$
+  select net.http_post(
+    url := 'https://<project-ref>.supabase.co/functions/v1/gapwatch/scan?fast=1',
+    headers := jsonb_build_object(
+      'content-type', 'application/json',
+      'x-gapwatch-cron', (select decrypted_secret from vault.decrypted_secrets where name = 'gapwatch_cron_secret')
+    ),
+    body := '{}'::jsonb
+  );
+  $$
+);
