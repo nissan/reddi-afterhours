@@ -8,6 +8,7 @@ import type { Thresholds } from '@/features/gap/gap-engine'
 import { GAPWATCH_API_URL } from '@/features/gap/data-access/use-quotes'
 import { createSignInSession } from '@/features/wallet/util/create-sign-in-session'
 import { executeWalletSignIn } from '@/features/wallet/util/execute-wallet-sign-in'
+import { rawSignature, rawSignedMessage } from '@/features/gap/sign-in-bytes'
 import type { Tier } from '@/features/gap/tier'
 
 export const SAVE_STATEMENT = 'Save my GapWatch alert settings'
@@ -31,8 +32,8 @@ export function useSaveWatchlist() {
       const b64 = getBase64Decoder()
       const session = {
         address: result.account.address.toString(),
-        signedMessage: b64.decode(result.signedMessage),
-        signature: b64.decode(result.signature),
+        signedMessage: b64.decode(rawSignedMessage(result.signedMessage)),
+        signature: b64.decode(rawSignature(result.signature)),
       }
       if (!GAPWATCH_API_URL) return { address: session.address, saved: 'device' as const, tier: undefined }
       // Android blocks network for background apps; the wallet hand-back leaves us in the
