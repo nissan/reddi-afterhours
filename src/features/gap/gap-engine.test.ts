@@ -65,6 +65,12 @@ describe('gap reading', () => {
     assert.equal(readGap(quote(), ref(400, TUE_AFTER), TUE_AFTER).reference.label, 'live')
   })
 
+  it('a reference stamped at scan time on a weekend is still the last close (Fri 16:00 ET)', () => {
+    const r = readGap(quote(), ref(400, SAT), SAT)
+    assert.equal(r.reference.label, 'last-close')
+    assert.equal(r.reference.at.toISOString(), '2026-12-04T21:00:00.000Z')
+  })
+
   it('reports no price without hiding the wrapper', () => {
     const r = readGap(quote({ issuer: 'ondo', priceUsd: null }), ref(), TUE_AFTER)
     assert.equal(r.state, 'no-price')

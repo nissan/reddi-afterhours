@@ -611,6 +611,33 @@
         "scripts/sync-shared.mjs",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-07-reference-label",
+      "source": "First live scan (6 Dec 14:24 UTC): CoinGecko /derivatives/underlyings returns no timestamp, so the scan stamped the reference with the scan time and the board called a weekend reference 'live'. Tesla's reference was unchanged from Sat 05:20 to Sun 14:24 UTC, so outside the US sessions it is the last close. SC-002-04 fix plus the Genesis decision log entry.",
+      "asks": [
+        {
+          "id": "reference-label",
+          "summary": "Label the reference as last close (with the real close time) outside US sessions"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "reference-label",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/2",
+          "body_sha256": "337df37a87b02d59ecae809f656b80cb1f7fbc7fba52bd55d07b30b30d5ba2f3"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/2",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-decisions",
+      "owned_paths": [
+        "src/features/gap/*",
+        "supabase/functions/*/*",
+        "planning/intake.json",
+        "docs/DECISIONS.md"
+      ]
     }
   ]
 }
