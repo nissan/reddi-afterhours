@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "repository": "nissan/reddi-afterhours",
+  "receipts": [
+    {
+      "id": "2026-12-05-seeker-afterhours-plan",
+      "source": "Nissan in the ReddiREDD project thread, 5 Dec 2026 17:22-17:55 AEDT: scope a separate native Seeker Mobile track entry (new repo from the required template) for after-hours tokenized-stock gap alerts with risk and buy-in ranges using phone features; chose repo name reddi-afterhours; asked to use the reddi-workbench flow to scope the plan and file issues, with design starting from the template; asked whether Firebase is needed or ntfy could be used.",
+      "asks": [
+        {
+          "id": "alert-app",
+          "summary": "Build a native Seeker mobile app that alerts on after-hours deviations of tokenized stocks: risk when the gap is too large, buy-in when the tokenized price is within or below a user range"
+        },
+        {
+          "id": "template-repo",
+          "summary": "Start from the mandatory Solana Mobile template in a new separate GitHub repo (name chosen: reddi-afterhours)"
+        },
+        {
+          "id": "coingecko-core",
+          "summary": "Build on the same CoinGecko API knowledge as reddi-redd without depending on its agents"
+        },
+        {
+          "id": "phone-speed",
+          "summary": "Use phone features to make it snappy"
+        },
+        {
+          "id": "plan-issues",
+          "summary": "Use the reddi-workbench flow to scope the plan and file the GitHub issues; design starts from the template, other pieces worked out at that stage"
+        },
+        {
+          "id": "push-provider",
+          "summary": "Do we need Firebase, or can we use ntfy like reddi-agent-protocol for free"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "alert-app",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
+        },
+        {
+          "ask": "template-repo",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/2",
+          "body_sha256": "337df37a87b02d59ecae809f656b80cb1f7fbc7fba52bd55d07b30b30d5ba2f3"
+        },
+        {
+          "ask": "coingecko-core",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
+        },
+        {
+          "ask": "phone-speed",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/8",
+          "body_sha256": "7a44393e7e7bdf7fd6974e2f45169f9009793c26495e8af86569a1fd28f0cd06"
+        },
+        {
+          "ask": "plan-issues",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
+        },
+        {
+          "ask": "push-provider",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/7",
+          "body_sha256": "ae83b376b2cb76b189bc638438251110570abc7f2ef2740b6bef62cb52ca6683"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/2",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-gfn4nc",
+      "owned_paths": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "handoff/*",
+        "docs/*",
+        "docs/issues/*",
+        "planning/*",
+        "scripts/*",
+        "tests/*",
+        ".github/workflows/*"
+      ]
+    },
+    {
+      "id": "2026-12-05-pitch-why",
+      "source": "Nissan in the ReddiREDD project thread, 5 Dec 2026 18:05-18:06 AEDT: asked whether after-hours drift is a real use case given tokenized stocks may be synthetic or backed, then asked to bake that reasoning into the pitch so the why is clear. Verified against Kraken's xStocks risk disclosure and Ondo Global Markets docs.",
+      "asks": [
+        {
+          "id": "backing-question",
+          "summary": "Are tokenized stocks backed by real shares with redemption liquidity, or synthetic; is after-hours drift a real use case"
+        },
+        {
+          "id": "pitch-why",
+          "summary": "Bake the backing and redemption logic into the pitch so the why is clear"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "backing-question",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
+        },
+        {
+          "ask": "pitch-why",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-gfn4nc",
+      "owned_paths": [
+        "docs/*",
+        "docs/issues/*",
+        "planning/*"
+      ]
+    },
+    {
+      "id": "2026-12-05-issuer-terms",
+      "source": "Nissan in the ReddiREDD project thread, 5 Dec 2026 18:12 AEDT: check Backpack's and Securitize's terms (follow-up to the pitch).",
+      "asks": [
+        {
+          "id": "issuer-terms",
+          "summary": "Check Backpack's and Securitize's tokenized stock terms"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "issuer-terms",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-gfn4nc",
+      "owned_paths": [
+        "docs/PITCH.md",
+        "planning/intake.json"
+      ]
+    },
+    {
+      "id": "2026-12-05-integrate-terms-and-judging",
+      "source": "Nissan in the ReddiREDD project thread, 5 Dec 2026 18:33 AEDT: integrate this into our plan (the Backpack and Securitize issuer findings). The coordinator added the judging fit checklist points for GapWatch: execution first (signed APK with wallet sign-in), fair-value bands instead of buy ranges (Bitquery weekend study), drift story only in this entry, Seeker bonuses, judging criteria.",
+      "asks": [
+        {
+          "id": "issuer-terms-plan",
+          "summary": "Integrate the four issuers' redemption terms and the market-closed state into the plan"
+        },
+        {
+          "id": "execution-first",
+          "summary": "Bring the signed APK with wallet sign-in forward"
+        },
+        {
+          "id": "fair-value-band",
+          "summary": "Reframe buy ranges as user-set fair-value bands, citing the Bitquery weekend study"
+        },
+        {
+          "id": "drift-story-here",
+          "summary": "Keep the after-hours drift story in this entry only"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "issuer-terms-plan",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
+        },
+        {
+          "ask": "execution-first",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/10",
+          "body_sha256": "f7c284d67d354fce00b9576df8d8e2e2bb97dec03383c54fc0cfda3e867a1219"
+        },
+        {
+          "ask": "fair-value-band",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/6",
+          "body_sha256": "ba983293e0fdea0a16429a41d7fb141d35e3cd732ab1873bb917b1fbdc35e447"
+        },
+        {
+          "ask": "drift-story-here",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-gfn4nc",
+      "owned_paths": [
+        "docs/PITCH.md",
+        "docs/issues/*",
+        "planning/*",
+        "handoff/*"
+      ]
+    },
+    {
+      "id": "2026-12-06-judging-fit-scope",
+      "source": "Nissan approved (6 Dec 2026 08:38 AEDT, judging-fit thread) filing judging-fit scope issues; that thread filed #14-#17 in nissan/reddi-afterhours and asked this plan branch to add their graph entries, mirrors and intake, and link them from tracker #1.",
+      "asks": [
+        {
+          "id": "gap-history",
+          "summary": "Show how similar after-hours gaps closed at the next open"
+        },
+        {
+          "id": "holdings-exposure",
+          "summary": "Watch wallet holdings and show dollar exposure"
+        },
+        {
+          "id": "mwa-swap",
+          "summary": "Act on a fair-value alert with an MWA-signed swap (optional)"
+        },
+        {
+          "id": "skr-unlock",
+          "summary": "Unlock more watch slots with SKR, free for Genesis holders"
+        },
+        {
+          "id": "link-tracker",
+          "summary": "Link the new outcomes from tracker #1"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "gap-history",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/14",
+          "body_sha256": "1dd73ab603cf9b18674207a686681f45f6abbc4acf7a9a901a5a4da9873f3fe4"
+        },
+        {
+          "ask": "holdings-exposure",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/15",
+          "body_sha256": "6d4cbe30dd00139c7397882fa8eac6f76d166603670dd48e143580f56cf9f5c8"
+        },
+        {
+          "ask": "mwa-swap",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/16",
+          "body_sha256": "5f8a707a93a7afb125a4d2642fb05742580059e1a7befa4cbe467ed56493503f"
+        },
+        {
+          "ask": "skr-unlock",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/17",
+          "body_sha256": "0eacf0e5e2e04e510a52ca123ab41f720728e424286e35d063ac0caa390a733c"
+        },
+        {
+          "ask": "link-tracker",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-gfn4nc",
+      "owned_paths": [
+        "docs/issues/*",
+        "planning/*"
+      ]
+    }
+  ]
+}
