@@ -1,5 +1,6 @@
 import { getBase64Decoder } from '@solana/kit'
 import { useMutation } from '@tanstack/react-query'
+import { AppState } from 'react-native'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
@@ -34,14 +35,42 @@ export function useSaveWatchlist() {
         signature: b64.decode(result.signature),
       }
       if (!GAPWATCH_API_URL) return { address: session.address, saved: 'device' as const, tier: undefined }
-      const res = await fetch(`${GAPWATCH_API_URL}/watchlist`, {
-        body: JSON.stringify({ session, stocks, thresholds }),
-        headers: { 'content-type': 'application/json' },
-        method: 'POST',
+      // Android blocks network for background apps; the wallet hand-back leaves us in the
+      // background for a moment, so wait to be in front and retry once on a network error.
+      await waitForActive()
+      const post = () =>
+        fetch(`${GAPWATCH_API_URL}/watchlist`, {
+          body: JSON.stringify({ session, stocks, thresholds }),
+          headers: { 'content-type': 'application/json' },
+          method: 'POST',
+        })
+      const res = await post().catch(async () => {
+        await new Promise((r) => setTimeout(r, RETRY_DELAY_MS))
+        await waitForActive()
+        return post()
       })
       const body = (await res.json().catch(() => ({}))) as { error?: string; tier?: Tier }
       if (!res.ok) throw new Error(body.error ?? `Save failed: ${res.status}`)
       return { address: session.address, saved: 'server' as const, tier: body.tier ?? 'standard' }
     },
+  })
+}
+
+const ACTIVE_TIMEOUT_MS = 5000
+const RETRY_DELAY_MS = 1500
+
+/** Resolve once the app is in the foreground (or after a timeout, so a save never hangs). */
+export function waitForActive(timeoutMs = ACTIVE_TIMEOUT_MS): Promise<void> {
+  if (AppState.currentState === 'active') return Promise.resolve()
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      sub.remove()
+      resolve()
+    }
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') done()
+    })
+    const timer = setTimeout(done, timeoutMs)
   })
 }

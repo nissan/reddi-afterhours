@@ -641,7 +641,7 @@
     },
     {
       "id": "2026-12-07-siws-one-hop",
-      "source": "Emulator recording 7 Dec: Solana Mobile fakewallet generates a new keypair on every authorize and sign-in, so the save flow's connect() then signIn() returned different addresses and the app showed 'Signed-in account does not match the requested account.' Fix: when no wallet is connected, use MWA one-hop Sign In With Solana (authorize with sign_in_payload) and let the wallet choose the account; keep the account-match check when one is already connected.",
+      "source": "Emulator recording 7 Dec: Solana Mobile fakewallet generates a new keypair on every authorize and sign-in, so the save flow's connect() then signIn() returned different addresses and the app showed 'Signed-in account does not match the requested account.' Fix: when no wallet is connected, use MWA one-hop Sign In With Solana (authorize with sign_in_payload) and let the wallet choose the account; keep the account-match check when one is already connected. Second emulator finding: Android briefly marks the app APP_BACKGROUND while the wallet is in front, so the POST /watchlist fired right after signIn failed with UnknownHostException. Fix: wait for AppState active (5 s cap) and retry the POST once on a network error.",
       "asks": [
         {
           "id": "siws-one-hop",
