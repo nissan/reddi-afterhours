@@ -1,8 +1,7 @@
 // GapWatch backend (issue #4): CoinGecko proxy and scanner. Deno, Supabase Edge Functions.
 // The CoinGecko key exists only here, as a function secret; the APK never sees it.
 import postgres from 'npm:postgres@3.4.5'
-import { createSolanaRpc } from 'npm:@solana/kit@8.5.0'
-import { hasSeekerGenesisToken } from 'npm:@solana-mobile/skr-genesis-token@1.0.1'
+import { hasGenesisToken, jsonRpc } from '../_shared/genesis.ts'
 import { fastScanDue, tierFor, type Tier } from '../_shared/tier.ts'
 import { verifySignIn, type SignedSession } from '../_shared/siws.ts'
 
@@ -79,12 +78,12 @@ async function scan(): Promise<Response> {
 }
 
 // Mainnet, read-only: the Genesis Token lives on mainnet even when the judge's wallet flow is devnet.
-const mainnetRpc = createSolanaRpc(env('SOLANA_MAINNET_RPC_URL') || 'https://api.mainnet-beta.solana.com')
+const mainnetRpc = jsonRpc(env('SOLANA_MAINNET_RPC_URL') || 'https://api.mainnet-beta.solana.com')
 
 /** Never blocks a save: a failed lookup keeps the standard tier and says so. */
 async function tierOf(wallet: string): Promise<{ tier: Tier; tierCheck: 'ok' | 'failed' }> {
   try {
-    return { tier: tierFor(await hasSeekerGenesisToken(mainnetRpc as never, wallet as never)), tierCheck: 'ok' }
+    return { tier: tierFor(await hasGenesisToken(mainnetRpc, wallet)), tierCheck: 'ok' }
   } catch {
     return { tier: 'standard', tierCheck: 'failed' }
   }

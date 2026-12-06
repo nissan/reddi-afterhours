@@ -584,6 +584,33 @@
         ".env.example",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-07-light-genesis",
+      "source": "Backend deploy (approved by Nissan on the 6 Dec card) failed: Supabase 'Bundle generation timed out' with @solana/kit and @solana-mobile/skr-genesis-token as npm imports. This replaces them with a plain JSON-RPC Genesis Token check that follows the same rules, so the function bundles.",
+      "asks": [
+        {
+          "id": "light-genesis",
+          "summary": "Make the gapwatch function bundle on Supabase"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "light-genesis",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/9",
+          "body_sha256": "d631a1c26483148479f5a1ecad49cfa2232951b0b6056d420876ac5a57a03337"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/9",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-light-genesis",
+      "owned_paths": [
+        "src/features/gap/*",
+        "supabase/functions/*/*",
+        "scripts/sync-shared.mjs",
+        "planning/intake.json"
+      ]
     }
   ]
 }
