@@ -558,6 +558,32 @@
         "docs/screenshots/*",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-06-readme",
+      "source": "Autonomous build authorised by Nissan, 6 Dec 2026 09:03 AEDT. Submission README for #11 (SC-010-01): what it does, screenshots, How CoinGecko API is used, How Solana Mobile is used, run steps and .env.example. The APK link waits for the signed release (#10).",
+      "asks": [
+        {
+          "id": "readme",
+          "summary": "Listing-required README sections and .env.example"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "readme",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-readme",
+      "owned_paths": [
+        "README.md",
+        ".env.example",
+        "planning/intake.json"
+      ]
     }
   ]
 }

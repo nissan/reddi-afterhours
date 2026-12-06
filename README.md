@@ -1,63 +1,105 @@
-# reddi-afterhours
+# GapWatch (reddi-afterhours)
 
-This is an [Expo](https://expo.dev) development-client app template for Solana Mobile wallets. It uses
-[@solana/kit](https://www.solanakit.com/) and [@wallet-ui/react-native-kit](https://wallet-ui.dev/) to connect to a
-mobile wallet, read account state, and run example wallet actions.
+**After-hours drift alerts for tokenized stocks on Solana, built for Solana Mobile.**
 
-## Technologies
+Tokenized stocks (xStocks, Ondo, Backpack, Securitize) trade on Solana around the clock. The real shares
+don't. When the issuer's mint and redeem machinery is idle (nights, weekends, holidays), the on-chain price
+can drift from the share. GapWatch shows that gap per issuer, says whether it means anything (thin pool,
+market closed, redemption open or closed), and alerts you on the lock screen when it crosses your line.
+Why this matters, and what backs each token: [docs/PITCH.md](docs/PITCH.md).
 
-- [@solana/kit](https://www.solanakit.com/)
-- [@wallet-ui/react-native-kit](https://wallet-ui.dev/)
-- [Expo](https://expo.dev)
-- [HeroUI Native](https://heroui.com/docs/native)
-- [Uniwind](https://uniwind.dev/) (Tailwind CSS for React Native)
+Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the official Solana Mobile
+`expo-kit-wallet` template (`npx solana-mobile@latest create`); the first commit is the untouched scaffold.
 
-## Included wallet flows
+| Gap board | Alerts | Widget | Lock-screen permission |
+| --- | --- | --- | --- |
+| ![Gap board](docs/screenshots/04-board.png) | ![Alerts](docs/screenshots/05-alerts.png) | ![Widget](docs/screenshots/08-widget.png) | ![Notifications](docs/screenshots/06-notification-prompt.png) |
 
-- Connect and disconnect a mobile wallet.
-- Read the connected account balance and recent activity for the selected cluster.
-- Show the connected wallet's primary `.skr` domain and a "Seeker verified" badge when it holds a Seeker Genesis Token.
-- Sign a message with the connected account.
-- Sign a memo transaction.
-- Sign a Solana Sign-In payload.
-- Sign and submit a memo transaction after checking the connected account can pay the transaction fee.
+APK: _GitHub release link added with the signed release build (#10)._
 
-## Get started
+## What it does
 
-1. Install dependencies.
+- **Gap board.** For Tesla, Nvidia and Apple, every Solana wrapper's price against the real share price,
+  scaled by the token's on-chain multiplier. Each row shows the session (pre-market, after hours,
+  overnight, weekend, holiday), pool size, and whether that issuer's redemption is open now.
+- **Two lines you set.** A risk threshold (drift either way) and a fair-value band (how far below the
+  share a token must trade before it's worth a look). A rise of 10% or more with a flat share price is
+  flagged as a spike likely to revert, never as a buy-in.
+- **Stays quiet on noise.** No alert for a pool under $10k, a wrapper with no price, or a Securitize token
+  outside its quoted hours. Alerts latch, re-arm only 0.5 points back inside the line, and cool down for
+  an hour.
+- **Phone-native.** Lock-screen notifications with Open, Snooze 1h and Adjust band actions; a background
+  check about every 15 minutes; a home-screen widget with the 3 widest gaps; long-press shortcuts
+  (Widest gap now, Pause alerts 1h); haptics on every control; an optional fingerprint or face lock on
+  alert changes.
 
-   ```bash
-   npm install
-   ```
+## How the CoinGecko API is used
 
-2. Build and run the Android development client.
+All CoinGecko calls run on the backend (a Supabase Edge Function). The API key never ships in the APK or
+this repository.
 
-   ```bash
-   npm run android
-   ```
+| Endpoint | What for | How often |
+| --- | --- | --- |
+| `/rwas/{id}?tokens=true` | The Solana mints for each stock and their issuer (`platforms.solana`, `issuer_details`) | Once a day |
+| `/derivatives/underlyings?rwa_ids=…&underlying_type=rwa` | The reference share price (`current_price`) | Every scan |
+| `/onchain/simple/networks/solana/token_price/{mints}?include_total_reserve_in_usd=true` | Each wrapper's on-chain price and pool reserve | Every scan, one batched call |
 
-This template depends on native modules and `expo-dev-client`, so use a development build instead of Expo Go.
+A scan is 2 calls every 5 minutes (about 17.5k a month). Seeker Genesis Token holders get a 1-minute
+board, scanned only while one is watching. Every price in the app shows "Data provided by CoinGecko" with a
+link.
 
-You can start developing by editing the files inside the `src` directory. Expo Router routes live in `src/app`, and
-feature code lives in `src/features`.
+## How Solana Mobile is used
 
-## Wallet and network notes
+- **Template:** `expo-kit-wallet` (Expo SDK 58, React Native 0.88, `@solana/kit`, `@wallet-ui/react-native-kit`).
+- **Mobile Wallet Adapter:** saving alert settings signs in with Sign In With Solana through MWA. It's a
+  message signature (no transaction, no fee). The backend verifies the Ed25519 signature, the domain,
+  the address and a 5-minute Issued At window before storing anything. The judge flow runs on devnet.
+- **Seeker:** the wallet tab shows the Seeker Genesis Token badge and `.skr` name (template hooks). The
+  backend checks Genesis Token ownership on mainnet (read-only) and gives holders the 1-minute tier.
+- **Token-2022 on-chain reads:** the scan reads each mint's `scaledUiAmountConfig` multiplier and
+  `pausableConfig` through Solana RPC, so a dividend rebase or a pause is not mistaken for a gap.
+- **Android features:** notification channels and actions (`expo-notifications`), background task
+  (`expo-background-task`), home-screen widget (`react-native-android-widget`), app shortcuts
+  (`expo-quick-actions`), biometrics (`expo-local-authentication`), haptics (`expo-haptics`).
 
-- Devnet and Testnet have default RPC URLs. Localhost and Mainnet are disabled until you add an RPC URL in
-  Settings > Cluster.
-- The `.skr` domain and Seeker Genesis Token lookups always read from mainnet through the public
-  `https://api.mainnet-beta.solana.com` RPC, whichever cluster is selected.
-- The app asks the selected mobile wallet to approve connection, message signing, sign-in, transaction signing, and
-  transaction submission requests.
-- The sign-and-send demo creates a Memo Program transaction with the text entered in the app. It checks the wallet
-  balance for the estimated fee before submitting.
+## Run it
 
-## Learn more
+Needs Node 22+, JDK 17 and the Android SDK (a development build, not Expo Go).
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+cp .env.example .env.local   # set EXPO_PUBLIC_GAPWATCH_API_URL, or leave it empty for the labelled sample board
+npm ci
+npm run android              # builds and installs the dev client on a device or emulator
+npm test                     # gap engine, alerts, widget rows, tiers, sign-in verification
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Solana documentation](https://solana.com/docs): Learn how to build on Solana.
-- [Solana Kit documentation](https://www.solanakit.com/): Learn how to use the JavaScript SDK for Solana.
-- [Uniwind documentation](https://uniwind.dev/): Learn how to style your app with Tailwind CSS.
-- [Wallet UI documentation](https://wallet-ui.dev/): Learn how to build wallet-enabled Solana apps on web and mobile.
+Without a backend URL the app shows a real CoinGecko capture from 5 Dec 2026, labelled "Sample", and never
+sends alerts from it. For the wallet flow on an emulator, install a test wallet such as the Mobile Wallet
+Adapter `fakewallet`.
+
+### Backend (Supabase)
+
+Code in `supabase/` (schema `gapwatch`, function `gapwatch`). Shared logic is copied from
+`src/features/gap/` by `npm run sync:shared`.
+
+1. Apply `supabase/migrations/*.sql`.
+2. Set function secrets: `COINGECKO_API_KEY`, `COINGECKO_PLAN` (`pro` or `demo`), `CRON_SECRET`, and
+   optionally `SOLANA_RPC_URL` and `SOLANA_MAINNET_RPC_URL`.
+3. `supabase functions deploy gapwatch --no-verify-jwt`.
+4. Schedule the scans with `supabase/cron.sql.example`.
+
+Endpoints: `GET /quotes` (cached board), `POST /scan` (cron only), `POST /watchlist` (signed in).
+
+## Limits
+
+- A gap is not a forecast. Weekend token moves point the right way about as often as guessing "up"
+  (see [docs/PITCH.md](docs/PITCH.md)). Alerts say "cheaper than your band", never "will rise".
+- Ondo and Securitize wrappers often have no CoinGecko price; they show as such, not as zero.
+- Android decides the background-check timing (at least 15 minutes). Push through FCM is planned.
+
+## Delivery
+
+Work is planned and tracked as GitHub issues ([tracker #1](https://github.com/nissan/reddi-afterhours/issues/1)),
+with decisions in [docs/DECISIONS.md](docs/DECISIONS.md) and the contract in [AGENTS.md](AGENTS.md).
+
+Data provided by [CoinGecko](https://www.coingecko.com/).
