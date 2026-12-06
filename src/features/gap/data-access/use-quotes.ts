@@ -7,7 +7,8 @@ const CACHE_KEY = 'quotes:last'
 /** The backend serves a cached board; the app never calls CoinGecko or holds its key. */
 export const GAPWATCH_API_URL = process.env.EXPO_PUBLIC_GAPWATCH_API_URL ?? ''
 
-function cached(): QuotesPayload | undefined {
+/** The last good board; also read by the home-screen widget. */
+export function cachedQuotes(): QuotesPayload | undefined {
   const raw = gapStorage.getString(CACHE_KEY)
   if (!raw) return undefined
   try {
@@ -18,7 +19,7 @@ function cached(): QuotesPayload | undefined {
 }
 
 export async function fetchQuotes(): Promise<QuotesPayload> {
-  if (!GAPWATCH_API_URL) return cached() ?? SAMPLE_QUOTES
+  if (!GAPWATCH_API_URL) return cachedQuotes() ?? SAMPLE_QUOTES
   const res = await fetch(`${GAPWATCH_API_URL}/quotes`, { headers: { accept: 'application/json' } })
   if (!res.ok) throw new Error(`Quotes request failed: ${res.status}`)
   const quotes = parseQuotes(await res.json())
@@ -33,6 +34,6 @@ export function useQuotes() {
     // The backend scans every 5 minutes; refetching faster only re-reads its cache.
     refetchInterval: 60_000,
     // Show the last good board (or the labelled sample) while loading or offline.
-    placeholderData: () => cached() ?? SAMPLE_QUOTES,
+    placeholderData: () => cachedQuotes() ?? SAMPLE_QUOTES,
   })
 }

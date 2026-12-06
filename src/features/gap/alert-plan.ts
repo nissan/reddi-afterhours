@@ -6,8 +6,10 @@ import { nextAlerts, readGap, type AlertMemory, type GapReading, type Session, t
 import { referenceOf, type QuotesPayload } from './quotes.ts'
 
 export const SNOOZE_MS = 60 * 60 * 1000
+/** Snooze key that pauses every stock (the Pause alerts shortcut). */
+export const ALL_STOCKS = '*'
 
-/** Stock id -> epoch ms until which that stock stays quiet. */
+/** Stock id (or ALL_STOCKS) -> epoch ms until which that stock stays quiet. */
 export type Snoozes = Record<string, number>
 
 export type AlertChannel = 'risk' | 'buy-in'
@@ -83,7 +85,7 @@ export function planNotifications(
     const res = nextAlerts(readings, mem, now, thresholds)
     mem = res.memory
     // Snoozed stocks still update memory, so waking from a snooze doesn't replay a stale alert.
-    if ((snoozes[stock.id] ?? 0) > now.getTime()) continue
+    if (Math.max(snoozes[stock.id] ?? 0, snoozes[ALL_STOCKS] ?? 0) > now.getTime()) continue
     for (const a of res.alerts) {
       const channel: AlertChannel = a.signal.kind
       notifications.push({

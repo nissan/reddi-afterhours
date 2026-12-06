@@ -42,7 +42,42 @@
       ],
       "expo-status-bar",
       "expo-font",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "shortcut_gapwatch": {
+              "foregroundImage": "./assets/images/android-icon-foreground.png",
+              "backgroundColor": "#E6F4FE"
+            }
+          }
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "GapWatch asks for Face ID before you change alert bands."
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "GapWatchWidest",
+              "label": "GapWatch widest gaps",
+              "description": "The 3 widest tokenized-stock gaps and their age",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
     ],
     "scheme": "reddi-afterhours",
     "slug": "reddi-afterhours",

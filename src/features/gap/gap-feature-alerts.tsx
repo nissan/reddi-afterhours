@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Switch, Text, View } from 'react-native'
 import { cn } from 'heroui-native/utils'
 
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/features/gap/gap-engine'
+import { useBiometricLock } from '@/features/gap/data-access/use-biometric-lock'
 import { useSaveWatchlist } from '@/features/gap/data-access/use-save-watchlist'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { STOCKS } from '@/features/gap/scan'
@@ -62,7 +63,8 @@ export function GapFeatureAlerts() {
   const { thresholds, update } = useThresholds()
   const save = useSaveWatchlist()
   const bandPct = thresholds.band.kind === 'pct-below' ? thresholds.band.pct : 2
-  const patch = (p: Partial<Thresholds>) => update({ ...thresholds, ...p })
+  const lock = useBiometricLock()
+  const patch = (p: Partial<Thresholds>) => void lock.guard(() => update({ ...thresholds, ...p }))
 
   return (
     <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="gap-4 px-4 py-3">
@@ -124,7 +126,20 @@ export function GapFeatureAlerts() {
         </Text>
       ) : null}
       {save.isError ? <Text className="text-sm text-red-600">{save.error.message}</Text> : null}
-      <Pressable onPress={() => update(DEFAULT_THRESHOLDS)}>
+      <View className="flex-row items-center justify-between rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
+        <View className="flex-1 pr-3">
+          <Text className="text-base font-semibold text-neutral-900 dark:text-white">
+            Lock with fingerprint or face
+          </Text>
+          <Text className="text-sm text-neutral-500">Ask before anyone changes these bands on this phone.</Text>
+        </View>
+        <Switch
+          accessibilityLabel="Lock alert changes with biometrics"
+          onValueChange={(v) => void lock.setEnabled(v)}
+          value={lock.enabled}
+        />
+      </View>
+      <Pressable onPress={() => void lock.guard(() => update(DEFAULT_THRESHOLDS))}>
         <Text className="text-center text-xs text-neutral-500 underline">Reset to defaults</Text>
       </Pressable>
     </ScrollView>
