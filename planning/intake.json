@@ -266,6 +266,43 @@
         "docs/issues/*",
         "planning/*"
       ]
+    },
+    {
+      "id": "2026-12-06-build-gap-engine",
+      "source": "Nissan in the ReddiREDD project thread, 6 Dec 2026 09:03 AEDT: continue to build autonomously until usage runs out; for conflicts present options with a recommendation and take it after 5 minutes, logging the decision. 09:05: chose reddi-redd's Supabase for the backend. This change builds #3.",
+      "asks": [
+        {
+          "id": "autonomous-build",
+          "summary": "Build GapWatch autonomously, logging decisions for post-demo review"
+        },
+        {
+          "id": "backend-hosting",
+          "summary": "Backend runs in reddi-redd's Supabase project"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "autonomous-build",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
+        },
+        {
+          "ask": "backend-hosting",
+          "disposition": "deferred",
+          "reason": "Recorded in docs/DECISIONS.md; applied when #4 is built."
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-gap-engine",
+      "owned_paths": [
+        "src/features/gap/*",
+        "package.json",
+        "tsconfig.json",
+        "planning/intake.json",
+        "docs/DECISIONS.md"
+      ]
     }
   ]
 }
