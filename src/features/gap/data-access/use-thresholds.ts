@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react'
+import { useStore } from '@nanostores/react'
+import { atom } from 'nanostores'
 
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/features/gap/gap-engine'
 import { gapStorage } from '@/features/gap/data-access/gap-storage'
@@ -15,11 +16,14 @@ function load(): Thresholds {
   }
 }
 
+/** One store so the board re-reads its signals the moment a threshold changes. */
+export const $thresholds = atom<Thresholds>(load())
+
+export function setThresholds(next: Thresholds) {
+  gapStorage.set(KEY, JSON.stringify(next))
+  $thresholds.set(next)
+}
+
 export function useThresholds() {
-  const [thresholds, setState] = useState<Thresholds>(load)
-  const update = useCallback((next: Thresholds) => {
-    gapStorage.set(KEY, JSON.stringify(next))
-    setState(next)
-  }, [])
-  return { thresholds, update }
+  return { thresholds: useStore($thresholds), update: setThresholds }
 }
