@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 
 import { classify, ISSUERS, readGap, sessionAt } from '@/features/gap/gap-engine'
@@ -39,14 +39,8 @@ export function GapFeatureBoard() {
   const hero = useMemo(() => heroOf(stocks), [stocks])
   // The dot breathes while the board is fresh and goes grey once the last scan is 10+ minutes old.
   const live = data?.origin === 'live' && now.getTime() - new Date(data.generatedAt).getTime() < 10 * 60_000
-  // A light tick when a pull to refresh brings a new board.
-  const pulled = useRef(false)
-  useEffect(() => {
-    if (pulled.current && !quotes.isFetching) {
-      pulled.current = false
-      void Haptics.selectionAsync()
-    }
-  }, [quotes.isFetching])
+  // Only a pull shows the spinner; the timed background refetch updates the board quietly.
+  const [pulling, setPulling] = useState(false)
 
   return (
     <ScrollView
@@ -55,11 +49,13 @@ export function GapFeatureBoard() {
       contentInsetAdjustmentBehavior="automatic"
       refreshControl={
         <RefreshControl
-          refreshing={quotes.isFetching && !quotes.isPlaceholderData}
-          onRefresh={() => {
-            pulled.current = true
+          refreshing={pulling}
+          onRefresh={async () => {
+            setPulling(true)
             setNow(new Date())
-            void quotes.refetch()
+            await quotes.refetch()
+            setPulling(false)
+            void Haptics.selectionAsync()
           }}
         />
       }

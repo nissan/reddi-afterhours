@@ -17,7 +17,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 
-const ROLL_MS = 420
+// Long enough to read as a roll; the clock starts at the first painted frame, so a busy JS thread
+// right after new data lands can't swallow most of it.
+const ROLL_MS = 650
 
 /** A number that rolls from its last value to the new one. */
 export function RollingNumber({
@@ -39,11 +41,12 @@ export function RollingNumber({
       setShown(value)
       return
     }
-    const t0 = Date.now()
+    let t0 = 0
     let raf = 0
-    const tick = () => {
-      const k = Math.min(1, (Date.now() - t0) / ROLL_MS)
-      const eased = 1 - (1 - k) ** 3
+    const tick = (ts: number) => {
+      if (!t0) t0 = ts
+      const k = Math.min(1, (ts - t0) / ROLL_MS)
+      const eased = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2
       setShown(start + (value - start) * eased)
       if (k < 1) raf = requestAnimationFrame(tick)
     }
@@ -100,7 +103,7 @@ export function GlidingMarker({ at, className }: { at: number; className?: strin
 export function Stagger({ index, children }: { index: number; children: ReactNode }) {
   return (
     <Animated.View
-      entering={FadeInDown.delay(Math.min(index, 8) * 45).duration(320)}
+      entering={FadeInDown.delay(Math.min(index, 8) * 70).duration(480)}
       layout={LinearTransition.springify().damping(20)}
     >
       {children}

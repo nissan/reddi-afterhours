@@ -68,7 +68,8 @@ export function GapUiHero({
         value={row.reading.gap}
       />
       <Text className="text-sm text-neutral-600 dark:text-dim">
-        {above ? 'over' : 'under'} {stock.name}&apos;s {usd(stock.reference.priceUsd)}
+        {above ? 'over' : 'under'} {stock.name}&apos;s{' '}
+        <RollingNumber format={(v) => usd(v ?? 0)} value={stock.reference.priceUsd} />
         {row.reading.reference.label === 'last-close' ? ' last close' : ' share price'}
       </Text>
     </View>
