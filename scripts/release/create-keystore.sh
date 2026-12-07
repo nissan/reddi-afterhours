@@ -5,6 +5,9 @@
 # of tech.reddi.afterhours (GitHub release or dApp Store) must be signed with it.
 set -euo pipefail
 
+# A service-account token makes op ignore --account and see only its granted vaults.
+unset OP_SERVICE_ACCOUNT_TOKEN
+
 REPO=nissan/reddi-afterhours
 OP_ACCOUNT=${KEYSTORE_OP_ACCOUNT:-7TCUNGE7TZC3TNK3ANZEBKHASU}
 OP_VAULT=${KEYSTORE_OP_VAULT:-OpenClaw-Agents}
