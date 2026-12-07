@@ -20,6 +20,9 @@ from the [v0.1.0 release](https://github.com/nissan/reddi-afterhours/releases/ta
 Android release that runs against the live backend. Install it, open GapWatch, then sign in with any
 Mobile Wallet Adapter wallet: Fake Wallet, Solflare or Seeker's built-in wallet. Signing in signs a
 message only, with no transaction and no fee.
+
+**Demo video (≤3 min):** link added at submission. It shows the wallet sign-in on an Android emulator with
+Fake Wallet, the live gap board and an alert.
 SHA-256 `9666252c053f8dfb04774c692d864fc0f7277df896c9a730de8fc9c217d82e1a`; signing certificate
 SHA-256 `BF:AA:30:9F:C4:6D:44:9F:0C:84:C2:F2:2D:23:79:BD:07:D8:AE:B8:CE:1B:E7:43:8D:59:05:0E:D5:67:D4:5B`.
 
@@ -102,6 +105,12 @@ Endpoints: `GET /quotes` (cached board), `POST /scan` (cron only), `POST /watchl
   (see [docs/PITCH.md](docs/PITCH.md)). Alerts say "cheaper than your band", never "will rise".
 - Ondo and Securitize wrappers often have no CoinGecko price; they show as such, not as zero.
 - Android decides the background-check timing (at least 15 minutes). Push through FCM is planned.
+
+## Built during the hackathon
+
+Everything here is new. The repository was created on 5 December 2026; its first commit is the untouched
+`expo-kit-wallet` scaffold, and every later commit (gap engine, board, backend scan, Sign In With Solana,
+alerts, widget and shortcuts, Genesis Token tier, signed release) was built for this hackathon.
 
 ## Delivery
 
