@@ -806,6 +806,32 @@
       ]
     },
     {
+      "id": "2026-12-07-motion",
+      "source": "Nissan 7 Dec: 'Our mobile app needs motion and animation as well, what modifications for good UX can we use that would include these?' Built: rolling numbers with change flash, gliding gap markers, staggered card entry with layout transitions, hero crossfade and risk glow, pull-to-refresh haptic, stale live dot, Alerts squish/bump/saved tick and error shake. All respect Reduce Motion.",
+      "asks": [
+        {
+          "id": "motion",
+          "summary": "Motion and animation for a better board and alerts UX"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "motion",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-motion",
+      "owned_paths": [
+        "src/features/gap/*",
+        "src/features/gap/ui/*",
+        "planning/intake.json"
+      ]
+    },
+    {
       "id": "2026-12-07-submission-readme",
       "source": "Nissan 7 Dec 20:39 AEDT answered \"yes\" to checking every Superteam Earn submission field against what we have and closing small gaps via PRs, no submission.",
       "asks": [

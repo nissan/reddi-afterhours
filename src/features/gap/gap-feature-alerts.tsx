@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics'
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native'
+import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated'
 import { cn } from 'heroui-native/utils'
 
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/features/gap/gap-engine'
@@ -7,6 +8,7 @@ import { useBiometricLock } from '@/features/gap/data-access/use-biometric-lock'
 import { useSaveWatchlist } from '@/features/gap/data-access/use-save-watchlist'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { STOCKS } from '@/features/gap/scan'
+import { Squish, useShake } from '@/features/gap/ui/gap-ui-motion'
 
 function Stepper({
   label,
@@ -39,21 +41,27 @@ function Stepper({
       <Text className="text-base font-semibold text-neutral-900 dark:text-white">{label}</Text>
       <Text className="text-sm text-neutral-500">{hint}</Text>
       <View className="flex-row items-center justify-between">
-        <Pressable
+        <Squish
           accessibilityLabel={`Lower ${label}`}
           className="h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-panel-2"
           onPress={() => set(value - step)}
         >
           <Text className="text-2xl text-neutral-900 dark:text-white">−</Text>
-        </Pressable>
-        <Text className="text-3xl font-bold tabular-nums text-neutral-900 dark:text-white">{value.toFixed(1)}%</Text>
-        <Pressable
+        </Squish>
+        <Animated.Text
+          className="text-3xl font-bold tabular-nums text-neutral-900 dark:text-white"
+          entering={FadeInUp.duration(180)}
+          key={value}
+        >
+          {value.toFixed(1)}%
+        </Animated.Text>
+        <Squish
           accessibilityLabel={`Raise ${label}`}
           className="h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-panel-2"
           onPress={() => set(value + step)}
         >
           <Text className="text-2xl text-neutral-900 dark:text-white">+</Text>
-        </Pressable>
+        </Squish>
       </View>
     </View>
   )
@@ -65,6 +73,7 @@ export function GapFeatureAlerts() {
   const bandPct = thresholds.band.kind === 'pct-below' ? thresholds.band.pct : 2
   const lock = useBiometricLock()
   const patch = (p: Partial<Thresholds>) => void lock.guard(() => update({ ...thresholds, ...p }))
+  const shake = useShake(save.failureCount + (save.isError ? 1 : 0))
 
   return (
     <ScrollView className="flex-1 bg-white dark:bg-night" contentContainerClassName="gap-4 px-4 py-3">
@@ -95,27 +104,35 @@ export function GapFeatureAlerts() {
         as a buy-in.
       </Text>
 
-      <Pressable
-        accessibilityRole="button"
-        className={cn('items-center rounded-2xl bg-violet-600 px-4 py-4 dark:bg-sol-purple', {
-          'opacity-60': save.isPending,
-        })}
-        disabled={save.isPending}
-        onPress={() => {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-          save.mutate(
-            { stocks: STOCKS.map((s) => s.id), thresholds },
-            {
-              onError: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
-              onSuccess: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
-            },
-          )
-        }}
-      >
-        <Text className="text-base font-semibold text-white">
-          {save.isPending ? 'Waiting for your wallet…' : 'Sign in with your wallet and save'}
-        </Text>
-      </Pressable>
+      <Animated.View style={shake}>
+        <Squish
+          accessibilityRole="button"
+          className={cn('items-center rounded-2xl bg-violet-600 px-4 py-4 dark:bg-sol-purple', {
+            'opacity-60': save.isPending,
+          })}
+          disabled={save.isPending}
+          onPress={() => {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+            save.mutate(
+              { stocks: STOCKS.map((s) => s.id), thresholds },
+              {
+                onError: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
+                onSuccess: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+              },
+            )
+          }}
+        >
+          {save.isSuccess && !save.isPending ? (
+            <Animated.Text className="text-base font-semibold text-white" entering={ZoomIn.springify().damping(12)}>
+              ✓ Saved
+            </Animated.Text>
+          ) : (
+            <Text className="text-base font-semibold text-white">
+              {save.isPending ? 'Waiting for your wallet…' : 'Sign in with your wallet and save'}
+            </Text>
+          )}
+        </Squish>
+      </Animated.View>
       <Text className="text-xs text-neutral-500">
         Signing in proves the alerts are yours. It is a message signature: no transaction, no fee.
       </Text>
