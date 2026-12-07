@@ -174,11 +174,11 @@ export function GapBarLegend() {
     <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
       <View className="flex-row items-center gap-1.5">
         <View className="h-1.5 w-4 rounded-full bg-emerald-200 dark:bg-sol-green-soft" />
-        <Text className="text-xs text-neutral-500 dark:text-dim">your fair-value band</Text>
+        <Text className="text-xs text-neutral-500 dark:text-dim">fair-value band</Text>
       </View>
       <View className="flex-row items-center gap-1.5">
         <View className="h-1.5 w-4 rounded-full bg-neutral-300 dark:bg-line" />
-        <Text className="text-xs text-neutral-500 dark:text-dim">inside your risk threshold</Text>
+        <Text className="text-xs text-neutral-500 dark:text-dim">within threshold</Text>
       </View>
       <View className="flex-row items-center gap-1.5">
         <View className="h-1.5 w-px bg-neutral-500 dark:bg-dim" />

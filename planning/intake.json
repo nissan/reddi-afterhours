@@ -775,7 +775,8 @@
         "src/features/gap/*",
         "src/features/gap/ui/*",
         "supabase/functions/*/*",
-        "planning/intake.json"
+        "planning/intake.json",
+        "src/app/*/*"
       ]
     }
   ]
