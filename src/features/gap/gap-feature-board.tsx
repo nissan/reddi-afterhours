@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import * as Haptics from 'expo-haptics'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 
 import { classify, ISSUERS, readGap, sessionAt } from '@/features/gap/gap-engine'
@@ -9,6 +10,7 @@ import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { heroOf, sessionTone, splitRows } from '@/features/gap/board-view'
 import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
 import { GapUiHero } from '@/features/gap/ui/gap-ui-hero'
+import { Stagger } from '@/features/gap/ui/gap-ui-motion'
 import { GapBarLegend, LiveDot, SessionChip, StockLogo } from '@/features/gap/ui/gap-ui-parts'
 import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
 
@@ -35,7 +37,16 @@ export function GapFeatureBoard() {
     [data, at, thresholds],
   )
   const hero = useMemo(() => heroOf(stocks), [stocks])
-  const live = data?.origin === 'live'
+  // The dot breathes while the board is fresh and goes grey once the last scan is 10+ minutes old.
+  const live = data?.origin === 'live' && now.getTime() - new Date(data.generatedAt).getTime() < 10 * 60_000
+  // A light tick when a pull to refresh brings a new board.
+  const pulled = useRef(false)
+  useEffect(() => {
+    if (pulled.current && !quotes.isFetching) {
+      pulled.current = false
+      void Haptics.selectionAsync()
+    }
+  }, [quotes.isFetching])
 
   return (
     <ScrollView
@@ -46,6 +57,7 @@ export function GapFeatureBoard() {
         <RefreshControl
           refreshing={quotes.isFetching && !quotes.isPlaceholderData}
           onRefresh={() => {
+            pulled.current = true
             setNow(new Date())
             void quotes.refetch()
           }}
@@ -72,10 +84,12 @@ export function GapFeatureBoard() {
         </Text>
       ) : null}
 
-      <GapUiHero hero={hero} />
+      <Stagger index={0}>
+        <GapUiHero hero={hero} />
+      </Stagger>
       <GapBarLegend />
 
-      {stocks.map(({ stock, live: liveRows, folded }) => (
+      {stocks.map(({ stock, live: liveRows, folded }, si) => (
         <View key={stock.id} className="gap-3">
           <View className="flex-row items-end justify-between border-b border-neutral-200 pb-2 dark:border-line">
             <View className="flex-row items-center gap-3">
@@ -94,8 +108,10 @@ export function GapFeatureBoard() {
               <Text className="text-xs text-neutral-500 dark:text-dim">share price</Text>
             </View>
           </View>
-          {liveRows.map(({ reading, signals }) => (
-            <GapUiWrapperRow key={reading.quote.mint} reading={reading} signals={signals} thresholds={thresholds} />
+          {liveRows.map(({ reading, signals }, ri) => (
+            <Stagger index={1 + si * 2 + ri} key={reading.quote.mint}>
+              <GapUiWrapperRow reading={reading} signals={signals} thresholds={thresholds} />
+            </Stagger>
           ))}
           {folded.length ? (
             <Text className="text-xs text-neutral-500 dark:text-dim">
