@@ -691,6 +691,32 @@
         "scripts/release/*",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-07-release-version",
+      "source": "SC-009-01 fresh install of v0.1.0 passed on the emulator (live board, one-hop sign-in, 'Saved for ...'), but dumpsys showed versionName=0.0.0. Stamp version/versionCode from the tag and run number; add an arm64-v8a-only option for the dApp Store APK (universal is 145 MB).",
+      "asks": [
+        {
+          "id": "release-version",
+          "summary": "Release APK carries the tag's version, with an arm64-only build option"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "release-version",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/10",
+          "body_sha256": "f7c284d67d354fce00b9576df8d8e2e2bb97dec03383c54fc0cfda3e867a1219"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/10",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-release-version",
+      "owned_paths": [
+        ".github/workflows/release.yml",
+        "app.json",
+        "planning/intake.json"
+      ]
     }
   ]
 }

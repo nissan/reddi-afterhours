@@ -7,6 +7,11 @@ on:
       tag:
         description: Release tag to create or update (e.g. v0.1.0)
         required: true
+      abis:
+        description: Android ABIs to build (all = universal APK; arm64-v8a = phones only, smaller, for the dApp Store)
+        type: choice
+        options: [all, arm64-v8a]
+        default: all
   push:
     tags: ['v*']
 permissions:
@@ -20,6 +25,7 @@ jobs:
     timeout-minutes: 60
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
+      ABIS: ${{ inputs.abis || 'all' }}
       # Public backend URL, bundled into the app. No secret goes into the APK.
       EXPO_PUBLIC_GAPWATCH_API_URL: https://ufbhnpyxrfcycjtaqufz.supabase.co/functions/v1/gapwatch
     steps:
@@ -44,6 +50,16 @@ jobs:
           java-version: 17
       - run: npm ci
       - run: npm test
+      - name: Stamp the version from the tag
+        run: |
+          node -e '
+            const fs = require("fs");
+            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            app.expo.version = process.env.TAG.replace(/^v/, "");
+            app.expo.android.versionCode = Number(process.env.GITHUB_RUN_NUMBER);
+            fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
+            console.log(`version ${app.expo.version}, versionCode ${app.expo.android.versionCode}`);
+          '
       - name: Generate the native Android project
         run: npx expo prebuild -p android --no-install
       - name: Build and sign the release APK
@@ -56,7 +72,9 @@ jobs:
         run: |
           ks="$RUNNER_TEMP/upload.p12"
           printf '%s' "$KS" | base64 -d > "$ks"
-          ./gradlew assembleRelease --no-daemon \
+          abis=()
+          if [ "$ABIS" != all ]; then abis=(-PreactNativeArchitectures="$ABIS"); fi
+          ./gradlew assembleRelease --no-daemon "${abis[@]}" \
             -Pandroid.injected.signing.store.file="$ks" \
             -Pandroid.injected.signing.store.password="$KS_PASS" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
@@ -68,7 +86,10 @@ jobs:
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$apksigner" verify --print-certs "$apk" | tee signer.txt
           grep -q 'CN=GapWatch' signer.txt || { echo "::error::APK is not signed with the GapWatch key"; exit 1; }
-          out="gapwatch-${TAG}.apk"
+          suffix=""
+          if [ "$ABIS" != all ]; then suffix="-${ABIS}"; fi
+          out="gapwatch-${TAG}${suffix}.apk"
+          echo "APK_OUT=$out" >> "$GITHUB_ENV"
           cp "$apk" "$out"
           sha256sum "$out" | tee "$out.sha256"
       - name: Publish the GitHub release
@@ -76,9 +97,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "gapwatch-${TAG}.apk" "gapwatch-${TAG}.apk.sha256" --clobber
+            gh release upload "$TAG" "$APK_OUT" "$APK_OUT.sha256" --clobber
           else
-            gh release create "$TAG" "gapwatch-${TAG}.apk" "gapwatch-${TAG}.apk.sha256" \
+            gh release create "$TAG" "$APK_OUT" "$APK_OUT.sha256" \
               --target "$GITHUB_SHA" --title "GapWatch ${TAG}" \
               --notes "Signed release APK for the Seeker Mobile track. Install on Android, then sign in with any MWA wallet (devnet). SHA-256 in the .sha256 file."
           fi
