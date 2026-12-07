@@ -15,7 +15,13 @@ Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the 
 | --- | --- | --- | --- |
 | ![Gap board](docs/screenshots/04-board.png) | ![Alerts](docs/screenshots/05-alerts.png) | ![Widget](docs/screenshots/08-widget.png) | ![Notifications](docs/screenshots/06-notification-prompt.png) |
 
-APK: _GitHub release link added with the signed release build (#10)._
+**Download:** [gapwatch-v0.1.0.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.0/gapwatch-v0.1.0.apk)
+from the [v0.1.0 release](https://github.com/nissan/reddi-afterhours/releases/tag/v0.1.0). It's a signed
+Android release that runs against the live backend. Install it, open GapWatch, then sign in with any
+Mobile Wallet Adapter wallet: Fake Wallet, Solflare or Seeker's built-in wallet. Signing in signs a
+message only, with no transaction and no fee.
+SHA-256 `9666252c053f8dfb04774c692d864fc0f7277df896c9a730de8fc9c217d82e1a`; signing certificate
+SHA-256 `BF:AA:30:9F:C4:6D:44:9F:0C:84:C2:F2:2D:23:79:BD:07:D8:AE:B8:CE:1B:E7:43:8D:59:05:0E:D5:67:D4:5B`.
 
 ## What it does
 
