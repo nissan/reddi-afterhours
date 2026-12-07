@@ -4,7 +4,7 @@ import { cn } from 'heroui-native/utils'
 import { ISSUERS, type GapReading, type Signal, type Thresholds } from '@/features/gap/gap-engine'
 import { toneOf } from '@/features/gap/board-view'
 import { compactUsd, gapPct, REDEMPTION_LABEL, signalLabel, usd } from '@/features/gap/ui/gap-format'
-import { GapBar, IssuerBadge, TONE_BORDER, TONE_TEXT } from '@/features/gap/ui/gap-ui-parts'
+import { GapBar, TokenMark, TONE_BORDER, TONE_TEXT } from '@/features/gap/ui/gap-ui-parts'
 
 export function GapUiWrapperRow({
   reading,
@@ -24,7 +24,7 @@ export function GapUiWrapperRow({
       className={cn('gap-3 rounded-2xl border bg-white p-4 dark:bg-panel', TONE_BORDER[tone])}
     >
       <View className="flex-row items-center gap-3">
-        <IssuerBadge issuer={reading.quote.issuer} />
+        <TokenMark image={reading.quote.image} issuer={reading.quote.issuer} issuerImage={reading.quote.issuerImage} />
         <View className="flex-1">
           <Text className="text-base font-semibold text-neutral-900 dark:text-ink">{issuer.name}</Text>
           <Text className="text-xs text-neutral-500 dark:text-dim">

@@ -155,6 +155,10 @@ export interface WrapperQuote {
   /** Liquidity of the wrapper's main pool (both sides), or null when unknown. */
   reserveUsd: number | null
   paused?: boolean
+  /** The token's own CoinGecko image (company logo in the issuer's style), when it has one. */
+  image?: string
+  /** The issuer's CoinGecko image, when it has one. */
+  issuerImage?: string
 }
 
 export interface Reference {

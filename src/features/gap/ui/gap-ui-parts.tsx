@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Animated, Text, View } from 'react-native'
+import { Animated, Image, Text, View } from 'react-native'
 import { cn } from 'heroui-native/utils'
 
 import type { IssuerId, Thresholds } from '@/features/gap/gap-engine'
@@ -80,6 +80,47 @@ const ISSUER_BADGE: Record<IssuerId, { mark: string; color: string }> = {
   securitize: { mark: 'Sz', color: '#7C3AED' },
 }
 
+/** The token's CoinGecko image, else the issuer's, else our monogram badge. */
+export function TokenMark({
+  image,
+  issuerImage,
+  issuer,
+  size = 36,
+}: {
+  image?: string
+  issuerImage?: string
+  issuer: IssuerId
+  size?: number
+}) {
+  const [failed, setFailed] = useState<string[]>([])
+  const uri = [image, issuerImage].find((u) => u && !failed.includes(u))
+  if (!uri) return <IssuerBadge issuer={issuer} size={size} />
+  return (
+    <Image
+      accessibilityIgnoresInvertColors
+      className="rounded-xl bg-white"
+      onError={() => setFailed((f) => [...f, uri])}
+      source={{ uri }}
+      style={{ height: size, width: size }}
+    />
+  )
+}
+
+/** A company logo from CoinGecko, or nothing. */
+export function StockLogo({ image, size = 32 }: { image?: string; size?: number }) {
+  const [failed, setFailed] = useState(false)
+  if (!image || failed) return null
+  return (
+    <Image
+      accessibilityIgnoresInvertColors
+      className="rounded-full bg-white"
+      onError={() => setFailed(true)}
+      source={{ uri: image }}
+      style={{ height: size, width: size }}
+    />
+  )
+}
+
 /** A monogram badge per issuer (not their trademarks). */
 export function IssuerBadge({ issuer, size = 36 }: { issuer: IssuerId; size?: number }) {
   const b = ISSUER_BADGE[issuer]
@@ -133,11 +174,11 @@ export function GapBarLegend() {
     <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
       <View className="flex-row items-center gap-1.5">
         <View className="h-1.5 w-4 rounded-full bg-emerald-200 dark:bg-sol-green-soft" />
-        <Text className="text-xs text-neutral-500 dark:text-dim">your fair-value band</Text>
+        <Text className="text-xs text-neutral-500 dark:text-dim">fair-value band</Text>
       </View>
       <View className="flex-row items-center gap-1.5">
         <View className="h-1.5 w-4 rounded-full bg-neutral-300 dark:bg-line" />
-        <Text className="text-xs text-neutral-500 dark:text-dim">inside your risk threshold</Text>
+        <Text className="text-xs text-neutral-500 dark:text-dim">within threshold</Text>
       </View>
       <View className="flex-row items-center gap-1.5">
         <View className="h-1.5 w-px bg-neutral-500 dark:bg-dim" />

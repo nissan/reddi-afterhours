@@ -3,7 +3,7 @@
  * CoinGecko getter and a mint reader, tests pass in recorded fixtures.
  */
 import type { IssuerId, WrapperQuote } from './gap-engine.ts'
-import type { QuotesPayload, StockQuotes } from './quotes.ts'
+import { safeImage, type QuotesPayload, type StockQuotes } from './quotes.ts'
 
 export interface StockDef {
   id: string
@@ -29,7 +29,9 @@ export type MintReader = (mints: string[]) => Promise<Record<string, MintState>>
 
 export interface UniverseEntry {
   stock: StockDef
-  wrappers: { issuer: IssuerId; mint: string; symbol: string }[]
+  wrappers: { issuer: IssuerId; mint: string; symbol: string; image?: string; issuerImage?: string }[]
+  /** The stock's CoinGecko image; null once looked up and absent (so a cached universe can tell). */
+  image?: string | null
 }
 
 export function issuerFromName(name: string | undefined): IssuerId | null {
@@ -44,21 +46,63 @@ export function issuerFromName(name: string | undefined): IssuerId | null {
 interface RwaToken {
   symbol?: string
   platforms?: Record<string, string | null>
-  issuer_details?: { name?: string } | null
+  issuer_details?: { id?: string; name?: string } | null
 }
 
-/** Solana wrappers of each stock, from /rwas/{id}?tokens=true. Changes rarely; cache it. */
+type Images = { thumb?: string; small?: string; large?: string } | null | undefined
+
+// Securitize's token images are the ticker set in text; the app's own badge reads better.
+const TEXT_ONLY_TOKEN_IMAGES: IssuerId[] = ['securitize']
+
+/**
+ * Solana wrappers of each stock, from /rwas/{id}?tokens=true, plus images: the stock's from the
+ * same call, each token's from one onchain tokens/multi call, each issuer's from /rwas/issuers/{id}.
+ * Changes rarely; cache it. An image lookup that fails never fails the universe.
+ */
 export async function loadUniverse(get: CoinGeckoGet, stocks: StockDef[] = STOCKS): Promise<UniverseEntry[]> {
   const out: UniverseEntry[] = []
+  const issuerIds = new Map<IssuerId, string>()
   for (const stock of stocks) {
-    const rwa = (await get(`/rwas/${stock.id}`, { tokens: 'true' })) as { tokens?: RwaToken[] }
+    const rwa = (await get(`/rwas/${stock.id}`, { tokens: 'true' })) as { tokens?: RwaToken[]; image?: Images }
     const wrappers: UniverseEntry['wrappers'] = []
     for (const t of rwa.tokens ?? []) {
       const mint = t.platforms?.solana
       const issuer = issuerFromName(t.issuer_details?.name)
-      if (mint && issuer) wrappers.push({ issuer, mint, symbol: (t.symbol ?? '').toUpperCase() })
+      if (!mint || !issuer) continue
+      wrappers.push({ issuer, mint, symbol: (t.symbol ?? '').toUpperCase() })
+      if (t.issuer_details?.id && !issuerIds.has(issuer)) issuerIds.set(issuer, t.issuer_details.id)
     }
-    out.push({ stock, wrappers })
+    out.push({ stock, wrappers, image: safeImage(rwa.image?.small) ?? null })
+  }
+
+  const mints = out.flatMap((u) => u.wrappers.map((w) => w.mint))
+  const tokenImages: Record<string, string | undefined> = {}
+  if (mints.length) {
+    try {
+      const multi = (await get(`/onchain/networks/solana/tokens/multi/${mints.join(',')}`, {})) as {
+        data?: { attributes?: { address?: string; image_url?: string | null } }[]
+      }
+      for (const d of multi.data ?? []) {
+        if (d.attributes?.address) tokenImages[d.attributes.address] = safeImage(d.attributes.image_url)
+      }
+    } catch {
+      // Images are decoration; the board works without them.
+    }
+  }
+  const issuerImages: Partial<Record<IssuerId, string>> = {}
+  for (const [issuer, id] of issuerIds) {
+    try {
+      const info = (await get(`/rwas/issuers/${id}`, {})) as { image?: Images }
+      issuerImages[issuer] = safeImage(info.image?.small)
+    } catch {
+      // As above.
+    }
+  }
+  for (const u of out) {
+    for (const w of u.wrappers) {
+      if (!TEXT_ONLY_TOKEN_IMAGES.includes(w.issuer)) w.image = tokenImages[w.mint]
+      w.issuerImage = issuerImages[w.issuer]
+    }
   }
   return out
 }
@@ -123,6 +167,8 @@ export async function scanQuotes(
         sharesPerToken: m && m.multiplier > 0 ? m.multiplier : 1,
         reserveUsd: num(reserves[w.mint]),
         paused: m?.paused ?? false,
+        image: w.image,
+        issuerImage: w.issuerImage,
       }
     })
     stocks.push({
@@ -131,6 +177,7 @@ export async function scanQuotes(
       ticker: u.stock.ticker,
       reference: { priceUsd: ref, at: now.toISOString() },
       wrappers,
+      image: u.image ?? undefined,
     })
   }
 

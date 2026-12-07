@@ -56,12 +56,18 @@ const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =
 
 async function universe(): Promise<{ entries: UniverseEntry[]; calls: number }> {
   const [row] = await sql`select payload, updated_at from gapwatch.universe where id = 1`
-  if (row && Date.now() - new Date(row.updated_at).getTime() < UNIVERSE_TTL_MS)
+  // A universe cached before images existed has no image key; refresh it once.
+  const hasImages = Array.isArray(row?.payload) && row.payload.every((u: UniverseEntry) => u.image !== undefined)
+  if (row && hasImages && Date.now() - new Date(row.updated_at).getTime() < UNIVERSE_TTL_MS)
     return { entries: row.payload, calls: 0 }
-  const entries = await loadUniverse(cg)
+  let calls = 0
+  const entries = await loadUniverse((path, params) => {
+    calls++
+    return cg(path, params)
+  })
   await sql`insert into gapwatch.universe (id, payload, updated_at) values (1, ${sql.json(entries as never)}, now())
             on conflict (id) do update set payload = excluded.payload, updated_at = excluded.updated_at`
-  return { entries, calls: entries.length }
+  return { entries, calls }
 }
 
 async function scan(): Promise<Response> {
