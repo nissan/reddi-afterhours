@@ -638,6 +638,33 @@
         "planning/intake.json",
         "docs/DECISIONS.md"
       ]
+    },
+    {
+      "id": "2026-12-07-siws-one-hop",
+      "source": "Emulator recording 7 Dec: Solana Mobile fakewallet generates a new keypair on every authorize and sign-in, so the save flow's connect() then signIn() returned different addresses and the app showed 'Signed-in account does not match the requested account.' Fix: when no wallet is connected, use MWA one-hop Sign In With Solana (authorize with sign_in_payload) and let the wallet choose the account; keep the account-match check when one is already connected. Second emulator finding: Android briefly marks the app APP_BACKGROUND while the wallet is in front, so the POST /watchlist fired right after signIn failed with UnknownHostException. Fix: wait for AppState active (5 s cap) and retry the POST once on a network error. Third finding: @wallet-ui/react-native-kit 4.4.1 convertSignInResult runs MWA's base64 signature and signed_message through TextEncoder, so the backend got 88-byte 'signatures' and answered 'malformed'. Fix: recover raw bytes on the app side (sign-in-bytes.ts), tolerant of a future library fix.",
+      "asks": [
+        {
+          "id": "siws-one-hop",
+          "summary": "Save settings with one-hop Sign In With Solana when no wallet is connected"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "siws-one-hop",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/6",
+          "body_sha256": "ba983293e0fdea0a16429a41d7fb141d35e3cd732ab1873bb917b1fbdc35e447"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/6",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-siws-one-hop",
+      "owned_paths": [
+        "src/features/gap/data-access/*",
+        "src/features/wallet/util/*",
+        "planning/intake.json",
+        "src/features/gap/sign-in-bytes*"
+      ]
     }
   ]
 }
