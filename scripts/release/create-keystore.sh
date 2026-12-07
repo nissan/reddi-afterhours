@@ -9,7 +9,7 @@ set -euo pipefail
 unset OP_SERVICE_ACCOUNT_TOKEN
 
 REPO=nissan/reddi-afterhours
-export OP_ACCOUNT=${KEYSTORE_OP_ACCOUNT:-7TCUNGE7TZC3TNK3ANZEBKHASU}
+export OP_ACCOUNT=${KEYSTORE_OP_ACCOUNT:-J7JW3PYTI5BRDDA5G4E4KHDZ34}
 OP_VAULT=${KEYSTORE_OP_VAULT:-OpenClaw-Agents}
 ALIAS=gapwatch
 TITLE="GapWatch Android upload keystore"
