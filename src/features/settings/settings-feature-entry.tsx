@@ -12,7 +12,7 @@ import packageJson from '../../../package.json'
 export function SettingsFeatureEntry() {
   const { tintColor } = useTheme()
   const appName = Constants.expoConfig?.name ?? 'Reddi Afterhours'
-  const appVersion = packageJson.version
+  const appVersion = Constants.expoConfig?.version ?? packageJson.version
 
   return (
     <ShellUiPage contentClassName="flex-1 justify-between gap-0">

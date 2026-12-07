@@ -721,7 +721,9 @@
         "src/app/*/*",
         "src/global.css",
         "src/features/*/*/*",
-        "planning/intake.json"
+        "planning/intake.json",
+        "src/features/*/*",
+        "app.json"
       ]
     }
   ]

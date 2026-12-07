@@ -7,7 +7,11 @@ import { gapPct, usd } from '@/features/gap/ui/gap-format'
 import { IssuerBadge, TONE_TEXT } from '@/features/gap/ui/gap-ui-parts'
 
 /** "Widest gap now": the one number a judge should see first. */
-export function GapUiHero({ hero }: { hero: Hero<{ name: string; ticker: string }> | null }) {
+export function GapUiHero({
+  hero,
+}: {
+  hero: Hero<{ name: string; ticker: string; reference: { priceUsd: number } }> | null
+}) {
   if (!hero) {
     return (
       <View className="rounded-3xl border border-neutral-200 bg-neutral-50 p-5 dark:border-line dark:bg-panel">
@@ -30,7 +34,7 @@ export function GapUiHero({ hero }: { hero: Hero<{ name: string; ticker: string 
         style={{ opacity: 0.18 }}
       />
       <View
-        className="absolute -bottom-12 -left-8 h-32 w-32 rounded-full bg-emerald-200 dark:bg-sol-green"
+        className="absolute -bottom-16 -right-6 h-32 w-32 rounded-full bg-emerald-200 dark:bg-sol-green"
         style={{ opacity: 0.12 }}
       />
       <Text className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-dim">Widest gap now</Text>
@@ -43,8 +47,8 @@ export function GapUiHero({ hero }: { hero: Hero<{ name: string; ticker: string 
       </View>
       <Text className={cn('mt-3 text-5xl font-black tabular-nums', TONE_TEXT[tone])}>{gapPct(row.reading)}</Text>
       <Text className="text-sm text-neutral-600 dark:text-dim">
-        {above ? 'over' : 'under'} {stock.name} at {usd(row.reading.fairTokenUsd)}
-        {row.reading.reference.label === 'last-close' ? ' (last close)' : ''}
+        {above ? 'over' : 'under'} {stock.name}&apos;s {usd(stock.reference.priceUsd)}
+        {row.reading.reference.label === 'last-close' ? ' last close' : ' share price'}
       </Text>
     </View>
   )

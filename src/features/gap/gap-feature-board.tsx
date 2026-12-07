@@ -9,7 +9,7 @@ import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { heroOf, sessionTone, splitRows } from '@/features/gap/board-view'
 import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
 import { GapUiHero } from '@/features/gap/ui/gap-ui-hero'
-import { LiveDot, SessionChip } from '@/features/gap/ui/gap-ui-parts'
+import { GapBarLegend, LiveDot, SessionChip } from '@/features/gap/ui/gap-ui-parts'
 import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
 
 export function GapFeatureBoard() {
@@ -73,6 +73,7 @@ export function GapFeatureBoard() {
       ) : null}
 
       <GapUiHero hero={hero} />
+      <GapBarLegend />
 
       {stocks.map(({ stock, live: liveRows, folded }) => (
         <View key={stock.id} className="gap-3">
@@ -98,7 +99,14 @@ export function GapFeatureBoard() {
               {folded
                 .map(
                   ({ reading }) =>
-                    `${ISSUERS[reading.quote.issuer].name}: ${reading.state === 'ok' ? 'no price' : STATE_LABEL[reading.state].toLowerCase()}`,
+                    `${ISSUERS[reading.quote.issuer].name}: ${
+                      reading.state === 'ok'
+                        ? 'no price'
+                        : STATE_LABEL[reading.state]
+                            .replace(/^No /, 'no ')
+                            .replace(/^Pool /, 'pool ')
+                            .replace(/^Market /, 'market ')
+                    }`,
                 )
                 .join(' · ')}
             </Text>

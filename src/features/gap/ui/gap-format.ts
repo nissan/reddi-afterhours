@@ -11,7 +11,7 @@ export const SESSION_LABEL: Record<Session, string> = {
 
 export const STATE_LABEL: Record<Exclude<GapState, 'ok'>, string> = {
   'no-price': 'No CoinGecko price',
-  thin: 'Thin pool: noise',
+  thin: 'Pool too thin to price',
   'market-closed': 'Market closed',
 }
 

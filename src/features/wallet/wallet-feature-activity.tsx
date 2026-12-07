@@ -187,7 +187,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                               accessibilityRole="link"
                               onPress={() => void Linking.openURL(explorerUrl)}
                             >
-                              <Text className="font-mono text-base font-semibold text-blue-600 underline dark:text-blue-400">
+                              <Text className="font-mono text-base font-semibold text-violet-700 underline dark:text-sol-purple">
                                 {ellipsify(transaction.signature)}
                               </Text>
                             </Pressable>

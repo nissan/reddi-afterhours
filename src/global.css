@@ -24,3 +24,21 @@
   --color-premium-soft: #3a2c12;
   --color-closed-soft: #23264d;
 }
+
+/* HeroUI components (wallet, settings) in the same palette. */
+@layer theme {
+  :root {
+    @variant light {
+      --accent: #7c3aed;
+    }
+    @variant dark {
+      --background: #0b0e1a;
+      --surface: #121729;
+      --surface-secondary: #182038;
+      --default: #182038;
+      --border: #232c4a;
+      --muted: #8a93ad;
+      --accent: #9945ff;
+    }
+  }
+}
