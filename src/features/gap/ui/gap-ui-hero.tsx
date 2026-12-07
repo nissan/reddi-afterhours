@@ -4,7 +4,7 @@ import { cn } from 'heroui-native/utils'
 import { ISSUERS } from '@/features/gap/gap-engine'
 import { toneOf, type Hero } from '@/features/gap/board-view'
 import { gapPct, usd } from '@/features/gap/ui/gap-format'
-import { IssuerBadge, TONE_TEXT } from '@/features/gap/ui/gap-ui-parts'
+import { TokenMark, TONE_TEXT } from '@/features/gap/ui/gap-ui-parts'
 
 /** "Widest gap now": the one number a judge should see first. */
 export function GapUiHero({
@@ -39,7 +39,12 @@ export function GapUiHero({
       />
       <Text className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-dim">Widest gap now</Text>
       <View className="mt-3 flex-row items-center gap-3">
-        <IssuerBadge issuer={row.reading.quote.issuer} size={44} />
+        <TokenMark
+          image={row.reading.quote.image}
+          issuer={row.reading.quote.issuer}
+          issuerImage={row.reading.quote.issuerImage}
+          size={44}
+        />
         <View className="flex-1">
           <Text className="text-lg font-bold text-neutral-900 dark:text-ink">{row.reading.quote.symbol}</Text>
           <Text className="text-xs text-neutral-500 dark:text-dim">{ISSUERS[row.reading.quote.issuer].name}</Text>

@@ -60,3 +60,53 @@ describe('mint state', () => {
     assert.deepEqual(mintStateFromParsed(acct.result?.value ?? acct.value ?? acct), { multiplier: 1, paused: false })
   })
 })
+
+describe('universe images', () => {
+  it('reads stock, token and issuer images from CoinGecko and drops anything off its image host', async () => {
+    const rwa = fx('rwa-tesla.json')
+    const mints: string[] = rwa.tokens
+      .map((t: { platforms?: Record<string, string> }) => t.platforms?.solana)
+      .filter(Boolean)
+    const seen: string[] = []
+    const getImg: CoinGeckoGet = async (path) => {
+      seen.push(path)
+      if (path === '/rwas/tesla') return rwa
+      if (path.startsWith('/onchain/networks/solana/tokens/multi/'))
+        return {
+          data: mints.map((address, i) => ({
+            attributes: {
+              address,
+              image_url:
+                i === 0
+                  ? 'https://evil.example/x.png'
+                  : `https://coin-images.coingecko.com/coins/images/${i}/large/t.png`,
+            },
+          })),
+        }
+      if (path.startsWith('/rwas/issuers/'))
+        return {
+          image: { small: `https://coin-images.coingecko.com/categories/images/1/small/${path.split('/').pop()}.png` },
+        }
+      throw new Error(`unexpected ${path}`)
+    }
+    const [u] = await loadUniverse(getImg, [{ id: 'tesla', name: 'Tesla', ticker: 'TSLA' }])
+    assert.match(u.image ?? '', /^https:\/\/coin-images\.coingecko\.com\//)
+    const by = Object.fromEntries(u.wrappers.map((w) => [w.issuer, w]))
+    assert.equal(by[u.wrappers[0].issuer].image, undefined, 'off-host image dropped')
+    assert.match(by.backpack.image ?? '', /coin-images/)
+    assert.equal(by.securitize.image, undefined, 'text-only token images skipped')
+    assert.match(by.xstocks.issuerImage ?? '', /xstocks-ecosystem/)
+    assert.equal(seen.filter((p) => p.startsWith('/rwas/issuers/')).length, 4)
+
+    const r = await scanQuotes(get, async () => ({}), [u], new Date('2026-12-05T05:20:37Z'))
+    const q = parseQuotes(r.quotes)
+    assert.match(q.stocks[0].image ?? '', /coin-images/)
+    assert.match(q.stocks[0].wrappers.find((w) => w.issuer === 'backpack')?.image ?? '', /coin-images/)
+  })
+
+  it('keeps the universe when image lookups fail', async () => {
+    const [u] = await loadUniverse(get, [{ id: 'tesla', name: 'Tesla', ticker: 'TSLA' }])
+    assert.equal(u.wrappers.length, 4)
+    assert.ok(u.wrappers.every((w) => w.image === undefined))
+  })
+})

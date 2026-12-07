@@ -9,7 +9,7 @@ import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { heroOf, sessionTone, splitRows } from '@/features/gap/board-view'
 import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
 import { GapUiHero } from '@/features/gap/ui/gap-ui-hero'
-import { GapBarLegend, LiveDot, SessionChip } from '@/features/gap/ui/gap-ui-parts'
+import { GapBarLegend, LiveDot, SessionChip, StockLogo } from '@/features/gap/ui/gap-ui-parts'
 import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
 
 export function GapFeatureBoard() {
@@ -78,11 +78,14 @@ export function GapFeatureBoard() {
       {stocks.map(({ stock, live: liveRows, folded }) => (
         <View key={stock.id} className="gap-3">
           <View className="flex-row items-end justify-between border-b border-neutral-200 pb-2 dark:border-line">
-            <View>
-              <Text className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-dim">
-                {stock.ticker}
-              </Text>
-              <Text className="text-2xl font-bold text-neutral-900 dark:text-ink">{stock.name}</Text>
+            <View className="flex-row items-center gap-3">
+              <StockLogo image={stock.image} />
+              <View>
+                <Text className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-dim">
+                  {stock.ticker}
+                </Text>
+                <Text className="text-2xl font-bold text-neutral-900 dark:text-ink">{stock.name}</Text>
+              </View>
             </View>
             <View className="items-end">
               <Text className="text-lg font-bold tabular-nums text-neutral-900 dark:text-ink">

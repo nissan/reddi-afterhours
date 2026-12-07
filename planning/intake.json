@@ -725,6 +725,33 @@
         "src/features/*/*",
         "app.json"
       ]
+    },
+    {
+      "id": "2026-12-07-coingecko-logos",
+      "source": "Nissan 7 Dec 19:51 AEDT: 'do xstocks, backpack securities etc all have logos we can embed into the app instead of their initials? ... stocks too'. CoinGecko returns images for RWAs (/rwas/{id} image), issuers (/rwas/issuers/{id} image) and tokens (onchain tokens/multi image_url). The universe load (daily) adds them; the payload carries only coin-images/assets.coingecko.com URLs; the app falls back to monogram badges.",
+      "asks": [
+        {
+          "id": "logos",
+          "summary": "Real issuer, token and stock logos instead of initials"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "logos",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/4",
+          "body_sha256": "f0ba13ec175880155889e1943cf5c284afdd63965fe8864b9879135149e4ed8d"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/4",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-logos",
+      "owned_paths": [
+        "src/features/gap/*",
+        "src/features/gap/ui/*",
+        "supabase/functions/*/*",
+        "planning/intake.json"
+      ]
     }
   ]
 }

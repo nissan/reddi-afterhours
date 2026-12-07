@@ -11,6 +11,8 @@ export interface StockQuotes {
   ticker: string
   reference: { priceUsd: number; at: string }
   wrappers: WrapperQuote[]
+  /** The stock's CoinGecko image (its company logo), when it has one. */
+  image?: string
 }
 
 export interface QuotesPayload {
@@ -28,6 +30,11 @@ export function referenceOf(stock: StockQuotes): Reference {
 
 const ISSUER_IDS: IssuerId[] = ['xstocks', 'ondo', 'backpack', 'securitize']
 
+/** Images are only ever loaded from CoinGecko's image host; anything else is dropped. */
+export function safeImage(url: unknown): string | undefined {
+  return typeof url === 'string' && /^https:\/\/(coin-images|assets)\.coingecko\.com\//.test(url) ? url : undefined
+}
+
 /** Reject anything that would make the board lie: missing prices are null, never zero or strings. */
 export function parseQuotes(value: unknown): QuotesPayload {
   const v = value as QuotesPayload
@@ -42,7 +49,10 @@ export function parseQuotes(value: unknown): QuotesPayload {
         throw new Error(`quotes: bad price for ${w.mint}`)
       }
       if (!(w.sharesPerToken > 0)) throw new Error(`quotes: bad sharesPerToken for ${w.mint}`)
+      w.image = safeImage(w.image)
+      w.issuerImage = safeImage(w.issuerImage)
     }
+    s.image = safeImage(s.image)
   }
   return v
 }
