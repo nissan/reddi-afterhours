@@ -691,6 +691,38 @@
         "scripts/release/*",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-07-dark-terminal",
+      "source": "Nissan 7 Dec 19:41 AEDT: 'The look and feel of the mobile app seems a bit vanilla, is there anything we can do to jazz it up?' Card: chose 'Dark after-hours terminal'. Dark-by-default night palette with Solana purple/green accents, 'Widest gap now' hero, gap bar per token with risk and fair-value bands, colour by meaning (amber premium, green in-band, red risk, grey no data), session chip tones, live pulse, issuer monogram badges, rows without a price folded into one line, template Tools tab hidden.",
+      "asks": [
+        {
+          "id": "dark-terminal",
+          "summary": "Restyle the app as a dark after-hours terminal"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "dark-terminal",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-dark-terminal",
+      "owned_paths": [
+        "src/features/gap/*",
+        "src/features/gap/ui/*",
+        "src/features/shell/data-access/*",
+        "src/features/core/data-access/*",
+        "src/app/*",
+        "src/app/*/*",
+        "src/global.css",
+        "src/features/*/*/*",
+        "planning/intake.json"
+      ]
     }
   ]
 }

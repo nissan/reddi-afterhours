@@ -18,7 +18,7 @@ export function ShellUiThemeSwitcher() {
   const { activeTheme, themes } = useTheme()
 
   return (
-    <View className="flex-row rounded-2xl border border-neutral-200 bg-neutral-100 p-1 dark:border-neutral-800 dark:bg-neutral-950">
+    <View className="flex-row rounded-2xl border border-neutral-200 bg-neutral-100 p-1 dark:border-line dark:bg-panel">
       {themes.map((theme) => {
         const isSelected = activeTheme === theme.name
 
@@ -55,7 +55,7 @@ function ThemeSwitcherItem({
       accessibilityState={{ selected: isSelected }}
       className={cn(
         'min-h-16 flex-1 items-center justify-center gap-1 rounded-xl px-2 py-2',
-        isSelected ? 'bg-white dark:bg-neutral-900' : 'bg-transparent',
+        isSelected ? 'bg-white dark:bg-panel-2' : 'bg-transparent',
       )}
       onPress={onPress}
     >

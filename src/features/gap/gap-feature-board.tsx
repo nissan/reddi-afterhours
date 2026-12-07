@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react'
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 
-import { classify, readGap, sessionAt } from '@/features/gap/gap-engine'
+import { classify, ISSUERS, readGap, sessionAt } from '@/features/gap/gap-engine'
 import { referenceOf } from '@/features/gap/quotes'
 import { useQuotes } from '@/features/gap/data-access/use-quotes'
 import { useLocalAlerts } from '@/features/gap/data-access/use-local-alerts'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
-import { ago, SESSION_LABEL, usd } from '@/features/gap/ui/gap-format'
+import { heroOf, sessionTone, splitRows } from '@/features/gap/board-view'
+import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
+import { GapUiHero } from '@/features/gap/ui/gap-ui-hero'
+import { LiveDot, SessionChip } from '@/features/gap/ui/gap-ui-parts'
 import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
 
 export function GapFeatureBoard() {
@@ -27,16 +30,16 @@ export function GapFeatureBoard() {
           const reading = readGap(w, ref, at)
           return { reading, signals: classify(reading, thresholds) }
         })
-        // Widest real gaps first; rows without a usable price go last.
-        rows.sort((a, b) => Math.abs(b.reading.gap ?? -1) - Math.abs(a.reading.gap ?? -1))
-        return { stock, rows }
+        return { stock, rows, ...splitRows(rows) }
       }),
     [data, at, thresholds],
   )
+  const hero = useMemo(() => heroOf(stocks), [stocks])
+  const live = data?.origin === 'live'
 
   return (
     <ScrollView
-      className="flex-1 bg-white dark:bg-black"
+      className="flex-1 bg-white dark:bg-night"
       contentContainerClassName="gap-5 px-4 py-3"
       contentInsetAdjustmentBehavior="automatic"
       refreshControl={
@@ -50,41 +53,61 @@ export function GapFeatureBoard() {
       }
     >
       <View className="flex-row flex-wrap items-center gap-2">
-        <Text className="rounded-full bg-neutral-900 px-3 py-1 text-xs font-semibold text-white dark:bg-white dark:text-black">
-          {holiday ?? SESSION_LABEL[session]}
-        </Text>
+        <SessionChip label={holiday ?? SESSION_LABEL[session]} tone={sessionTone(session)} />
         {data ? (
-          <Text className="text-xs text-neutral-500">
-            {data.origin === 'sample' ? 'Sample capture · ' : 'Scanned '}
-            {data.origin === 'sample' ? new Date(data.generatedAt).toUTCString() : ago(new Date(data.generatedAt), now)}
-          </Text>
+          <View className="flex-row items-center gap-1.5">
+            <LiveDot live={live} />
+            <Text className="text-xs text-neutral-500 dark:text-dim">
+              {data.origin === 'sample' ? 'Sample capture · ' : 'Scanned '}
+              {data.origin === 'sample'
+                ? new Date(data.generatedAt).toUTCString()
+                : ago(new Date(data.generatedAt), now)}
+            </Text>
+          </View>
         ) : null}
       </View>
       {quotes.isError ? (
-        <Text className="text-sm text-amber-600">Could not refresh. Showing the last board you loaded.</Text>
+        <Text className="text-sm text-amber-600 dark:text-premium">
+          Could not refresh. Showing the last board you loaded.
+        </Text>
       ) : null}
 
-      {stocks.map(({ stock, rows }) => (
+      <GapUiHero hero={hero} />
+
+      {stocks.map(({ stock, live: liveRows, folded }) => (
         <View key={stock.id} className="gap-3">
-          <View className="flex-row items-baseline justify-between">
-            <Text className="text-2xl font-semibold text-neutral-900 dark:text-white">
-              {stock.name} <Text className="text-base text-neutral-500">{stock.ticker}</Text>
-            </Text>
+          <View className="flex-row items-end justify-between border-b border-neutral-200 pb-2 dark:border-line">
+            <View>
+              <Text className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-dim">
+                {stock.ticker}
+              </Text>
+              <Text className="text-2xl font-bold text-neutral-900 dark:text-ink">{stock.name}</Text>
+            </View>
             <View className="items-end">
-              <Text className="text-base font-semibold tabular-nums text-neutral-900 dark:text-white">
+              <Text className="text-lg font-bold tabular-nums text-neutral-900 dark:text-ink">
                 {usd(stock.reference.priceUsd)}
               </Text>
-              <Text className="text-xs text-neutral-500">reference share price</Text>
+              <Text className="text-xs text-neutral-500 dark:text-dim">share price</Text>
             </View>
           </View>
-          {rows.map(({ reading, signals }) => (
-            <GapUiWrapperRow key={reading.quote.mint} reading={reading} signals={signals} />
+          {liveRows.map(({ reading, signals }) => (
+            <GapUiWrapperRow key={reading.quote.mint} reading={reading} signals={signals} thresholds={thresholds} />
           ))}
+          {folded.length ? (
+            <Text className="text-xs text-neutral-500 dark:text-dim">
+              {folded
+                .map(
+                  ({ reading }) =>
+                    `${ISSUERS[reading.quote.issuer].name}: ${reading.state === 'ok' ? 'no price' : STATE_LABEL[reading.state].toLowerCase()}`,
+                )
+                .join(' · ')}
+            </Text>
+          ) : null}
         </View>
       ))}
 
       <Pressable accessibilityRole="link" onPress={() => void Linking.openURL('https://www.coingecko.com')}>
-        <Text className="text-center text-xs text-neutral-500 underline">Data provided by CoinGecko</Text>
+        <Text className="text-center text-xs text-neutral-500 underline dark:text-dim">Data provided by CoinGecko</Text>
       </Pressable>
     </ScrollView>
   )
