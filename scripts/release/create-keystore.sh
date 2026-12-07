@@ -11,6 +11,13 @@ OP_VAULT=${OP_VAULT:-OpenClaw-Agents}
 ALIAS=gapwatch
 TITLE="GapWatch Android upload keystore"
 
+if ! op vault get "$OP_VAULT" --account "$OP_ACCOUNT" >/dev/null; then
+  echo "Can't open vault \"$OP_VAULT\" in 1Password account $OP_ACCOUNT. Nothing was created." >&2
+  echo "Find the right pair with: op account list   then   op vault list --account <account>" >&2
+  echo "Then rerun as: OP_ACCOUNT=<account> OP_VAULT=<vault> $0" >&2
+  exit 1
+fi
+
 if op item get "$TITLE" --account "$OP_ACCOUNT" --vault "$OP_VAULT" >/dev/null 2>&1; then
   echo "1Password already has \"$TITLE\". Not creating a second key." >&2
   exit 1
