@@ -855,6 +855,31 @@
         "README.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-08-hero-snap",
+      "source": "Emulator clip at the 18:40 UTC scan (8 Dec): when the widest gap moved from Tesla to Nvidia, the hero price rolled from Tesla's price to Nvidia's under Nvidia's name. Numbers now roll only while the hero stays on the same token.",
+      "asks": [
+        {
+          "id": "hero-snap",
+          "summary": "Hero numbers snap when the hero changes token"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "hero-snap",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-hero-snap",
+      "owned_paths": [
+        "src/features/gap/ui/*",
+        "planning/intake.json"
+      ]
     }
   ]
 }
