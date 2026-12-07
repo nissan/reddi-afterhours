@@ -6,15 +6,15 @@
 set -euo pipefail
 
 REPO=nissan/reddi-afterhours
-OP_ACCOUNT=${OP_ACCOUNT:-7TCUNGE7TZC3TNK3ANZEBKHASU}
-OP_VAULT=${OP_VAULT:-OpenClaw-Agents}
+OP_ACCOUNT=${KEYSTORE_OP_ACCOUNT:-7TCUNGE7TZC3TNK3ANZEBKHASU}
+OP_VAULT=${KEYSTORE_OP_VAULT:-OpenClaw-Agents}
 ALIAS=gapwatch
 TITLE="GapWatch Android upload keystore"
 
 if ! op vault get "$OP_VAULT" --account "$OP_ACCOUNT" >/dev/null; then
   echo "Can't open vault \"$OP_VAULT\" in 1Password account $OP_ACCOUNT. Nothing was created." >&2
   echo "Find the right pair with: op account list   then   op vault list --account <account>" >&2
-  echo "Then rerun as: OP_ACCOUNT=<account> OP_VAULT=<vault> $0" >&2
+  echo "Then rerun as: KEYSTORE_OP_ACCOUNT=<account> KEYSTORE_OP_VAULT=<vault> $0" >&2
   exit 1
 fi
 
