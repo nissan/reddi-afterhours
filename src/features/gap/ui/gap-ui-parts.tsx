@@ -4,6 +4,7 @@ import { cn } from 'heroui-native/utils'
 
 import type { IssuerId, Thresholds } from '@/features/gap/gap-engine'
 import { barGeometry, type SessionTone, type Tone } from '@/features/gap/board-view'
+import { GlidingMarker } from '@/features/gap/ui/gap-ui-motion'
 
 export const TONE_TEXT: Record<Tone, string> = {
   risk: 'text-red-600 dark:text-risk',
@@ -154,9 +155,9 @@ export function GapBar({ gap, thresholds, tone }: { gap: number; thresholds: Thr
           style={{ left: pct(g.riskLow), width: pct(g.bandLow - g.riskLow) }}
         />
         <View className="absolute h-3 w-px bg-neutral-500 dark:bg-dim" style={{ left: '50%' }} />
-        <View
-          className={cn('absolute h-3 w-3 rounded-full border-2 border-white dark:border-night', TONE_FILL[tone])}
-          style={{ left: pct(g.marker), marginLeft: -6 }}
+        <GlidingMarker
+          at={g.marker}
+          className={String(cn('h-3 w-3 rounded-full border-2 border-white dark:border-night', TONE_FILL[tone]))}
         />
       </View>
       <View className="flex-row justify-between">

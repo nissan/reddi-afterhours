@@ -3,7 +3,10 @@ import { cn } from 'heroui-native/utils'
 
 import { ISSUERS } from '@/features/gap/gap-engine'
 import { toneOf, type Hero } from '@/features/gap/board-view'
-import { gapPct, usd } from '@/features/gap/ui/gap-format'
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
+
+import { fmtGap, usd } from '@/features/gap/ui/gap-format'
+import { Glow, RollingNumber } from '@/features/gap/ui/gap-ui-motion'
 import { TokenMark, TONE_TEXT } from '@/features/gap/ui/gap-ui-parts'
 
 /** "Widest gap now": the one number a judge should see first. */
@@ -37,8 +40,17 @@ export function GapUiHero({
         className="absolute -bottom-16 -right-6 h-32 w-32 rounded-full bg-emerald-200 dark:bg-sol-green"
         style={{ opacity: 0.12 }}
       />
+      <Glow
+        active={tone === 'risk'}
+        className="absolute inset-0 rounded-3xl border-2 border-red-500 dark:border-risk"
+      />
       <Text className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-dim">Widest gap now</Text>
-      <View className="mt-3 flex-row items-center gap-3">
+      <Animated.View
+        className="mt-3 flex-row items-center gap-3"
+        entering={FadeIn.duration(260)}
+        exiting={FadeOut.duration(160)}
+        key={row.reading.quote.mint}
+      >
         <TokenMark
           image={row.reading.quote.image}
           issuer={row.reading.quote.issuer}
@@ -49,10 +61,15 @@ export function GapUiHero({
           <Text className="text-lg font-bold text-neutral-900 dark:text-ink">{row.reading.quote.symbol}</Text>
           <Text className="text-xs text-neutral-500 dark:text-dim">{ISSUERS[row.reading.quote.issuer].name}</Text>
         </View>
-      </View>
-      <Text className={cn('mt-3 text-5xl font-black tabular-nums', TONE_TEXT[tone])}>{gapPct(row.reading)}</Text>
+      </Animated.View>
+      <RollingNumber
+        className={cn('mt-3 text-5xl font-black tabular-nums', TONE_TEXT[tone])}
+        format={fmtGap}
+        value={row.reading.gap}
+      />
       <Text className="text-sm text-neutral-600 dark:text-dim">
-        {above ? 'over' : 'under'} {stock.name}&apos;s {usd(stock.reference.priceUsd)}
+        {above ? 'over' : 'under'} {stock.name}&apos;s{' '}
+        <RollingNumber format={(v) => usd(v ?? 0)} value={stock.reference.priceUsd} />
         {row.reading.reference.label === 'last-close' ? ' last close' : ' share price'}
       </Text>
     </View>

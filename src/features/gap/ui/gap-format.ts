@@ -33,6 +33,13 @@ export function compactUsd(v: number | null): string {
   return `$${Math.round(v)}`
 }
 
+/** A fractional gap as a signed percent, e.g. 0.031 -> "+3.10%". */
+export function fmtGap(gap: number | null): string {
+  if (gap === null) return '—'
+  const p = gap * 100
+  return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`
+}
+
 export function gapPct(r: GapReading): string {
   if (r.gap === null) return '—'
   const p = r.gap * 100

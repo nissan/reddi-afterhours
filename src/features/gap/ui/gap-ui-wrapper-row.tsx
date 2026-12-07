@@ -3,7 +3,8 @@ import { cn } from 'heroui-native/utils'
 
 import { ISSUERS, type GapReading, type Signal, type Thresholds } from '@/features/gap/gap-engine'
 import { toneOf } from '@/features/gap/board-view'
-import { compactUsd, gapPct, REDEMPTION_LABEL, signalLabel, usd } from '@/features/gap/ui/gap-format'
+import { compactUsd, fmtGap, gapPct, REDEMPTION_LABEL, signalLabel, usd } from '@/features/gap/ui/gap-format'
+import { ChangeFlash, Glow, RollingNumber } from '@/features/gap/ui/gap-ui-motion'
 import { GapBar, TokenMark, TONE_BORDER, TONE_TEXT } from '@/features/gap/ui/gap-ui-parts'
 
 export function GapUiWrapperRow({
@@ -23,6 +24,11 @@ export function GapUiWrapperRow({
       accessibilityLabel={`${issuer.name} ${reading.quote.symbol}, gap ${gapPct(reading)}`}
       className={cn('gap-3 rounded-2xl border bg-white p-4 dark:bg-panel', TONE_BORDER[tone])}
     >
+      <ChangeFlash value={reading.gap} />
+      <Glow
+        active={tone === 'risk'}
+        className="absolute -inset-px rounded-2xl border-2 border-red-500 dark:border-risk"
+      />
       <View className="flex-row items-center gap-3">
         <TokenMark image={reading.quote.image} issuer={reading.quote.issuer} issuerImage={reading.quote.issuerImage} />
         <View className="flex-1">
@@ -31,7 +37,11 @@ export function GapUiWrapperRow({
             {reading.quote.symbol} · {usd(reading.quote.priceUsd)} · pool {compactUsd(reading.quote.reserveUsd)}
           </Text>
         </View>
-        <Text className={cn('text-2xl font-black tabular-nums', TONE_TEXT[tone])}>{gapPct(reading)}</Text>
+        <RollingNumber
+          className={cn('text-2xl font-black tabular-nums', TONE_TEXT[tone])}
+          format={fmtGap}
+          value={reading.gap}
+        />
       </View>
 
       {reading.gap !== null ? <GapBar gap={reading.gap} thresholds={thresholds} tone={tone} /> : null}
