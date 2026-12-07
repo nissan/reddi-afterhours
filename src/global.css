@@ -3,3 +3,42 @@
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
+
+/* GapWatch after-hours palette. */
+@theme {
+  --color-night: #0b0e1a;
+  --color-panel: #121729;
+  --color-panel-2: #182038;
+  --color-line: #232c4a;
+  --color-ink: #e8ecf5;
+  --color-dim: #8a93ad;
+  --color-sol-purple: #9945ff;
+  --color-sol-green: #14f195;
+  --color-premium: #f5a524;
+  --color-risk: #ff5c7a;
+  --color-closed: #818cf8;
+}
+
+@theme {
+  --color-sol-green-soft: #0f3a34;
+  --color-premium-soft: #3a2c12;
+  --color-closed-soft: #23264d;
+}
+
+/* HeroUI components (wallet, settings) in the same palette. */
+@layer theme {
+  :root {
+    @variant light {
+      --accent: #7c3aed;
+    }
+    @variant dark {
+      --background: #0b0e1a;
+      --surface: #121729;
+      --surface-secondary: #182038;
+      --default: #182038;
+      --border: #232c4a;
+      --muted: #8a93ad;
+      --accent: #9945ff;
+    }
+  }
+}

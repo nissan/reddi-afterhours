@@ -1,16 +1,17 @@
 import * as SystemUI from 'expo-system-ui'
 import { useEffect } from 'react'
+import { createMMKV } from 'react-native-mmkv'
 import { Uniwind, useUniwind } from 'uniwind'
 
 export type Theme = 'dark' | 'light' | 'system'
 export type ThemeOption = { label: string; name: Theme }
 
-const ACTIVE_TINT = '#208AEF'
-const BG_DARK = '#000000'
+const ACTIVE_TINT = '#9945FF'
+const BG_DARK = '#0B0E1A'
 const BG_LIGHT = '#FFFFFF'
-const FG_DARK = '#FAFAFA'
+const FG_DARK = '#E8ECF5'
 const FG_LIGHT = '#111827'
-const MUTED_DARK = '#A3A3A3'
+const MUTED_DARK = '#8A93AD'
 const MUTED_LIGHT = '#6B7280'
 
 const themes: ThemeOption[] = [
@@ -40,8 +41,18 @@ export interface UseThemeResult {
   tintColor: string
 }
 
+const prefs = createMMKV({ id: 'gapwatch-theme' })
+const THEME_KEY = 'theme:v1'
+
 export function setTheme(theme: Theme) {
+  prefs.set(THEME_KEY, theme)
   Uniwind.setTheme(theme)
+}
+
+/** GapWatch opens in its dark after-hours look until the user picks another theme. */
+export function applyStoredTheme() {
+  const stored = prefs.getString(THEME_KEY)
+  Uniwind.setTheme(stored === 'light' || stored === 'system' ? stored : 'dark')
 }
 
 export function useTheme(): UseThemeResult {
@@ -61,7 +72,7 @@ export function useTheme(): UseThemeResult {
     backgroundColor,
     foregroundColor,
     iconColor: { default: mutedColor, selected: ACTIVE_TINT },
-    indicatorColor: isLight ? '#E6F4FE' : '#102A43',
+    indicatorColor: isLight ? '#F1E8FF' : '#232C4A',
     isDark,
     isLight,
     mutedColor,

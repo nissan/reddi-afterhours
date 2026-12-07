@@ -35,13 +35,13 @@ function Stepper({
     onChange(next)
   }
   return (
-    <View className="gap-2 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
+    <View className="gap-2 rounded-2xl border border-neutral-200 p-4 dark:border-line dark:bg-panel">
       <Text className="text-base font-semibold text-neutral-900 dark:text-white">{label}</Text>
       <Text className="text-sm text-neutral-500">{hint}</Text>
       <View className="flex-row items-center justify-between">
         <Pressable
           accessibilityLabel={`Lower ${label}`}
-          className="h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-900"
+          className="h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-panel-2"
           onPress={() => set(value - step)}
         >
           <Text className="text-2xl text-neutral-900 dark:text-white">−</Text>
@@ -49,7 +49,7 @@ function Stepper({
         <Text className="text-3xl font-bold tabular-nums text-neutral-900 dark:text-white">{value.toFixed(1)}%</Text>
         <Pressable
           accessibilityLabel={`Raise ${label}`}
-          className="h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-900"
+          className="h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-panel-2"
           onPress={() => set(value + step)}
         >
           <Text className="text-2xl text-neutral-900 dark:text-white">+</Text>
@@ -67,7 +67,7 @@ export function GapFeatureAlerts() {
   const patch = (p: Partial<Thresholds>) => void lock.guard(() => update({ ...thresholds, ...p }))
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="gap-4 px-4 py-3">
+    <ScrollView className="flex-1 bg-white dark:bg-night" contentContainerClassName="gap-4 px-4 py-3">
       <Text className="text-sm text-neutral-600 dark:text-neutral-300">
         Alerts compare each Solana wrapper with the real share price. A fair-value band is your own view: it tells you
         when a token is cheaper than that, not that it will rise.
@@ -97,7 +97,7 @@ export function GapFeatureAlerts() {
 
       <Pressable
         accessibilityRole="button"
-        className={cn('items-center rounded-2xl bg-neutral-900 px-4 py-4 dark:bg-white', {
+        className={cn('items-center rounded-2xl bg-violet-600 px-4 py-4 dark:bg-sol-purple', {
           'opacity-60': save.isPending,
         })}
         disabled={save.isPending}
@@ -112,7 +112,7 @@ export function GapFeatureAlerts() {
           )
         }}
       >
-        <Text className="text-base font-semibold text-white dark:text-black">
+        <Text className="text-base font-semibold text-white">
           {save.isPending ? 'Waiting for your wallet…' : 'Sign in with your wallet and save'}
         </Text>
       </Pressable>
@@ -120,7 +120,7 @@ export function GapFeatureAlerts() {
         Signing in proves the alerts are yours. It is a message signature: no transaction, no fee.
       </Text>
       {save.isSuccess ? (
-        <Text className="text-sm text-emerald-700 dark:text-emerald-400">
+        <Text className="text-sm text-emerald-700 dark:text-sol-green">
           Saved for {save.data.address.slice(0, 4)}…{save.data.address.slice(-4)}
           {save.data.saved === 'device' ? ' on this phone (server not configured).' : '.'}
         </Text>
@@ -134,7 +134,7 @@ export function GapFeatureAlerts() {
         </View>
       ) : null}
       {save.isError ? <Text className="text-sm text-red-600">{save.error.message}</Text> : null}
-      <View className="flex-row items-center justify-between rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
+      <View className="flex-row items-center justify-between rounded-2xl border border-neutral-200 p-4 dark:border-line dark:bg-panel">
         <View className="flex-1 pr-3">
           <Text className="text-base font-semibold text-neutral-900 dark:text-white">
             Lock with fingerprint or face
