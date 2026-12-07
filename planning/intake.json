@@ -665,6 +665,32 @@
         "planning/intake.json",
         "src/features/gap/sign-in-bytes*"
       ]
+    },
+    {
+      "id": "2026-12-07-release-apk",
+      "source": "Nissan 7 Dec 18:12 AEDT: 'where do you need my keystroke? can you do the rest after that?' Signed release pipeline for #10: one-time owner script creates the upload keystore in 1Password and sets four repo secrets; a release workflow builds, signs, verifies and attaches the APK to a GitHub release.",
+      "asks": [
+        {
+          "id": "release-apk",
+          "summary": "Signed release APK on a GitHub release, with the owner only creating the keystore"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "release-apk",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/10",
+          "body_sha256": "f7c284d67d354fce00b9576df8d8e2e2bb97dec03383c54fc0cfda3e867a1219"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/10",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-release-apk",
+      "owned_paths": [
+        ".github/workflows/release.yml",
+        "scripts/release/*",
+        "planning/intake.json"
+      ]
     }
   ]
 }
