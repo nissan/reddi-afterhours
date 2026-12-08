@@ -3,6 +3,7 @@
  * task, the foreground refresh and the backend push sender all decide the same way.
  */
 import { nextAlerts, readGap, type AlertMemory, type GapReading, type Session, type Thresholds } from './gap-engine.ts'
+import { exposureLine, type HeldTokens } from './holdings.ts'
 import { historyLine, parseHistory, summarise, type GapHistory } from './history.ts'
 import { referenceOf, type QuotesPayload } from './quotes.ts'
 
@@ -20,6 +21,10 @@ export interface PlannedNotification {
   id: string
   channel: AlertChannel
   stockId: string
+  /** The wrapper's mint, so tapping the alert can open Act or Reduce for it (issue #16). */
+  mint: string
+  /** The signed-in wallet holds this wrapper (issue #15). */
+  held: boolean
   title: string
   body: string
 }
@@ -51,18 +56,24 @@ function describe(
   channel: AlertChannel,
   reason?: string,
   unusual?: boolean,
+  tokens?: number,
   history?: GapHistory,
 ) {
   const past = history
     ? ` ${historyLine(summarise(history, { issuer: r.quote.issuer, session: r.session, gapPct: (r.gap ?? 0) * 100 }))}`
     : ''
   const gap = pct(r.gap ?? 0)
+  // Held wrappers state the dollar exposure; watched-only wrappers keep percentages.
+  const exposure =
+    tokens && tokens > 0 && r.quote.priceUsd !== null
+      ? ` ${exposureLine(r.quote.symbol, tokens, r.quote.priceUsd, r.fairTokenUsd)}`
+      : ''
   const who = `${r.quote.symbol} (${ISSUER_TEXT[r.quote.issuer] ?? r.quote.issuer})`
   const session = SESSION_TEXT[r.session]
   if (channel === 'buy-in') {
     return {
       title: `${stockTicker}: ${who} inside your fair-value band`,
-      body: `${gap} vs the share, ${session}.${past} Data provided by CoinGecko.`,
+      body: `${gap} vs the share, ${session}.${exposure}${past} Data provided by CoinGecko.`,
     }
   }
   const why =
@@ -75,7 +86,7 @@ function describe(
           : `${session} drift`
   return {
     title: `${stockTicker}: ${who} ${gap} gap`,
-    body: `${why}.${past} Data provided by CoinGecko.`,
+    body: `${why}.${exposure}${past} Data provided by CoinGecko.`,
   }
 }
 
@@ -85,6 +96,7 @@ export function planNotifications(
   memory: AlertMemory,
   snoozes: Snoozes,
   now: Date,
+  held: HeldTokens = {},
 ): { notifications: PlannedNotification[]; memory: AlertMemory } {
   // The bundled sample is labelled on screen; it must never page anyone.
   if (board.origin !== 'live') return { notifications: [], memory }
@@ -104,7 +116,17 @@ export function planNotifications(
         id: a.key,
         channel,
         stockId: stock.id,
-        ...describe(stock.ticker, a.reading, channel, a.signal.reason, a.signal.unusual, history),
+        mint: a.reading.quote.mint,
+        held: (held[a.reading.quote.mint] ?? 0) > 0,
+        ...describe(
+          stock.ticker,
+          a.reading,
+          channel,
+          a.signal.reason,
+          a.signal.unusual,
+          held[a.reading.quote.mint],
+          history,
+        ),
       })
     }
   }
