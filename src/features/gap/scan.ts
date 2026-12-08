@@ -2,7 +2,7 @@
  * Build the quotes payload from CoinGecko (issue #4). Dependency-free: the backend passes in a
  * CoinGecko getter and a mint reader, tests pass in recorded fixtures.
  */
-import type { IssuerId, WrapperQuote } from './gap-engine.ts'
+import { THIN_POOL_USD, type IssuerId, type WrapperQuote } from './gap-engine.ts'
 import { safeImage, type QuotesPayload, type StockQuotes } from './quotes.ts'
 
 export interface StockDef {
@@ -11,7 +11,7 @@ export interface StockDef {
   ticker: string
 }
 
-/** The stocks GapWatch watches. CoinGecko RWA ids. */
+/** The first stocks GapWatch watched, and the default pins. CoinGecko RWA ids. */
 export const STOCKS: StockDef[] = [
   { id: 'tesla', name: 'Tesla', ticker: 'TSLA' },
   { id: 'nvidia', name: 'Nvidia', ticker: 'NVDA' },
@@ -55,8 +55,92 @@ type Images = { thumb?: string; small?: string; large?: string } | null | undefi
 const TEXT_ONLY_TOKEN_IMAGES: IssuerId[] = ['securitize']
 
 /**
- * Solana wrappers of each stock, from /rwas/{id}?tokens=true, plus images: the stock's from the
- * same call, each token's from one onchain tokens/multi call, each issuer's from /rwas/issuers/{id}.
+ * Discovery limits (issue #47, UC-018). Chosen so a scan stays at 2 CoinGecko calls: one
+ * underlyings call for every stock and one token-price call, which takes up to 100 mints on the
+ * Analyst plan. 100 is also the Solana RPC getMultipleAccounts limit, so the mint read stays one call.
+ */
+export const DISCOVERY = {
+  /** Stocks read from /rwas/markets each day, by tokenized market cap. */
+  candidates: 60,
+  /** Stocks kept on the board. */
+  maxStocks: 24,
+  /** Solana mints across the kept stocks. */
+  maxMints: 100,
+  /** Addresses per onchain token-price call (Analyst plan). */
+  priceBatch: 100,
+  /** Addresses per onchain tokens/multi call (images only). */
+  tokenInfoBatch: 30,
+  /** Wrapper lookups in flight at once during discovery. */
+  parallel: 6,
+  /** More failed wrapper lookups than this aborts discovery, keeping the last universe. */
+  maxLookupFailures: 3,
+} as const
+
+/** CoinGecko calls one scan may make for a universe of this many mints. */
+export function scanBudget(mints: number): number {
+  return 1 + Math.max(1, Math.ceil(mints / DISCOVERY.priceBatch))
+}
+
+const num = (v: unknown): number | null => {
+  const n = typeof v === 'string' ? Number(v) : typeof v === 'number' ? v : NaN
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+/** Map with at most `limit` promises in flight; results keep input order. */
+async function mapPool<T, R>(xs: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(xs.length)
+  let next = 0
+  const worker = async () => {
+    while (next < xs.length) {
+      const i = next++
+      out[i] = await fn(xs[i])
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, xs.length) }, worker))
+  return out
+}
+
+function chunks<T>(xs: T[], size: number): T[][] {
+  const out: T[][] = []
+  for (let i = 0; i < xs.length; i += size) out.push(xs.slice(i, i + size))
+  return out
+}
+
+interface TokenPrices {
+  prices: Record<string, unknown>
+  reserves: Record<string, unknown>
+}
+
+/** Onchain prices and pool reserves for any number of Solana mints, 100 to a call. */
+async function fetchTokenPrices(get: CoinGeckoGet, mints: string[]): Promise<TokenPrices & { calls: number }> {
+  const out: TokenPrices = { prices: {}, reserves: {} }
+  const batches = chunks(mints, DISCOVERY.priceBatch)
+  for (const batch of batches) {
+    const body = (await get(`/onchain/simple/networks/solana/token_price/${batch.join(',')}`, {
+      include_total_reserve_in_usd: 'true',
+    })) as {
+      data?: { attributes?: { token_prices?: Record<string, unknown>; total_reserve_in_usd?: Record<string, unknown> } }
+    }
+    Object.assign(out.prices, body.data?.attributes?.token_prices ?? {})
+    Object.assign(out.reserves, body.data?.attributes?.total_reserve_in_usd ?? {})
+  }
+  return { ...out, calls: batches.length }
+}
+
+async function underlyingPrices(get: CoinGeckoGet, ids: string[]): Promise<Record<string, number | null>> {
+  const rows = (await get('/derivatives/underlyings', {
+    rwa_ids: ids.join(','),
+    underlying_type: 'rwa',
+    per_page: '250',
+  })) as { id: string; current_price?: number }[]
+  const out: Record<string, number | null> = {}
+  for (const id of ids) out[id] = num((Array.isArray(rows) ? rows : []).find((x) => x.id === id)?.current_price)
+  return out
+}
+
+/**
+ * Solana wrappers of each given stock, from /rwas/{id}?tokens=true, plus images: the stock's from the
+ * same call, each token's from onchain tokens/multi calls, each issuer's from /rwas/issuers/{id}.
  * Changes rarely; cache it. An image lookup that fails never fails the universe.
  */
 export async function loadUniverse(get: CoinGeckoGet, stocks: StockDef[] = STOCKS): Promise<UniverseEntry[]> {
@@ -64,22 +148,36 @@ export async function loadUniverse(get: CoinGeckoGet, stocks: StockDef[] = STOCK
   const issuerIds = new Map<IssuerId, string>()
   for (const stock of stocks) {
     const rwa = (await get(`/rwas/${stock.id}`, { tokens: 'true' })) as { tokens?: RwaToken[]; image?: Images }
-    const wrappers: UniverseEntry['wrappers'] = []
-    for (const t of rwa.tokens ?? []) {
-      const mint = t.platforms?.solana
-      const issuer = issuerFromName(t.issuer_details?.name)
-      if (!mint || !issuer) continue
-      wrappers.push({ issuer, mint, symbol: (t.symbol ?? '').toUpperCase() })
-      if (t.issuer_details?.id && !issuerIds.has(issuer)) issuerIds.set(issuer, t.issuer_details.id)
-    }
-    out.push({ stock, wrappers, image: safeImage(rwa.image?.small) ?? null })
+    out.push(wrappersOf(stock, rwa, issuerIds))
   }
+  await addImages(get, out, issuerIds)
+  return out
+}
 
+function wrappersOf(
+  stock: StockDef,
+  rwa: { tokens?: RwaToken[]; image?: Images },
+  issuerIds: Map<IssuerId, string>,
+): UniverseEntry {
+  const wrappers: UniverseEntry['wrappers'] = []
+  const seen = new Set<string>()
+  for (const t of rwa.tokens ?? []) {
+    const mint = t.platforms?.solana
+    const issuer = issuerFromName(t.issuer_details?.name)
+    if (!mint || !issuer || seen.has(mint)) continue
+    seen.add(mint)
+    wrappers.push({ issuer, mint, symbol: (t.symbol ?? '').toUpperCase() })
+    if (t.issuer_details?.id && !issuerIds.has(issuer)) issuerIds.set(issuer, t.issuer_details.id)
+  }
+  return { stock, wrappers, image: safeImage(rwa.image?.small) ?? null }
+}
+
+async function addImages(get: CoinGeckoGet, out: UniverseEntry[], issuerIds: Map<IssuerId, string>) {
   const mints = out.flatMap((u) => u.wrappers.map((w) => w.mint))
   const tokenImages: Record<string, string | undefined> = {}
-  if (mints.length) {
+  for (const batch of chunks(mints, DISCOVERY.tokenInfoBatch)) {
     try {
-      const multi = (await get(`/onchain/networks/solana/tokens/multi/${mints.join(',')}`, {})) as {
+      const multi = (await get(`/onchain/networks/solana/tokens/multi/${batch.join(',')}`, {})) as {
         data?: { attributes?: { address?: string; image_url?: string | null } }[]
       }
       for (const d of multi.data ?? []) {
@@ -104,12 +202,94 @@ export async function loadUniverse(get: CoinGeckoGet, stocks: StockDef[] = STOCK
       w.issuerImage = issuerImages[w.issuer]
     }
   }
-  return out
 }
 
-const num = (v: unknown): number | null => {
-  const n = typeof v === 'string' ? Number(v) : typeof v === 'number' ? v : NaN
-  return Number.isFinite(n) && n > 0 ? n : null
+export interface Discovery {
+  entries: UniverseEntry[]
+  warnings: string[]
+}
+
+/**
+ * The daily discovery (UC-018): every tokenized stock CoinGecko lists, by tokenized market cap,
+ * kept when it has a Solana wrapper priced with a pool above the thin-pool floor and a share price
+ * from the underlyings endpoint, up to DISCOVERY.maxStocks and DISCOVERY.maxMints. A stock whose
+ * last liquid wrapper went thin is simply not kept, so it leaves the board at the next scan.
+ * Throws only when the stock list itself fails; the caller then keeps the previous universe.
+ */
+export async function discoverUniverse(get: CoinGeckoGet): Promise<Discovery> {
+  const warnings: string[] = []
+  const markets = (await get('/rwas/markets', {
+    asset_type: 'stock',
+    order: 'market_cap_desc',
+    per_page: String(DISCOVERY.candidates),
+  })) as { id?: string; symbol?: string; name?: string }[]
+  if (!Array.isArray(markets)) throw new Error('rwas/markets: not a list')
+
+  const issuerIds = new Map<IssuerId, string>()
+  const stocks: StockDef[] = []
+  for (const m of markets) {
+    if (!m.id || !/^[a-z0-9-]{1,64}$/.test(m.id) || stocks.some((x) => x.id === m.id)) continue
+    stocks.push({ id: m.id, name: m.name ?? m.id, ticker: (m.symbol ?? m.id).toUpperCase() })
+  }
+  // A few lookups at a time, so a 60-stock discovery finishes in seconds without bursting the rate limit.
+  const looked = await mapPool(stocks, DISCOVERY.parallel, async (stock) => {
+    try {
+      return {
+        stock,
+        rwa: (await get(`/rwas/${stock.id}`, { tokens: 'true' })) as { tokens?: RwaToken[]; image?: Images },
+      }
+    } catch (e) {
+      return { stock, error: String(e) }
+    }
+  })
+  const failed = looked.filter((x) => 'error' in x)
+  // Many failures mean CoinGecko is struggling (or rate limiting), not that stocks vanished: keep yesterday's.
+  if (failed.length > DISCOVERY.maxLookupFailures) throw new Error(`discovery: ${failed.length} wrapper lookups failed`)
+  const candidates: UniverseEntry[] = []
+  for (const x of looked) {
+    if ('error' in x) {
+      warnings.push(`${x.stock.id}: wrapper lookup failed, skipped today: ${x.error}`)
+      continue
+    }
+    const entry = wrappersOf(x.stock, x.rwa, issuerIds)
+    if (entry.wrappers.length) candidates.push(entry)
+  }
+
+  const tp = await fetchTokenPrices(
+    get,
+    candidates.flatMap((u) => u.wrappers.map((w) => w.mint)),
+  )
+  const liquid = candidates.filter((u) =>
+    u.wrappers.some((w) => num(tp.prices[w.mint]) !== null && (num(tp.reserves[w.mint]) ?? 0) >= THIN_POOL_USD),
+  )
+  for (const u of candidates)
+    if (!liquid.includes(u)) warnings.push(`${u.stock.id}: no Solana wrapper above the thin-pool floor`)
+
+  const refs = liquid.length
+    ? await underlyingPrices(
+        get,
+        liquid.map((u) => u.stock.id),
+      )
+    : {}
+  const kept: UniverseEntry[] = []
+  let mints = 0
+  for (const u of liquid) {
+    if (refs[u.stock.id] == null) {
+      warnings.push(`${u.stock.id}: no underlying share price`)
+      continue
+    }
+    if (kept.length >= DISCOVERY.maxStocks || mints + u.wrappers.length > DISCOVERY.maxMints) {
+      warnings.push(`${u.stock.id}: over the board cap`)
+      continue
+    }
+    kept.push(u)
+    mints += u.wrappers.length
+  }
+  // Issuer images only for issuers that made the board.
+  const used = new Set(kept.flatMap((u) => u.wrappers.map((w) => w.issuer)))
+  for (const issuer of [...issuerIds.keys()]) if (!used.has(issuer)) issuerIds.delete(issuer)
+  await addImages(get, kept, issuerIds)
+  return { entries: kept, warnings }
 }
 
 export interface ScanResult {
@@ -119,7 +299,7 @@ export interface ScanResult {
   calls: number
 }
 
-/** One scan: 2 CoinGecko calls for every stock in the universe, plus one mint read. */
+/** One scan: one underlyings call for every stock plus one token-price call per 100 mints (see scanBudget). */
 export async function scanQuotes(
   get: CoinGeckoGet,
   readMints: MintReader,
@@ -130,17 +310,10 @@ export async function scanQuotes(
   const ids = universe.map((u) => u.stock.id)
   const mints = universe.flatMap((u) => u.wrappers.map((w) => w.mint))
 
-  const underlyings = (await get('/derivatives/underlyings', {
-    rwa_ids: ids.join(','),
-    underlying_type: 'rwa',
-  })) as { id: string; current_price?: number }[]
-  const prices = (await get(`/onchain/simple/networks/solana/token_price/${mints.join(',')}`, {
-    include_total_reserve_in_usd: 'true',
-  })) as {
-    data?: { attributes?: { token_prices?: Record<string, unknown>; total_reserve_in_usd?: Record<string, unknown> } }
-  }
-  const tokenPrices = prices.data?.attributes?.token_prices ?? {}
-  const reserves = prices.data?.attributes?.total_reserve_in_usd ?? {}
+  const refs = await underlyingPrices(get, ids)
+  const tp = await fetchTokenPrices(get, mints)
+  const tokenPrices = tp.prices
+  const reserves = tp.reserves
 
   let mintState: Record<string, MintState> = {}
   try {
@@ -151,7 +324,7 @@ export async function scanQuotes(
 
   const stocks: StockQuotes[] = []
   for (const u of universe) {
-    const ref = num(underlyings.find((x) => x.id === u.stock.id)?.current_price)
+    const ref = refs[u.stock.id] ?? null
     if (ref === null) {
       warnings.push(`${u.stock.id}: no underlying price; stock left off this board`)
       continue
@@ -184,7 +357,7 @@ export async function scanQuotes(
   return {
     quotes: { generatedAt: now.toISOString(), attribution: 'Data provided by CoinGecko', origin: 'live', stocks },
     warnings,
-    calls: 2,
+    calls: 1 + tp.calls,
   }
 }
 
