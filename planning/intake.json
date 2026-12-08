@@ -1583,6 +1583,33 @@
         "src/features/gap/wallet-errors.test.ts",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-08-app-identity",
+      "source": "PR 60 verify: Phantom shows 'This app's identity could not be verified. It may be impersonating another app.'; Fake Wallet 'Verification failed'. Nissan 14:37 UTC chose 'Small Vercel site for GapWatch'.",
+      "asks": [
+        {
+          "id": "app-identity",
+          "summary": "Verifiable https MWA identity: static Vercel site with assetlinks.json, app identity uri + icon"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "app-identity",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/45",
+          "body_sha256": "6473ff980013b377620c661b2ff1af89f34369051875ca8e2f7aaa25cc2f7111"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/45",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-app-identity",
+      "owned_paths": [
+        "site/*",
+        "site/.well-known/*",
+        "src/features/core/data-access/app-providers.tsx",
+        "planning/intake.json"
+      ]
     }
   ]
 }
