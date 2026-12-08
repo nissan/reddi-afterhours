@@ -11,16 +11,16 @@ Why this matters, and what backs each token: [docs/PITCH.md](docs/PITCH.md).
 Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the official Solana Mobile
 `expo-kit-wallet` template (`npx solana-mobile@latest create`); the first commit is the untouched scaffold.
 
-| Gap board | Alerts | Widget | Lock-screen permission |
+| Gap board | Alerts, saved with a wallet signature | Home-screen widget | Gap alert |
 | --- | --- | --- | --- |
-| ![Gap board](docs/screenshots/04-board.png) | ![Alerts](docs/screenshots/05-alerts.png) | ![Widget](docs/screenshots/08-widget.png) | ![Notifications](docs/screenshots/06-notification-prompt.png) |
+| ![Gap board](docs/dapp-store/screenshots/01-board.png) | ![Alerts](docs/dapp-store/screenshots/05-saved.png) | ![Widget](docs/dapp-store/screenshots/06-widget.png) | ![Gap alert](docs/dapp-store/screenshots/07-notification.png) |
 
-**Download:** [gapwatch-v0.1.2.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.2/gapwatch-v0.1.2.apk)
-from the [v0.1.2 release](https://github.com/nissan/reddi-afterhours/releases/tag/v0.1.2). It's a signed
+**Download:** [gapwatch-v0.1.3.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.3/gapwatch-v0.1.3.apk)
+from the [v0.1.3 release](https://github.com/nissan/reddi-afterhours/releases/tag/v0.1.3). It's a signed
 Android release that runs against the live backend. Install it, open GapWatch, then sign in with any
 Mobile Wallet Adapter wallet: Fake Wallet, Solflare or Seeker's built-in wallet. Signing in signs a
 message only, with no transaction and no fee.
-APK SHA-256 `be5a1bc028d4335d9df7c4c8049c80454b62bf3462bb7749c4c60c8fdfdf743b`; signing certificate
+APK SHA-256 `8c45ab43ab3b12dff846f0ece16ebcedb7727122a5b46002c003713c62d142a9`; signing certificate
 SHA-256 `BF:AA:30:9F:C4:6D:44:9F:0C:84:C2:F2:2D:23:79:BD:07:D8:AE:B8:CE:1B:E7:43:8D:59:05:0E:D5:67:D4:5B`.
 
 **Demo video (≤3 min):** link added at submission. It shows the wallet sign-in on an Android emulator with
