@@ -6,6 +6,8 @@ describe('friendlySignInError', () => {
   it('reads a declined authorization as cancelled (SC-016-02)', () => {
     assert.equal(friendlySignInError(new Error('-1/authorization request failed')), CANCELLED)
     assert.equal(friendlySignInError(new Error('-3/User declined signing')), CANCELLED)
+    // Solflare 2.33.3 reject on the sign-in sheet (#45, 8 Dec)
+    assert.equal(friendlySignInError(new Error('java.util.concurrent.CancellationException')), CANCELLED)
   })
   it('hides the minified class name when the wallet never connects', () => {
     assert.equal(friendlySignInError(new Error('yi: Unable to connect to websocket server')), UNREACHABLE)
