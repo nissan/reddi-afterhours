@@ -14,6 +14,7 @@ import { ALL_STOCKS, planNotifications, snooze, type Snoozes } from '@/features/
 import type { AlertMemory } from '@/features/gap/gap-engine'
 import type { QuotesPayload } from '@/features/gap/quotes'
 import { gapStorage } from '@/features/gap/data-access/gap-storage'
+import { $pins } from '@/features/gap/data-access/use-pins'
 import { $thresholds } from '@/features/gap/data-access/use-thresholds'
 import { fetchQuotes } from '@/features/gap/data-access/use-quotes'
 import { cachedHeld } from '@/features/gap/data-access/use-holdings'
@@ -41,7 +42,7 @@ function read<T>(key: string, fallback: T): T {
 export async function runAlertCheck(board: QuotesPayload, now = new Date()): Promise<number> {
   const memory = read<AlertMemory>(MEMORY_KEY, {})
   const snoozes = read<Snoozes>(SNOOZE_KEY, {})
-  const plan = planNotifications(board, $thresholds.get(), memory, snoozes, now, cachedHeld())
+  const plan = planNotifications(board, $thresholds.get(), memory, snoozes, now, cachedHeld(), $pins.get())
   gapStorage.set(MEMORY_KEY, JSON.stringify(plan.memory))
   for (const n of plan.notifications) {
     const side = actSide(n.channel, n.held)
