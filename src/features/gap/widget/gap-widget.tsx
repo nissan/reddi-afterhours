@@ -11,11 +11,10 @@ const ISSUER: Record<string, string> = {
   securitize: 'Securitize',
 }
 
+// The app's dark palette: amber over the share price, sky under it, red past the default 3% risk line.
 function color(gapPct: number): `#${string}` {
-  const a = Math.abs(gapPct)
-  if (a >= 3) return '#DC2626'
-  if (a >= 1) return '#D97706'
-  return '#059669'
+  if (Math.abs(gapPct) >= 3) return '#FF5C7A'
+  return gapPct >= 0 ? '#F5A524' : '#7DD3FC'
 }
 
 /** Home-screen widget: the 3 widest gaps and the board's age. Tapping opens the board. */
@@ -24,7 +23,7 @@ export function GapWidget({ summary }: { summary: WidestSummary | null }) {
     <FlexWidget
       clickAction="OPEN_APP"
       style={{
-        backgroundColor: '#0B0B0F',
+        backgroundColor: '#0B0E1A',
         borderRadius: 20,
         flexDirection: 'column',
         height: 'match_parent',
@@ -32,10 +31,12 @@ export function GapWidget({ summary }: { summary: WidestSummary | null }) {
         width: 'match_parent',
       }}
     >
-      <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
-        <TextWidget style={{ color: '#FFFFFF', fontSize: 14, fontWeight: 'bold' }} text="GapWatch" />
+      <FlexWidget
+        style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4, width: 'match_parent' }}
+      >
+        <TextWidget style={{ color: '#E8ECF5', fontSize: 15, fontWeight: 'bold' }} text="GapWatch" />
         <TextWidget
-          style={{ color: '#9CA3AF', fontSize: 11 }}
+          style={{ color: '#8A93AD', fontSize: 11 }}
           text={
             summary
               ? `${summary.origin === 'sample' ? 'Sample · ' : ''}${ageLabel(summary.ageMin)}`
@@ -46,14 +47,20 @@ export function GapWidget({ summary }: { summary: WidestSummary | null }) {
       {(summary?.rows ?? []).map((r) => (
         <FlexWidget
           key={`${r.symbol}-${r.issuer}`}
-          style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6, width: 'match_parent' }}
+          style={{
+            alignItems: 'center',
+            flex: 1,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            width: 'match_parent',
+          }}
         >
+          <FlexWidget style={{ alignItems: 'center', flexDirection: 'row' }}>
+            <TextWidget style={{ color: '#E8ECF5', fontSize: 14, fontWeight: 'bold' }} text={r.ticker} />
+            <TextWidget style={{ color: '#8A93AD', fontSize: 12, marginLeft: 6 }} text={ISSUER[r.issuer] ?? r.issuer} />
+          </FlexWidget>
           <TextWidget
-            style={{ color: '#E5E7EB', fontSize: 13 }}
-            text={`${r.ticker} · ${r.symbol} (${ISSUER[r.issuer] ?? r.issuer})`}
-          />
-          <TextWidget
-            style={{ color: color(r.gapPct), fontSize: 13, fontWeight: 'bold' }}
+            style={{ color: color(r.gapPct), fontSize: 15, fontWeight: 'bold' }}
             text={`${r.gapPct >= 0 ? '+' : ''}${r.gapPct.toFixed(2)}%`}
           />
         </FlexWidget>
@@ -61,7 +68,7 @@ export function GapWidget({ summary }: { summary: WidestSummary | null }) {
       {summary && summary.rows.length === 0 ? (
         <TextWidget style={{ color: '#9CA3AF', fontSize: 12, marginTop: 6 }} text="No trusted gaps right now" />
       ) : null}
-      <TextWidget style={{ color: '#6B7280', fontSize: 10, marginTop: 6 }} text="Data provided by CoinGecko" />
+      <TextWidget style={{ color: '#5B6584', fontSize: 10, marginTop: 4 }} text="Data provided by CoinGecko" />
     </FlexWidget>
   )
 }
