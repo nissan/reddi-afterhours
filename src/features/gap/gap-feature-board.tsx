@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 
 import { classify, ISSUERS, readGap, sessionAt } from '@/features/gap/gap-engine'
@@ -19,6 +19,11 @@ export function GapFeatureBoard() {
   const { thresholds } = useThresholds()
   useLocalAlerts(quotes.isPlaceholderData ? undefined : quotes.data)
   const [now, setNow] = useState(() => new Date())
+  // Keep "Scanned … ago" and the live dot honest between scans.
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30_000)
+    return () => clearInterval(id)
+  }, [])
   const data = quotes.data
   // For the bundled sample, read it as of its capture time so its session label is truthful.
   const at = useMemo(() => (data?.origin === 'sample' ? new Date(data.generatedAt) : now), [data, now])

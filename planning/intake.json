@@ -905,6 +905,57 @@
         "README.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-08-store-assets",
+      "source": "Nissan 8 Dec 'please continue' on the dApp Store listing assets. Emulator screenshots showed the template's Expo chevron as the launcher icon, a blank notification icon, a widget off the app palette with duplicated tickers and empty space, dark logos lost on dark cards, and 'Scanned just now' frozen between scans.",
+      "asks": [
+        {
+          "id": "brand-icon",
+          "summary": "GapWatch app, adaptive, splash, notification and 512 store icon"
+        },
+        {
+          "id": "widget-polish",
+          "summary": "Widget in the app palette, ticker + issuer, 4 rows"
+        },
+        {
+          "id": "board-polish",
+          "summary": "Logos on light plates; scan age ticks between scans"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "brand-icon",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/9",
+          "body_sha256": "d631a1c26483148479f5a1ecad49cfa2232951b0b6056d420876ac5a57a03337"
+        },
+        {
+          "ask": "widget-polish",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/8",
+          "body_sha256": "7a44393e7e7bdf7fd6974e2f45169f9009793c26495e8af86569a1fd28f0cd06"
+        },
+        {
+          "ask": "board-polish",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/3",
+          "body_sha256": "40e0671ea1d97f951328ddb7ccc50555cb2adac93c8af73997eb24c63a1f0f9d"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/9",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-store-assets",
+      "owned_paths": [
+        "assets/images/*",
+        "app.json",
+        "docs/dapp-store/*",
+        "scripts/brand/*",
+        "src/features/gap/*",
+        "src/features/gap/ui/*",
+        "src/features/gap/widget/*",
+        "planning/intake.json"
+      ]
     }
   ]
 }

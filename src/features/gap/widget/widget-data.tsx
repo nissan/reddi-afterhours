@@ -10,7 +10,7 @@ import { widestGaps } from '@/features/gap/widest'
 export const WIDGET_NAME = 'GapWatchWidest'
 
 function render(board: QuotesPayload | null) {
-  return <GapWidget summary={board ? widestGaps(board, new Date()) : null} />
+  return <GapWidget summary={board ? widestGaps(board, new Date(), 4) : null} />
 }
 
 export async function refreshWidget(board: QuotesPayload) {
