@@ -259,9 +259,8 @@ export async function discoverUniverse(get: CoinGeckoGet): Promise<Discovery> {
     get,
     candidates.flatMap((u) => u.wrappers.map((w) => w.mint)),
   )
-  const liquid = candidates.filter((u) =>
-    u.wrappers.some((w) => num(tp.prices[w.mint]) !== null && (num(tp.reserves[w.mint]) ?? 0) >= THIN_POOL_USD),
-  )
+  const isLiquid = (mint: string) => num(tp.prices[mint]) !== null && (num(tp.reserves[mint]) ?? 0) >= THIN_POOL_USD
+  const liquid = candidates.filter((u) => u.wrappers.some((w) => isLiquid(w.mint)))
   for (const u of candidates)
     if (!liquid.includes(u)) warnings.push(`${u.stock.id}: no Solana wrapper above the thin-pool floor`)
 
@@ -273,7 +272,15 @@ export async function discoverUniverse(get: CoinGeckoGet): Promise<Discovery> {
     : {}
   const kept: UniverseEntry[] = []
   let mints = 0
+  // A mint belongs to one stock on the board: alert memory, list keys and the token-price batch key on it.
+  const claimed = new Set<string>()
   for (const u of liquid) {
+    const dupes = u.wrappers.filter((w) => claimed.has(w.mint))
+    if (dupes.length) {
+      warnings.push(`${u.stock.id}: ${dupes.map((w) => w.symbol).join(', ')} already listed under another stock`)
+      u.wrappers = u.wrappers.filter((w) => !claimed.has(w.mint))
+      if (!u.wrappers.some((w) => isLiquid(w.mint))) continue
+    }
     if (refs[u.stock.id] == null) {
       warnings.push(`${u.stock.id}: no underlying share price`)
       continue
@@ -283,6 +290,7 @@ export async function discoverUniverse(get: CoinGeckoGet): Promise<Discovery> {
       continue
     }
     kept.push(u)
+    for (const w of u.wrappers) claimed.add(w.mint)
     mints += u.wrappers.length
   }
   // Issuer images only for issuers that made the board.

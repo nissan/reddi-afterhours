@@ -49,7 +49,7 @@ export function GapUiHero({
         className="mt-3 flex-row items-center gap-3"
         entering={FadeIn.duration(260)}
         exiting={FadeOut.duration(160)}
-        key={row.reading.quote.mint}
+        key={`${row.reading.quote.mint}:token`}
       >
         <TokenMark
           image={row.reading.quote.image}
@@ -62,16 +62,20 @@ export function GapUiHero({
           <Text className="text-xs text-neutral-500 dark:text-dim">{ISSUERS[row.reading.quote.issuer].name}</Text>
         </View>
       </Animated.View>
-      {/* Keyed by wrapper: numbers roll only while the hero stays on the same token, and snap when it changes. */}
+      {/* Keyed by wrapper (siblings need distinct keys): numbers roll only while the hero stays on the same token, and snap when it changes. */}
       <RollingNumber
-        key={row.reading.quote.mint}
+        key={`${row.reading.quote.mint}:gap`}
         className={cn('mt-3 text-5xl font-black tabular-nums', TONE_TEXT[tone])}
         format={fmtGap}
         value={row.reading.gap}
       />
       <Text className="text-sm text-neutral-600 dark:text-dim">
         {above ? 'over' : 'under'} {stock.name}&apos;s{' '}
-        <RollingNumber format={(v) => usd(v ?? 0)} key={row.reading.quote.mint} value={stock.reference.priceUsd} />
+        <RollingNumber
+          format={(v) => usd(v ?? 0)}
+          key={`${row.reading.quote.mint}:price`}
+          value={stock.reference.priceUsd}
+        />
         {row.reading.reference.label === 'last-close' ? ' last close' : ' share price'}
       </Text>
     </View>

@@ -260,3 +260,22 @@ describe('discovery under CoinGecko trouble', () => {
     await assert.rejects(discoverUniverse(limited), /wrapper lookups failed/)
   })
 })
+
+describe('one mint, one stock', () => {
+  it('lists a wrapper shared by two CoinGecko stocks only under the first, and drops a stock left with no liquid wrapper', async () => {
+    const cg = fakeCoinGecko({ liquid: 3 })
+    const shared = (path: string) => path === '/rwas/stock-2'
+    const get: CoinGeckoGet = async (path, params) => {
+      if (shared(path)) return cg.get('/rwas/stock-1', params) // stock-2 lists stock-1's only mint
+      return cg.get(path, params)
+    }
+    const d = await discoverUniverse(get)
+    assert.deepEqual(
+      d.entries.map((e) => e.stock.id),
+      ['tesla', 'stock-1'],
+    )
+    const mints = d.entries.flatMap((e) => e.wrappers.map((w) => w.mint))
+    assert.equal(new Set(mints).size, mints.length)
+    assert.ok(d.warnings.some((w) => /stock-2: .* already listed under another stock/.test(w)))
+  })
+})
