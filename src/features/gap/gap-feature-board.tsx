@@ -12,6 +12,7 @@ import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-form
 import { GapUiHero } from '@/features/gap/ui/gap-ui-hero'
 import { Stagger } from '@/features/gap/ui/gap-ui-motion'
 import { GapBarLegend, LiveDot, SessionChip, StockLogo } from '@/features/gap/ui/gap-ui-parts'
+import { GapUiTestAlertHint } from '@/features/gap/ui/gap-ui-test-alert'
 import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
 
 export function GapFeatureBoard() {
@@ -88,6 +89,7 @@ export function GapFeatureBoard() {
       <Stagger index={0}>
         <GapUiHero hero={hero} />
       </Stagger>
+      <GapUiTestAlertHint />
       <GapBarLegend />
 
       {stocks.map(({ stock, live: liveRows, folded }, si) => (

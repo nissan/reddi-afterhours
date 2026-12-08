@@ -9,6 +9,7 @@ import { useSaveWatchlist } from '@/features/gap/data-access/use-save-watchlist'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { STOCKS } from '@/features/gap/scan'
 import { Squish, useShake } from '@/features/gap/ui/gap-ui-motion'
+import { GapUiTestAlertCard } from '@/features/gap/ui/gap-ui-test-alert'
 
 function Stepper({
   label,
@@ -81,6 +82,7 @@ export function GapFeatureAlerts() {
         Alerts compare each Solana wrapper with the real share price. A fair-value band is your own view: it tells you
         when a token is cheaper than that, not that it will rise.
       </Text>
+      <GapUiTestAlertCard />
       <Stepper
         hint="Warn me when a liquid wrapper is this far from the share price, either way."
         label="Risk threshold"
