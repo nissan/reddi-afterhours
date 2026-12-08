@@ -3,6 +3,7 @@
  * task, the foreground refresh and the backend push sender all decide the same way.
  */
 import { nextAlerts, readGap, type AlertMemory, type GapReading, type Session, type Thresholds } from './gap-engine.ts'
+import { historyLine, parseHistory, summarise, type GapHistory } from './history.ts'
 import { referenceOf, type QuotesPayload } from './quotes.ts'
 
 export const SNOOZE_MS = 60 * 60 * 1000
@@ -44,14 +45,24 @@ export function pct(gap: number): string {
   return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`
 }
 
-function describe(stockTicker: string, r: GapReading, channel: AlertChannel, reason?: string, unusual?: boolean) {
+function describe(
+  stockTicker: string,
+  r: GapReading,
+  channel: AlertChannel,
+  reason?: string,
+  unusual?: boolean,
+  history?: GapHistory,
+) {
+  const past = history
+    ? ` ${historyLine(summarise(history, { issuer: r.quote.issuer, session: r.session, gapPct: (r.gap ?? 0) * 100 }))}`
+    : ''
   const gap = pct(r.gap ?? 0)
   const who = `${r.quote.symbol} (${ISSUER_TEXT[r.quote.issuer] ?? r.quote.issuer})`
   const session = SESSION_TEXT[r.session]
   if (channel === 'buy-in') {
     return {
       title: `${stockTicker}: ${who} inside your fair-value band`,
-      body: `${gap} vs the share, ${session}. Data provided by CoinGecko.`,
+      body: `${gap} vs the share, ${session}.${past} Data provided by CoinGecko.`,
     }
   }
   const why =
@@ -64,7 +75,7 @@ function describe(stockTicker: string, r: GapReading, channel: AlertChannel, rea
           : `${session} drift`
   return {
     title: `${stockTicker}: ${who} ${gap} gap`,
-    body: `${why}. Data provided by CoinGecko.`,
+    body: `${why}.${past} Data provided by CoinGecko.`,
   }
 }
 
@@ -78,6 +89,7 @@ export function planNotifications(
   // The bundled sample is labelled on screen; it must never page anyone.
   if (board.origin !== 'live') return { notifications: [], memory }
   const notifications: PlannedNotification[] = []
+  const history = parseHistory(board.history)
   let mem = memory
   for (const stock of board.stocks) {
     const ref = referenceOf(stock)
@@ -92,7 +104,7 @@ export function planNotifications(
         id: a.key,
         channel,
         stockId: stock.id,
-        ...describe(stock.ticker, a.reading, channel, a.signal.reason, a.signal.unusual),
+        ...describe(stock.ticker, a.reading, channel, a.signal.reason, a.signal.unusual, history),
       })
     }
   }

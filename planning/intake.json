@@ -1268,6 +1268,42 @@
         "planning/intake.json",
         "docs/DECISIONS.md"
       ]
+    },
+    {
+      "id": "2026-12-08-gap-history-build",
+      "source": "Same request as 2026-12-08-test-alert-history-capture; this receipt moves active work to #14 (similar-gap history) and declares its paths.",
+      "asks": [
+        {
+          "id": "gap-history",
+          "summary": "Show how similar recorded gaps closed at the next open, from stored scans"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "gap-history",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/14",
+          "body_sha256": "718906d106a53ec76b704f712fb716b2f4320ba46a3b5a16c289a8ce9c28ea69"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/14",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-v6u35r",
+      "owned_paths": [
+        "src/features/gap/history*.ts",
+        "supabase/functions/_shared/history.ts",
+        "supabase/functions/_shared/quotes.ts",
+        "supabase/functions/gapwatch/index.ts",
+        "supabase/migrations/20261208000000_gapwatch_outcomes.sql",
+        "supabase/cron.sql.example",
+        "scripts/sync-shared.mjs",
+        "src/features/gap/quotes.ts",
+        "src/features/gap/alert-plan.ts",
+        "src/features/gap/test-alert.ts",
+        "src/features/gap/gap-feature-board.tsx",
+        "planning/intake.json",
+        "docs/DECISIONS.md"
+      ]
     }
   ]
 }

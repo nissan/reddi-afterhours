@@ -3,6 +3,15 @@
 import postgres from 'npm:postgres@3.4.5'
 import { hasGenesisToken, jsonRpc } from '../_shared/genesis.ts'
 import { fastScanDue, tierFor, type Tier } from '../_shared/tier.ts'
+import {
+  OUTCOME_DELAY_MS,
+  outcomesForOpen,
+  regularOpenAt,
+  type GapHistory,
+  type GapOutcome,
+} from '../_shared/history.ts'
+import { lastCloseBefore, newYorkParts } from '../_shared/gap-engine.ts'
+import type { QuotesPayload } from '../_shared/quotes.ts'
 import { verifySignIn, type SignedSession } from '../_shared/siws.ts'
 
 import {
@@ -103,6 +112,59 @@ async function fastScan(): Promise<Response> {
   return await scan()
 }
 
+// ---- Similar-gap history (#14) ----
+
+/** History served with /quotes: the newest outcomes (about 12 wrappers a trading day), kept small for the app. */
+const HISTORY_LIMIT = 500
+
+/** Record outcomes for one New York date's open. Idempotent; returns how many wrappers it recorded. */
+async function recordOpen(nyDate: string, now: Date): Promise<{ date: string; recorded: number; skipped?: string }> {
+  const openAt = regularOpenAt(nyDate)
+  if (!openAt) return { date: nyDate, recorded: 0, skipped: 'not a trading day' }
+  const due = new Date(openAt.getTime() + OUTCOME_DELAY_MS + 5 * 60_000)
+  if (now < due) return { date: nyDate, recorded: 0, skipped: 'outcome time not reached' }
+  // Only the closed period (plus one regular scan to anchor it) and the outcome window are read.
+  const from = new Date(lastCloseBefore(new Date(openAt.getTime() - 60_000)).getTime() - 10 * 60_000)
+  const to = new Date(openAt.getTime() + OUTCOME_DELAY_MS + 15 * 60_000)
+  const rows = await sql`select scanned_at, payload from gapwatch.scans
+                         where scanned_at >= ${from} and scanned_at <= ${to} order by scanned_at`
+  const outcomes = outcomesForOpen(
+    rows.map((r) => ({ at: new Date(r.scanned_at), payload: r.payload as QuotesPayload })),
+    nyDate,
+  )
+  await sql.begin(async (tx) => {
+    await tx`delete from gapwatch.gap_outcomes where open_date = ${nyDate}`
+    for (const o of outcomes) {
+      await tx`insert into gapwatch.gap_outcomes (mint, open_date, outcome) values (${o.mint}, ${nyDate}, ${tx.json(o as never)})`
+    }
+  })
+  return { date: nyDate, recorded: outcomes.length }
+}
+
+/** POST /outcomes (cron): today's open, or ?from=YYYY-MM-DD to backfill every date up to today. */
+async function outcomes(req: Request): Promise<Response> {
+  const now = new Date()
+  const today = newYorkParts(now).date
+  const from = new URL(req.url).searchParams.get('from')
+  if (from !== null && !/^\d{4}-\d{2}-\d{2}$/.test(from)) return json({ error: 'from must be YYYY-MM-DD' }, 400)
+  const dates: string[] = []
+  for (let d = new Date(`${from ?? today}T12:00:00Z`); dates.length < 60; d = new Date(d.getTime() + 86_400_000)) {
+    const iso = d.toISOString().slice(0, 10)
+    if (iso > today) break
+    dates.push(iso)
+  }
+  const results = []
+  for (const d of dates) results.push(await recordOpen(d, now))
+  return json({ ok: true, results })
+}
+
+async function history(): Promise<GapHistory | undefined> {
+  const [first] = await sql`select scanned_at from gapwatch.scans order by scanned_at asc limit 1`
+  if (!first) return undefined
+  const rows = await sql`select outcome from gapwatch.gap_outcomes order by open_date desc limit ${HISTORY_LIMIT}`
+  return { since: new Date(first.scanned_at).toISOString(), outcomes: rows.map((r) => r.outcome as GapOutcome) }
+}
+
 const STOCK_IDS = new Set(['tesla', 'nvidia', 'apple'])
 
 /** Thresholds and stocks from the app, bounded so a bad client cannot store nonsense. */
@@ -148,12 +210,21 @@ Deno.serve(async (req) => {
     if (req.method === 'GET' && route === '/quotes') {
       const [row] = await sql`select payload from gapwatch.board where id = 1`
       if (!row) return json({ error: 'no scan yet' }, 503)
-      return json(row.payload, 200, { 'cache-control': 'public, max-age=60' })
+      // History is an extra: a failure to read it never blocks the board.
+      const past = await history().catch(() => undefined)
+      return json(past ? { ...row.payload, history: past } : row.payload, 200, {
+        'cache-control': 'public, max-age=60',
+      })
     }
     if (req.method === 'POST' && route === '/scan') {
       const secret = env('CRON_SECRET')
       if (!secret || req.headers.get('x-gapwatch-cron') !== secret) return json({ error: 'forbidden' }, 403)
       return new URL(req.url).searchParams.get('fast') === '1' ? await fastScan() : await scan()
+    }
+    if (req.method === 'POST' && route === '/outcomes') {
+      const secret = env('CRON_SECRET')
+      if (!secret || req.headers.get('x-gapwatch-cron') !== secret) return json({ error: 'forbidden' }, 403)
+      return await outcomes(req)
     }
     if (req.method === 'POST' && route === '/watchlist') return await saveWatchlist(req)
     return json({ error: 'not found' }, 404)

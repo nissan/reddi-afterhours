@@ -8,6 +8,7 @@ import { useQuotes } from '@/features/gap/data-access/use-quotes'
 import { useLocalAlerts } from '@/features/gap/data-access/use-local-alerts'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { heroOf, sessionTone, splitRows } from '@/features/gap/board-view'
+import { historyLine, parseHistory, summarise } from '@/features/gap/history'
 import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
 import { GapUiHero } from '@/features/gap/ui/gap-ui-hero'
 import { Stagger } from '@/features/gap/ui/gap-ui-motion'
@@ -43,6 +44,13 @@ export function GapFeatureBoard() {
     [data, at, thresholds],
   )
   const hero = useMemo(() => heroOf(stocks), [stocks])
+  // How similar recorded gaps ended at the next open (#14): the app's own record, never a forecast.
+  const past = useMemo(() => {
+    const history = parseHistory(data?.history)
+    const r = hero?.row.reading
+    if (!history || !r || r.gap === null) return null
+    return historyLine(summarise(history, { issuer: r.quote.issuer, session: r.session, gapPct: r.gap * 100 }))
+  }, [data, hero])
   // The dot breathes while the board is fresh and goes grey once the last scan is 10+ minutes old.
   const live = data?.origin === 'live' && now.getTime() - new Date(data.generatedAt).getTime() < 10 * 60_000
   // Only a pull shows the spinner; the timed background refetch updates the board quietly.
@@ -89,6 +97,7 @@ export function GapFeatureBoard() {
       <Stagger index={0}>
         <GapUiHero hero={hero} />
       </Stagger>
+      {past ? <Text className="-mt-3 px-1 text-xs text-neutral-500 dark:text-dim">{past}</Text> : null}
       <GapUiTestAlertHint />
       <GapBarLegend />
 

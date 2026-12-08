@@ -33,3 +33,21 @@ select cron.schedule(
   );
   $$
 );
+-- 4. Similar-gap history (#14): record each open's outcomes 30 minutes after 09:30 New York time.
+--    Runs at 14:45 and 15:45 UTC so it lands after 10:00 ET in both EST and EDT; the early run in
+--    winter is skipped by the function. Backfill once after deploying, from the first stored scan:
+--    POST .../gapwatch/outcomes?from=2026-12-07 with the same header.
+select cron.schedule(
+  'gapwatch-outcomes',
+  '45 14,15 * * 1-5',
+  $$
+  select net.http_post(
+    url := 'https://<project-ref>.supabase.co/functions/v1/gapwatch/outcomes',
+    headers := jsonb_build_object(
+      'content-type', 'application/json',
+      'x-gapwatch-cron', (select decrypted_secret from vault.decrypted_secrets where name = 'gapwatch_cron_secret')
+    ),
+    body := '{}'::jsonb
+  );
+  $$
+);
