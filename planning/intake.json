@@ -1557,6 +1557,34 @@
         "src/features/gap/gap-feature-alerts.tsx",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-08-hero-duplicate-key",
+      "source": "Coordinator 8 Dec, from the wallet sign-in thread's emulator run on main 75d2f99+: dev build warns 'Encountered two children with the same key' at gap-ui-hero.tsx RollingNumber key=mint. Reported against the #47 coverage widening.",
+      "asks": [
+        {
+          "id": "hero-dup-key",
+          "summary": "No duplicate React keys in the hero; one mint listed under one stock only"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "hero-dup-key",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/47",
+          "body_sha256": "19100cef32f156c7ae72464fe29b185111aa87677dbe55f17418343583a93910"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/47",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-6opui8",
+      "owned_paths": [
+        "src/features/gap/ui/gap-ui-hero.tsx",
+        "src/features/gap/scan.ts",
+        "src/features/gap/scan.test.ts",
+        "supabase/functions/_shared/scan.ts",
+        "planning/intake.json"
+      ]
     }
   ]
 }
