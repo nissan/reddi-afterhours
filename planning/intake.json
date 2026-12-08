@@ -1045,6 +1045,32 @@
         "scripts/demo/*",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-08-kokoro-voice",
+      "source": "Nissan 8 Dec: 'that doesnt sound like our kokoro-mlx audio voice that was used'. Switch the demo voiceover tool from macOS say to the Kokoro af_heart voice used before.",
+      "asks": [
+        {
+          "id": "kokoro-voice",
+          "summary": "Demo voiceover uses the earlier Kokoro af_heart voice, not macOS say"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "kokoro-voice",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-kokoro-voice",
+      "owned_paths": [
+        "docs/demo/*",
+        "scripts/demo/*",
+        "planning/intake.json"
+      ]
     }
   ]
 }
