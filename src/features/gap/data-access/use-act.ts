@@ -91,11 +91,13 @@ export function useActSign() {
       // The quote must need the taker's signature; a transaction for anyone else is never passed on.
       if (!(taker in tx.signatures)) throw new Error('This quote is not for your wallet. Get a new quote.')
       const signed = await transact(async (wallet) => {
-        const auth = await wallet.authorize({
-          auth_token: gapStorage.getString(MAINNET_AUTH_KEY) || undefined,
-          chain: MAINNET,
-          identity,
-        })
+        const auth = await wallet
+          .authorize({ auth_token: gapStorage.getString(MAINNET_AUTH_KEY) || undefined, chain: MAINNET, identity })
+          .catch((e: unknown) => {
+            // A revoked or stale token fails the same way as a decline; drop it so the next try asks afresh.
+            gapStorage.remove(MAINNET_AUTH_KEY)
+            throw e
+          })
         gapStorage.set(MAINNET_AUTH_KEY, auth.auth_token)
         const accounts = auth.accounts.map((a) =>
           getAddressDecoder().decode(getBase64Encoder().encode(a.address)).toString(),

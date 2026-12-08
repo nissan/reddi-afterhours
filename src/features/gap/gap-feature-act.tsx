@@ -27,6 +27,13 @@ import { Squish } from '@/features/gap/ui/gap-ui-motion'
 const BUY_PRESETS = ['10', '25', '100']
 const REDUCE_SHARES = [0.25, 0.5, 1]
 
+/** Round down to the mint's decimals, so a "100%" preset never asks to sell more than is held. */
+function floorTo(v: number, decimals: number): string {
+  const d = Math.min(decimals, 9)
+  const s = (Math.floor(v * 10 ** d) / 10 ** d).toFixed(d)
+  return d > 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s
+}
+
 function Line({ label, value, tone }: { label: string; value: string; tone?: 'good' | 'bad' }) {
   return (
     <View className="flex-row items-baseline justify-between">
@@ -223,20 +230,14 @@ export function GapFeatureAct() {
             <View className="flex-row gap-2">
               {(side === 'buy'
                 ? BUY_PRESETS.map((v) => ({ label: `$${v}`, value: v }))
-                : REDUCE_SHARES.map((f) => ({ label: `${f * 100}%`, value: String(held * f) }))
+                : REDUCE_SHARES.map((f) => ({ label: `${f * 100}%`, value: floorTo(held * f, decimals.data ?? 0) }))
               ).map((p) => (
                 <Pressable
                   accessibilityRole="button"
                   className="rounded-full bg-neutral-100 px-3 py-1.5 dark:bg-panel-2"
                   key={p.label}
                   onPress={() => {
-                    setAmount(
-                      decimals.data === undefined
-                        ? p.value
-                        : Number(p.value)
-                            .toFixed(Math.min(decimals.data, 8))
-                            .replace(/\.?0+$/, ''),
-                    )
+                    setAmount(p.value)
                     setOrder(null)
                     sign.reset()
                   }}
