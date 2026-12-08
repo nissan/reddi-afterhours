@@ -11,17 +11,20 @@ import { Squish } from '@/features/gap/ui/gap-ui-motion'
 
 const HINT_DONE_KEY = 'hint:test-alert:done:v1'
 
-const RESULT_TEXT: Record<TestAlertResult, string> = {
+type CardResult = TestAlertResult | 'failed'
+
+const RESULT_TEXT: Record<CardResult, string> = {
   sent: 'Sent. Check your notifications: Open, Snooze 1h and Adjust band work as on a real alert.',
   denied: 'GapWatch needs notification permission to alert you. Tap again to allow it.',
   blocked: 'Notifications are off for GapWatch. Allow them in Settings to get alerts.',
+  failed: 'Could not send the test alert. Try again.',
 }
 
 /** "Send me a test alert" on the Alerts screen (issue #46, UC-017). */
 export function GapUiTestAlertCard() {
   const quotes = useQuotes()
   const [, setHintDone] = useMMKVBoolean(HINT_DONE_KEY, gapStorage)
-  const [result, setResult] = useState<TestAlertResult | null>(null)
+  const [result, setResult] = useState<CardResult | null>(null)
   const [busy, setBusy] = useState(false)
   const sample = quotes.data?.origin !== 'live'
 
@@ -44,6 +47,8 @@ export function GapUiTestAlertCard() {
             const r = await sendTestAlert(quotes.data)
             setResult(r)
             if (r === 'sent') setHintDone(true)
+          } catch {
+            setResult('failed')
           } finally {
             setBusy(false)
           }
