@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { cn } from 'heroui-native/utils'
 
@@ -11,10 +12,13 @@ export function GapUiWrapperRow({
   reading,
   signals,
   thresholds,
+  footer,
 }: {
   reading: GapReading
   signals: Signal[]
   thresholds: Thresholds
+  /** Held tag and Act / Reduce, when they apply. */
+  footer?: ReactNode
 }) {
   const issuer = ISSUERS[reading.quote.issuer]
   const tone = toneOf(reading, signals)
@@ -57,6 +61,7 @@ export function GapUiWrapperRow({
       <Text className="text-xs text-neutral-500 dark:text-dim">
         {REDEMPTION_LABEL[reading.redemption]} · {issuer.redeemers}
       </Text>
+      {footer}
     </View>
   )
 }
