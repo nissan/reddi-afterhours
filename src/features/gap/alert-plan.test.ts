@@ -40,7 +40,7 @@ describe('push alert planning (UC-006)', () => {
     assert.equal(notifications.length, 1)
     const [n] = notifications
     assert.equal(n.channel, 'risk')
-    assert.match(n.title, /TSLAx \(xStocks\) \+4\.0% gap/)
+    assert.match(n.title, /TSLAx \(xStocks\) \+4\.00% gap/)
     assert.match(n.body, /redemption is open/)
     assert.match(n.body, /Data provided by CoinGecko/)
   })

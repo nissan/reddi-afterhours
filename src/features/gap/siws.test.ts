@@ -54,19 +54,37 @@ describe('sign in with Solana', () => {
       ok: false,
       reason: 'address mismatch',
     })
-    const old = new Date(now.getTime() - 10 * 60_000)
+    const old = new Date(now.getTime() - 11 * 60_000)
     assert.deepEqual(await verifySignIn((await signed({ issuedAt: old, expires: now })).session, opts), {
       ok: false,
       reason: 'stale',
     })
-    const expired = new Date(now.getTime() - 1_000)
-    assert.deepEqual(await verifySignIn((await signed({ expires: expired })).session, opts), {
-      ok: false,
-      reason: 'expired',
-    })
+    const expired = new Date(now.getTime() - 6 * 60_000)
+    assert.deepEqual(
+      await verifySignIn(
+        (await signed({ issuedAt: new Date(now.getTime() - 7 * 60_000), expires: expired })).session,
+        opts,
+      ),
+      {
+        ok: false,
+        reason: 'expired',
+      },
+    )
     assert.deepEqual(await verifySignIn({ address: 'x', signedMessage: '', signature: '' }, opts), {
       ok: false,
       reason: 'malformed',
+    })
+  })
+
+  it('allows a phone clock up to 5 minutes off, either way', async () => {
+    const fast = new Date(now.getTime() + 4 * 60_000)
+    assert.equal((await verifySignIn((await signed({ issuedAt: fast })).session, opts)).ok, true)
+    const slow = new Date(now.getTime() - 2 * 60_000)
+    assert.equal((await verifySignIn((await signed({ issuedAt: slow })).session, opts)).ok, true)
+    const tooFast = new Date(now.getTime() + 6 * 60_000)
+    assert.deepEqual(await verifySignIn((await signed({ issuedAt: tooFast })).session, opts), {
+      ok: false,
+      reason: 'stale',
     })
   })
 })

@@ -41,7 +41,7 @@ const ISSUER: Record<string, string> = {
 
 function pct(gap: number): string {
   const p = gap * 100
-  return `${p >= 0 ? '+' : ''}${p.toFixed(1)}%`
+  return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`
 }
 
 function describe(stockTicker: string, r: GapReading, channel: AlertChannel, reason?: string, unusual?: boolean) {

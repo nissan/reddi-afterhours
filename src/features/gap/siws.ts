@@ -67,6 +67,9 @@ export function parseSignInMessage(
   return { domain: m[1], address: (lines[1] ?? '').trim(), fields }
 }
 
+/** Phone clocks drift (emulators especially), so times in the message get this much leeway either way. */
+export const CLOCK_SKEW_MS = 5 * 60_000
+
 export async function verifySignIn(
   s: SignedSession,
   opts: { domain: string; now: Date; maxAgeMs: number },
@@ -87,11 +90,12 @@ export async function verifySignIn(
   if (parsed.domain !== opts.domain) return { ok: false, reason: 'wrong domain' }
   if (parsed.address !== s.address) return { ok: false, reason: 'address mismatch' }
   const issued = Date.parse(parsed.fields['Issued At'] ?? '')
-  if (!Number.isFinite(issued) || opts.now.getTime() - issued > opts.maxAgeMs || issued - opts.now.getTime() > 60_000) {
+  const t = opts.now.getTime()
+  if (!Number.isFinite(issued) || t - issued > opts.maxAgeMs + CLOCK_SKEW_MS || issued - t > CLOCK_SKEW_MS) {
     return { ok: false, reason: 'stale' }
   }
   const expires = Date.parse(parsed.fields['Expiration Time'] ?? '')
-  if (Number.isFinite(expires) && expires < opts.now.getTime()) return { ok: false, reason: 'expired' }
+  if (Number.isFinite(expires) && expires + CLOCK_SKEW_MS < t) return { ok: false, reason: 'expired' }
   const pub = await crypto.subtle.importKey('raw', key as BufferSource, { name: 'Ed25519' }, false, ['verify'])
   const good = await crypto.subtle.verify({ name: 'Ed25519' }, pub, signature as BufferSource, message as BufferSource)
   return good ? { ok: true, address: s.address } : { ok: false, reason: 'bad signature' }
