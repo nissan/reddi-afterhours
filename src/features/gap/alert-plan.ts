@@ -28,7 +28,7 @@ export interface PlannedNotification {
   body: string
 }
 
-const SESSION: Record<Session, string> = {
+export const SESSION_TEXT: Record<Session, string> = {
   regular: 'US market open',
   pre: 'pre-market',
   after: 'after hours',
@@ -37,14 +37,14 @@ const SESSION: Record<Session, string> = {
   holiday: 'US holiday',
 }
 
-const ISSUER: Record<string, string> = {
+export const ISSUER_TEXT: Record<string, string> = {
   xstocks: 'xStocks',
   ondo: 'Ondo',
   backpack: 'Backpack',
   securitize: 'Securitize',
 }
 
-function pct(gap: number): string {
+export function pct(gap: number): string {
   const p = gap * 100
   return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`
 }
@@ -63,8 +63,8 @@ function describe(
     tokens && tokens > 0 && r.quote.priceUsd !== null
       ? ` ${exposureLine(r.quote.symbol, tokens, r.quote.priceUsd, r.fairTokenUsd)}`
       : ''
-  const who = `${r.quote.symbol} (${ISSUER[r.quote.issuer] ?? r.quote.issuer})`
-  const session = SESSION[r.session]
+  const who = `${r.quote.symbol} (${ISSUER_TEXT[r.quote.issuer] ?? r.quote.issuer})`
+  const session = SESSION_TEXT[r.session]
   if (channel === 'buy-in') {
     return {
       title: `${stockTicker}: ${who} inside your fair-value band`,

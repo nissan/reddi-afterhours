@@ -18,6 +18,7 @@ import { $thresholds } from '@/features/gap/data-access/use-thresholds'
 import { fetchQuotes } from '@/features/gap/data-access/use-quotes'
 import { cachedHeld } from '@/features/gap/data-access/use-holdings'
 import { refreshWidget } from '@/features/gap/widget/widget-data'
+import { planTestAlert } from '@/features/gap/test-alert'
 
 export const SCAN_TASK = 'gapwatch-scan'
 const CATEGORY = 'gap-alert'
@@ -59,6 +60,33 @@ export async function runAlertCheck(board: QuotesPayload, now = new Date()): Pro
   return plan.notifications.length
 }
 
+export type TestAlertResult = 'sent' | 'denied' | 'blocked'
+
+/**
+ * The "Send me a test alert" action (issue #46). Reads the board only and never writes alert
+ * memory, snoozes or thresholds, so real alerts behave exactly as if it had not been sent.
+ * 'blocked' means Android will not ask again and the user must allow notifications in Settings.
+ */
+export async function sendTestAlert(board: QuotesPayload, now = new Date()): Promise<TestAlertResult> {
+  let perm = await Notifications.getPermissionsAsync()
+  if (!perm.granted && perm.canAskAgain) perm = await Notifications.requestPermissionsAsync()
+  if (!perm.granted) return perm.canAskAgain ? 'denied' : 'blocked'
+  await setupChannels()
+  const n = planTestAlert(board, now)
+  await Notifications.scheduleNotificationAsync({
+    identifier: n.id,
+    content: {
+      title: n.title,
+      body: n.body,
+      data: { stockId: n.stockId, test: true },
+      categoryIdentifier: CATEGORY,
+      priority: Notifications.AndroidNotificationPriority.MAX,
+    },
+    trigger: Platform.OS === 'android' ? { channelId: n.channel } : null,
+  })
+  return 'sent'
+}
+
 /** Buy-in alerts offer Act; risk alerts on a held wrapper offer Reduce; the rest only open the board. */
 function actSide(channel: 'risk' | 'buy-in', held: boolean): 'buy' | 'reduce' | undefined {
   if (channel === 'buy-in') return 'buy'
@@ -85,8 +113,7 @@ Notifications.setNotificationHandler({
   }),
 })
 
-/** Channels, actions, permission and the background task. Idempotent; call once at launch. */
-export async function setupLocalAlerts(): Promise<boolean> {
+async function setupChannels() {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('risk', {
       name: 'Risk gaps',
@@ -111,6 +138,11 @@ export async function setupLocalAlerts(): Promise<boolean> {
       { identifier: 'adjust', buttonTitle: 'Adjust band', options: { opensAppToForeground: true } },
     ])
   }
+}
+
+/** Channels, actions, permission and the background task. Idempotent; call once at launch. */
+export async function setupLocalAlerts(): Promise<boolean> {
+  await setupChannels()
   const { granted } = await Notifications.requestPermissionsAsync()
   const status = await BackgroundTask.getStatusAsync()
   if (status === BackgroundTask.BackgroundTaskStatus.Available) {
@@ -121,11 +153,12 @@ export async function setupLocalAlerts(): Promise<boolean> {
 
 export function handleAlertResponse(response: Notifications.NotificationResponse) {
   const data = response.notification.request.content.data as
-    { stockId?: string; mint?: string; side?: 'buy' | 'reduce' | null } | undefined
+    { stockId?: string; mint?: string; side?: 'buy' | 'reduce' | null; test?: boolean } | undefined
   const stockId = data?.stockId
   switch (response.actionIdentifier) {
     case 'snooze':
-      if (stockId)
+      // Snoozing a test alert only dismisses it: it must not quiet real alerts for that stock.
+      if (stockId && !data?.test)
         gapStorage.set(SNOOZE_KEY, JSON.stringify(snooze(read<Snoozes>(SNOOZE_KEY, {}), stockId, new Date())))
       void Notifications.dismissNotificationAsync(response.notification.request.identifier)
       return
