@@ -5,6 +5,8 @@ Status: **Draft** for Nissan's review (#11). The voiceover lines are written to 
 the device shots on the Android emulator, and `scripts/demo/assemble.sh` cuts a 1920×1080 rough cut with
 the draft voice, so the booth recording only has to replace the audio.
 
+Tools: `ffmpeg` and `rsvg-convert` (`brew install ffmpeg librsvg`). `assemble.sh silent` makes a same-timing cut with no voice for reading live in the booth.
+
 Record on the signed v0.1.3 release (not a dev build) with Fake Wallet installed, ideally while the board
 reads AFTER HOURS or OVERNIGHT and the numbers move (Tue–Sat 08:00–noon Sydney is US after-hours).
 
