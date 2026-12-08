@@ -3,8 +3,16 @@
  * and the app's alert text use the same rules. This is GapWatch's own record of how past gaps
  * ended at the next open; it is never a forecast for the gap in front of the user.
  */
-import { newYorkParts, readGap, sessionAt, type IssuerId, type Session } from './gap-engine.ts'
-import { referenceOf, type QuotesPayload } from './quotes.ts'
+import {
+  ISSUERS,
+  newYorkParts,
+  sessionAt,
+  THIN_POOL_USD,
+  type IssuerId,
+  type Session,
+  type WrapperQuote,
+} from './gap-engine.ts'
+import type { QuotesPayload } from './quotes.ts'
 
 /** A gap smaller than this is noise, not a gap worth recording. */
 export const MIN_RECORDED_GAP_PCT = 0.25
@@ -108,36 +116,29 @@ export function outcomesForOpen(scans: ScanRow[], nyDate: string): GapOutcome[] 
   type Peak = { scan: ScanRow; stockId: string; gap: number; price: number; fair: number; session: Session }
   const peaks = new Map<string, Peak>()
   for (const scan of closedPeriod) {
+    const { session } = sessionAt(scan.at) // once per scan, not per wrapper
     for (const stock of scan.payload.stocks) {
-      const ref = referenceOf(stock)
       for (const w of stock.wrappers) {
-        const r = readGap(w, ref, scan.at)
-        if (r.state !== 'ok' || r.gap === null || w.priceUsd === null) continue
+        const r = trustedGap(w, stock.reference.priceUsd, session)
+        if (!r || w.priceUsd === null) continue
         const prev = peaks.get(w.mint)
         if (!prev || Math.abs(r.gap) > Math.abs(prev.gap)) {
-          peaks.set(w.mint, {
-            scan,
-            stockId: stock.id,
-            gap: r.gap,
-            price: w.priceUsd,
-            fair: r.fairTokenUsd,
-            session: r.session,
-          })
+          peaks.set(w.mint, { scan, stockId: stock.id, gap: r.gap, price: w.priceUsd, fair: r.fair, session })
         }
       }
     }
   }
 
   const out: GapOutcome[] = []
+  const checkSession = sessionAt(check.at).session
   for (const stock of check.payload.stocks) {
-    const ref = referenceOf(stock)
     for (const w of stock.wrappers) {
       const peak = peaks.get(w.mint)
       if (!peak || Math.abs(peak.gap) * 100 < MIN_RECORDED_GAP_PCT) continue
-      const r = readGap(w, ref, check.at)
-      if (r.state !== 'ok' || r.gap === null || w.priceUsd === null) continue
+      const r = trustedGap(w, stock.reference.priceUsd, checkSession)
+      if (!r || w.priceUsd === null) continue
       const tokenMove = Math.abs(w.priceUsd / peak.price - 1)
-      const shareMove = Math.abs(r.fairTokenUsd / peak.fair - 1)
+      const shareMove = Math.abs(r.fair / peak.fair - 1)
       out.push({
         mint: w.mint,
         stockId: peak.stockId,
@@ -157,6 +158,18 @@ export function outcomesForOpen(scans: ScanRow[], nyDate: string): GapOutcome[] 
 }
 
 const round2 = (x: number) => Math.round(x * 100) / 100
+
+/**
+ * The gap readGap would report as trusted ('ok'), or null. Same rules (quoted market, priced, pool
+ * at least THIN_POOL_USD) without readGap's reference labelling, whose last-close search walks the
+ * calendar on every call: over a weekend of scans that cost ~15 s of CPU in the Edge Function.
+ */
+function trustedGap(w: WrapperQuote, refUsd: number, session: Session): { gap: number; fair: number } | null {
+  if (!ISSUERS[w.issuer]?.quoted(session) || w.priceUsd === null) return null
+  if (w.reserveUsd === null || w.reserveUsd < THIN_POOL_USD) return null
+  const fair = refUsd * w.sharesPerToken
+  return { gap: w.priceUsd / fair - 1, fair }
+}
 
 /** Past outcomes like this gap: same issuer, same session, same gap band. */
 export function summarise(
