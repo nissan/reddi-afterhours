@@ -1074,7 +1074,7 @@
     },
     {
       "id": "2026-12-08-judge-review-improvements",
-      "source": "Nissan on 8 Dec 2026 (18:52 Sydney), in the review thread: for all the gaps identified and improvements suggested in the judge's-eye review, use the reddi-workbench flow to file the issues needed to scope and plan them, then go through plan, design, build, review, deploy, verify to deliver each, in separate threads as needed; at the end redo the demo scripts and recorded videos to integrate them into the submission story.",
+      "source": "Nissan on 8 Dec 2026 (18:52 Sydney), in the review thread: for all the gaps identified and improvements suggested in the judge's-eye review, use the reddi-workbench flow to file the issues needed to scope and plan them, then go through plan, design, build, review, deploy, verify to deliver each, in separate threads as needed; at the end redo the demo scripts and recorded videos to integrate them into the submission story. Also Nissan, 8 Dec 18:57 to 18:59 Sydney, in the project chat: let the mobile app user swap in their own CoinGecko API key as a setting so it works after ours expires; mention it in the submission as planned post-hackathon work, framed as: we found the app so useful we want to publish it to the dApp Store and plan to submit it.",
       "asks": [
         {
           "id": "plan-and-track",
@@ -1127,6 +1127,10 @@
         {
           "id": "demo-redo",
           "summary": "Redo the demo script and recorded video to carry the new features in the submission story"
+        },
+        {
+          "id": "byo-key",
+          "summary": "Post-hackathon: a setting for the user's own CoinGecko key, stored securely on the phone and sent through the backend, with the key's plan shown"
         }
       ],
       "mappings": [
@@ -1207,6 +1211,12 @@
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
           "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        },
+        {
+          "ask": "byo-key",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/50",
+          "body_sha256": "dd4ad787f5a34186ebad62d75d48935b394c7be99b515ca4b000565b53634536"
         }
       ],
       "state": "working",
@@ -1215,7 +1225,8 @@
       "owned_paths": [
         "planning/graph.json",
         "planning/intake.json",
-        "docs/issues/*"
+        "docs/issues/*",
+        "README.md"
       ]
     }
   ]
