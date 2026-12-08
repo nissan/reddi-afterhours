@@ -1474,6 +1474,32 @@
       ]
     },
     {
+      "id": "2026-12-08-outcomes-cpu-fix",
+      "source": "Nissan approved the #14 backend deploy on 8 Dec (23:35 Sydney). The backfill POST /outcomes?from=2026-12-07 failed with 546 WORKER_RESOURCE_LIMIT; this change makes the outcome job cheap enough to run.",
+      "asks": [
+        {
+          "id": "outcomes-cpu",
+          "summary": "Make the similar-gap outcome job fit the Edge Function's compute limit"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "outcomes-cpu",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/14",
+          "body_sha256": "718906d106a53ec76b704f712fb716b2f4320ba46a3b5a16c289a8ce9c28ea69"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/14",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-v6u35r",
+      "owned_paths": [
+        "src/features/gap/history*.ts",
+        "supabase/functions/_shared/history.ts",
+        "planning/intake.json"
+      ]
+    },
+    {
       "id": "2026-12-08-wider-coverage-app",
       "source": "Same 8 Dec ask as 2026-12-08-wider-coverage-backend (judge's-eye review improvements; AH-018, #47). Slice 2: the app's long board (sort by widest gap, search, pins) and alerts for pinned stocks only.",
       "asks": [
