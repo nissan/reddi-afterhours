@@ -1,7 +1,7 @@
 // Copy the dependency-free gap modules into the Supabase function bundle, or check they match.
 import { copyFileSync, readFileSync } from 'node:fs'
 
-const files = ['gap-engine.ts', 'quotes.ts', 'scan.ts', 'siws.ts', 'tier.ts', 'genesis.ts']
+const files = ['gap-engine.ts', 'quotes.ts', 'scan.ts', 'siws.ts', 'tier.ts', 'genesis.ts', 'history.ts']
 const check = process.argv.includes('--check')
 let stale = []
 for (const f of files) {
