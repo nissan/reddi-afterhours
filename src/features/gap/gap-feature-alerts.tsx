@@ -6,6 +6,7 @@ import { cn } from 'heroui-native/utils'
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/features/gap/gap-engine'
 import { useBiometricLock } from '@/features/gap/data-access/use-biometric-lock'
 import { useSaveWatchlist } from '@/features/gap/data-access/use-save-watchlist'
+import { friendlySignInError } from '@/features/gap/wallet-errors'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { usePins } from '@/features/gap/data-access/use-pins'
 import { Squish, useShake } from '@/features/gap/ui/gap-ui-motion'
@@ -158,7 +159,7 @@ export function GapFeatureAlerts() {
           </Text>
         </View>
       ) : null}
-      {save.isError ? <Text className="text-sm text-red-600">{save.error.message}</Text> : null}
+      {save.isError ? <Text className="text-sm text-red-600">{friendlySignInError(save.error)}</Text> : null}
       <View className="flex-row items-center justify-between rounded-2xl border border-neutral-200 p-4 dark:border-line dark:bg-panel">
         <View className="flex-1 pr-3">
           <Text className="text-base font-semibold text-neutral-900 dark:text-white">
