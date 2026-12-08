@@ -10,7 +10,11 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 
-const identity: AppIdentity = { name: 'GapWatch', uri: 'reddi-afterhours://reddi-afterhours' }
+// An https identity lets wallets verify the app through Digital Asset Links: the site serves
+// /.well-known/assetlinks.json naming tech.reddi.afterhours and the release signing cert (site/ in this repo).
+// A custom-scheme URI can't be verified, so Phantom warned "may be impersonating another app" (#45).
+export const APP_IDENTITY_URI = 'https://gapwatch-mu.vercel.app'
+const identity: AppIdentity = { icon: 'icon.png', name: 'GapWatch', uri: APP_IDENTITY_URI }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 
