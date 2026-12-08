@@ -15,8 +15,9 @@ import type { QuotesPayload } from '../_shared/quotes.ts'
 import { verifySignIn, type SignedSession } from '../_shared/siws.ts'
 
 import {
-  loadUniverse,
+  discoverUniverse,
   mintStateFromParsed,
+  scanBudget,
   scanQuotes,
   type CoinGeckoGet,
   type MintReader,
@@ -31,6 +32,7 @@ const CG_BASE = CG_PRO ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.c
 const CG_HEADER = CG_PRO ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key'
 const RPC = env('SOLANA_RPC_URL') || 'https://api.mainnet-beta.solana.com'
 const UNIVERSE_TTL_MS = 24 * 60 * 60 * 1000
+const DISCOVERY_RETRY_MS = 60 * 60 * 1000
 
 const cg: CoinGeckoGet = async (path, params) => {
   const url = `${CG_BASE}${path}?${new URLSearchParams(params)}`
@@ -63,33 +65,77 @@ const readMints: MintReader = async (mints) => {
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...extra } })
 
-async function universe(): Promise<{ entries: UniverseEntry[]; calls: number }> {
+/** Cached universe rows are { v: 2, entries, warnings }. The older bare array (the fixed three stocks) is stale. */
+const UNIVERSE_VERSION = 2
+
+async function cachedUniverse(): Promise<{ entries: UniverseEntry[]; updatedAt: Date } | null> {
   const [row] = await sql`select payload, updated_at from gapwatch.universe where id = 1`
-  // A universe cached before images existed has no image key; refresh it once.
-  const hasImages = Array.isArray(row?.payload) && row.payload.every((u: UniverseEntry) => u.image !== undefined)
-  if (row && hasImages && Date.now() - new Date(row.updated_at).getTime() < UNIVERSE_TTL_MS)
-    return { entries: row.payload, calls: 0 }
-  let calls = 0
-  const entries = await loadUniverse((path, params) => {
-    calls++
-    return cg(path, params)
-  })
-  await sql`insert into gapwatch.universe (id, payload, updated_at) values (1, ${sql.json(entries as never)}, now())
+  if (!row) return null
+  if (Array.isArray(row.payload)) return { entries: row.payload, updatedAt: new Date(0) }
+  if (row.payload?.v !== UNIVERSE_VERSION || !Array.isArray(row.payload.entries)) return null
+  return { entries: row.payload.entries, updatedAt: new Date(row.updated_at) }
+}
+
+async function storeUniverse(entries: UniverseEntry[], warnings: string[], ageMs = 0) {
+  const payload = { v: UNIVERSE_VERSION, entries, warnings }
+  const ageSecs = ageMs / 1000
+  await sql`insert into gapwatch.universe (id, payload, updated_at)
+            values (1, ${sql.json(payload as never)}, now() - ${ageSecs}::float8 * interval '1 second')
             on conflict (id) do update set payload = excluded.payload, updated_at = excluded.updated_at`
-  return { entries, calls }
+}
+
+/** After a failed discovery keep the last universe and try again in an hour, not on every scan (~60 calls a try). */
+function keepForAnHour(entries: UniverseEntry[], warnings: string[]) {
+  return storeUniverse(entries, warnings, UNIVERSE_TTL_MS - DISCOVERY_RETRY_MS)
+}
+
+async function universe(): Promise<{ entries: UniverseEntry[]; calls: number; warnings: string[] }> {
+  const cached = await cachedUniverse()
+  if (cached && Date.now() - cached.updatedAt.getTime() < UNIVERSE_TTL_MS)
+    return { entries: cached.entries, calls: 0, warnings: [] }
+  let calls = 0
+  try {
+    const d = await discoverUniverse((path, params) => {
+      calls++
+      return cg(path, params)
+    })
+    // An empty discovery is more likely an upstream fault than a market with no stocks: keep the last one.
+    if (d.entries.length === 0 && cached) {
+      const warnings = ['discovery found no stocks; kept the last universe', ...d.warnings]
+      await keepForAnHour(cached.entries, warnings)
+      return { entries: cached.entries, calls, warnings }
+    }
+    await storeUniverse(d.entries, d.warnings)
+    return { entries: d.entries, calls, warnings: d.warnings }
+  } catch (e) {
+    if (!cached) throw e
+    const warnings = [`discovery failed, kept the last universe: ${e instanceof Error ? e.message : 'error'}`]
+    await keepForAnHour(cached.entries, warnings)
+    return { entries: cached.entries, calls, warnings }
+  }
 }
 
 async function scan(): Promise<Response> {
   const u = await universe()
   const r = await scanQuotes(cg, readMints, u.entries, new Date())
   const calls = r.calls + u.calls
+  const mints = u.entries.reduce((n, e) => n + e.wrappers.length, 0)
+  const warnings = [...u.warnings, ...r.warnings]
+  if (r.calls > scanBudget(mints)) warnings.push(`scan used ${r.calls} calls, budget ${scanBudget(mints)}`)
   await sql.begin(async (tx) => {
     await tx`insert into gapwatch.board (id, payload, scanned_at) values (1, ${tx.json(r.quotes as never)}, ${r.quotes.generatedAt})
              on conflict (id) do update set payload = excluded.payload, scanned_at = excluded.scanned_at`
     await tx`insert into gapwatch.scans (scanned_at, payload, warnings, coingecko_calls)
-             values (${r.quotes.generatedAt}, ${tx.json(r.quotes as never)}, ${tx.json(r.warnings as never)}, ${calls})`
+             values (${r.quotes.generatedAt}, ${tx.json(r.quotes as never)}, ${tx.json(warnings as never)}, ${calls})`
   })
-  return json({ ok: true, stocks: r.quotes.stocks.length, warnings: r.warnings, coingeckoCalls: calls })
+  return json({
+    ok: true,
+    stocks: r.quotes.stocks.length,
+    warnings,
+    coingeckoCalls: calls,
+    scanCalls: r.calls,
+    scanBudget: scanBudget(mints),
+  })
 }
 
 // Mainnet, read-only: the Genesis Token lives on mainnet even when the judge's wallet flow is devnet.
@@ -165,10 +211,13 @@ async function history(): Promise<GapHistory | undefined> {
   return { since: new Date(first.scanned_at).toISOString(), outcomes: rows.map((r) => r.outcome as GapOutcome) }
 }
 
-const STOCK_IDS = new Set(['tesla', 'nvidia', 'apple'])
+const MAX_WATCHED = 50
 
-/** Thresholds and stocks from the app, bounded so a bad client cannot store nonsense. */
-function cleanWatchlist(body: { thresholds?: Record<string, unknown>; stocks?: unknown }) {
+/**
+ * Thresholds and stocks from the app, bounded so a bad client cannot store nonsense. Stocks must be
+ * on the current universe; the first three are always accepted so a save never fails mid-discovery.
+ */
+function cleanWatchlist(body: { thresholds?: Record<string, unknown>; stocks?: unknown }, known: Set<string>) {
   const t = body.thresholds ?? {}
   const n = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && v >= lo && v <= hi ? v : null)
   const riskPct = n(t.riskPct, 0.5, 50)
@@ -180,7 +229,9 @@ function cleanWatchlist(body: { thresholds?: Record<string, unknown>; stocks?: u
       : band?.kind === 'usd' && n(band.maxUsd, 0.01, 1e7) !== null
         ? { kind: 'usd', maxUsd: band.maxUsd }
         : null
-  const stocks = Array.isArray(body.stocks) ? body.stocks.filter((x) => typeof x === 'string' && STOCK_IDS.has(x)) : []
+  const stocks = Array.isArray(body.stocks)
+    ? [...new Set(body.stocks.filter((x): x is string => typeof x === 'string' && known.has(x)))].slice(0, MAX_WATCHED)
+    : []
   if (riskPct === null || spikePct === null || !cleanBand || stocks.length === 0) return null
   return { thresholds: { riskPct, spikePct, band: cleanBand }, stocks: stocks as string[] }
 }
@@ -194,7 +245,13 @@ async function saveWatchlist(req: Request): Promise<Response> {
   if (!body?.session) return json({ error: 'sign-in required' }, 401)
   const v = await verifySignIn(body.session, { domain: 'reddi-afterhours', now: new Date(), maxAgeMs: 5 * 60_000 })
   if (!v.ok) return json({ error: `sign-in rejected: ${v.reason}` }, 401)
-  const w = cleanWatchlist(body)
+  const known = new Set([
+    'tesla',
+    'nvidia',
+    'apple',
+    ...((await cachedUniverse())?.entries ?? []).map((e) => e.stock.id),
+  ])
+  const w = cleanWatchlist(body, known)
   if (!w) return json({ error: 'invalid thresholds or stocks' }, 400)
   const t = await tierOf(v.address)
   await sql`insert into gapwatch.watchlists (wallet, thresholds, stocks, tier, updated_at)
