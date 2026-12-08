@@ -106,6 +106,14 @@ Endpoints: `GET /quotes` (cached board), `POST /scan` (cron only), `POST /watchl
 - Ondo and Securitize wrappers often have no CoinGecko price; they show as such, not as zero.
 - Android decides the background-check timing (at least 15 minutes). Push through FCM is planned.
 
+## After the hackathon
+
+We found GapWatch useful enough in daily use that we plan to keep it running and are submitting it to the
+Solana dApp Store. The first planned change after the hackathon is a "bring your own CoinGecko key" setting
+([#50](https://github.com/nissan/reddi-afterhours/issues/50)): the key stays in the phone's secure storage
+and still goes through the backend, so no key ever ships in the APK, and the board shows which plan the key
+is on. That keeps the app working for its users after the hackathon's complimentary API access ends.
+
 ## Built during the hackathon
 
 Everything here is new. The repository was created on 5 December 2026; its first commit is the untouched
