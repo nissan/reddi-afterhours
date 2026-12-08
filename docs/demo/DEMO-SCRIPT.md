@@ -1,7 +1,7 @@
 # GapWatch demo script (v0.1.3, about 2 min 45 s)
 
 Status: **Draft** for Nissan's review (#11). The voiceover lines are written to be read aloud as they are.
-`scripts/demo/voiceover.sh` turns each line into a draft audio clip, `scripts/demo/record-shots.sh` records
+`scripts/demo/voiceover.sh` turns each line into a draft audio clip in the Kokoro af_heart voice, `scripts/demo/record-shots.sh` records
 the device shots on the Android emulator, and `scripts/demo/assemble.sh` cuts a 1920×1080 rough cut with
 the draft voice, so the booth recording only has to replace the audio.
 
