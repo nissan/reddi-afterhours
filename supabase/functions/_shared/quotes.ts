@@ -3,6 +3,7 @@
  * Dependency-free so the Deno backend can import it too.
  */
 import type { IssuerId, Reference, WrapperQuote } from './gap-engine.ts'
+import type { GapHistory } from './history.ts'
 
 export interface StockQuotes {
   /** CoinGecko RWA id, e.g. "tesla". */
@@ -22,6 +23,8 @@ export interface QuotesPayload {
   /** "live" from the backend scan; "sample" for the bundled capture. */
   origin: 'live' | 'sample'
   stocks: StockQuotes[]
+  /** Similar-gap history (#14), from backends that record it. Read it through parseHistory. */
+  history?: GapHistory
 }
 
 export function referenceOf(stock: StockQuotes): Reference {

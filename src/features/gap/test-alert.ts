@@ -5,6 +5,7 @@
  */
 import { ISSUER_TEXT, pct, SESSION_TEXT, type PlannedNotification } from './alert-plan.ts'
 import { readGap, type GapReading } from './gap-engine.ts'
+import { historyLine, parseHistory, summarise } from './history.ts'
 import { referenceOf, type QuotesPayload } from './quotes.ts'
 
 /** Stable, so a second tap replaces the first test alert instead of stacking. */
@@ -51,6 +52,10 @@ export function planTestAlert(board: QuotesPayload, now: Date): TestAlert {
     }
   }
   const { r } = w
+  const history = parseHistory(board.history)
+  const past = history
+    ? ` ${historyLine(summarise(history, { issuer: r.quote.issuer, session: r.session, gapPct: (r.gap ?? 0) * 100 }))}`
+    : ''
   return {
     id: TEST_ALERT_ID,
     channel: 'risk',
@@ -60,6 +65,6 @@ export function planTestAlert(board: QuotesPayload, now: Date): TestAlert {
     held: false,
     test: true,
     title: `${label} · ${w.ticker}: ${r.quote.symbol} (${ISSUER_TEXT[r.quote.issuer] ?? r.quote.issuer}) ${pct(r.gap ?? 0)} gap`,
-    body: `Widest gap on the board now, ${SESSION_TEXT[r.session]}. Real alerts and your bands are unchanged. Data provided by CoinGecko.`,
+    body: `Widest gap on the board now, ${SESSION_TEXT[r.session]}.${past} Real alerts and your bands are unchanged. Data provided by CoinGecko.`,
   }
 }

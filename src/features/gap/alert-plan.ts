@@ -4,6 +4,7 @@
  */
 import { nextAlerts, readGap, type AlertMemory, type GapReading, type Session, type Thresholds } from './gap-engine.ts'
 import { exposureLine, type HeldTokens } from './holdings.ts'
+import { historyLine, parseHistory, summarise, type GapHistory } from './history.ts'
 import { referenceOf, type QuotesPayload } from './quotes.ts'
 
 export const SNOOZE_MS = 60 * 60 * 1000
@@ -56,7 +57,11 @@ function describe(
   reason?: string,
   unusual?: boolean,
   tokens?: number,
+  history?: GapHistory,
 ) {
+  const past = history
+    ? ` ${historyLine(summarise(history, { issuer: r.quote.issuer, session: r.session, gapPct: (r.gap ?? 0) * 100 }))}`
+    : ''
   const gap = pct(r.gap ?? 0)
   // Held wrappers state the dollar exposure; watched-only wrappers keep percentages.
   const exposure =
@@ -68,7 +73,7 @@ function describe(
   if (channel === 'buy-in') {
     return {
       title: `${stockTicker}: ${who} inside your fair-value band`,
-      body: `${gap} vs the share, ${session}.${exposure} Data provided by CoinGecko.`,
+      body: `${gap} vs the share, ${session}.${exposure}${past} Data provided by CoinGecko.`,
     }
   }
   const why =
@@ -81,7 +86,7 @@ function describe(
           : `${session} drift`
   return {
     title: `${stockTicker}: ${who} ${gap} gap`,
-    body: `${why}.${exposure} Data provided by CoinGecko.`,
+    body: `${why}.${exposure}${past} Data provided by CoinGecko.`,
   }
 }
 
@@ -96,6 +101,7 @@ export function planNotifications(
   // The bundled sample is labelled on screen; it must never page anyone.
   if (board.origin !== 'live') return { notifications: [], memory }
   const notifications: PlannedNotification[] = []
+  const history = parseHistory(board.history)
   let mem = memory
   for (const stock of board.stocks) {
     const ref = referenceOf(stock)
@@ -112,7 +118,15 @@ export function planNotifications(
         stockId: stock.id,
         mint: a.reading.quote.mint,
         held: (held[a.reading.quote.mint] ?? 0) > 0,
-        ...describe(stock.ticker, a.reading, channel, a.signal.reason, a.signal.unusual, held[a.reading.quote.mint]),
+        ...describe(
+          stock.ticker,
+          a.reading,
+          channel,
+          a.signal.reason,
+          a.signal.unusual,
+          held[a.reading.quote.mint],
+          history,
+        ),
       })
     }
   }
