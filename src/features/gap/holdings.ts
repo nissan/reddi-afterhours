@@ -10,7 +10,8 @@ import type { WrapperQuote } from './gap-engine.ts'
 import { referenceOf, type QuotesPayload } from './quotes.ts'
 
 export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
-export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EHFLvBZHNbF9qBzXu9gAd'
+// One source for the Token-2022 id: the Genesis check already uses (and proves) it.
+export { TOKEN_2022_PROGRAM } from './genesis.ts'
 
 export interface TokenBalance {
   mint: string

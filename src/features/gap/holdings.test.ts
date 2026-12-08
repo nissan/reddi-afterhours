@@ -2,7 +2,16 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { planNotifications } from './alert-plan.ts'
 import { DEFAULT_THRESHOLDS } from './gap-engine.ts'
-import { exposureLine, heldTokens, matchHoldings, parseTokenAccounts } from './holdings.ts'
+import { isAddress } from '@solana/kit'
+import { USDC_MINT } from './act.ts'
+import {
+  exposureLine,
+  heldTokens,
+  matchHoldings,
+  parseTokenAccounts,
+  TOKEN_2022_PROGRAM,
+  TOKEN_PROGRAM,
+} from './holdings.ts'
 import type { QuotesPayload } from './quotes.ts'
 
 const TUE_AFTER = new Date('2026-12-08T22:30:00Z') // Tue 17:30 ET
@@ -64,6 +73,11 @@ function account(mint: string, amount: string, decimals: number, uiAmount?: numb
 }
 
 describe('wallet holdings (UC-013)', () => {
+  it('reads real program ids and mints (a malformed id made every wallet read fail on 8 Dec)', () => {
+    for (const id of [TOKEN_PROGRAM, TOKEN_2022_PROGRAM, USDC_MINT, TSLAX]) assert.equal(isAddress(id), true, id)
+    assert.equal(TOKEN_2022_PROGRAM, 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb')
+  })
+
   it('SC-013-01: held wrappers are matched with shares, value at token price and at share price', () => {
     const balances = parseTokenAccounts([account(TSLAX, '200000000', 8), account(NVDAX, '1000000000', 8)])
     const rows = matchHoldings(heldTokens(balances), board())

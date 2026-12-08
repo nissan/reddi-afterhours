@@ -101,6 +101,8 @@ export function GapFeatureAct() {
   const [amount, setAmount] = useState(side === 'buy' ? '25' : '')
   const [order, setOrder] = useState<JupiterOrder | null>(null)
   const [step, setStep] = useState<'idle' | 'connecting' | 'quoting'>('idle')
+  /** Why Jupiter could not build a transaction for this wallet, e.g. "Insufficient funds". */
+  const [notice, setNotice] = useState<string | null>(null)
 
   // Re-read the live board, never the alert's snapshot: the gap may have moved since it fired.
   const found = useMemo(() => {
@@ -153,6 +155,7 @@ export function GapFeatureAct() {
   const signInWallet = async () => {
     if (!mint || decimals.data === undefined) return
     sign.reset()
+    setNotice(null)
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
     let taker = wallet.account?.address.toString()
     if (!taker) {
@@ -172,6 +175,19 @@ export function GapFeatureAct() {
     const checked = reviewQuote(fresh, reading, thresholds, side, decimals.data)
     if (checked.block) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
+      return
+    }
+    // Jupiter quotes anyone but only builds a transaction the wallet can pay for. Say why, plainly,
+    // rather than sending the user round "get a new quote".
+    if (!fresh.transaction) {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
+      setNotice(
+        /insufficient/i.test(fresh.errorMessage ?? '')
+          ? side === 'buy'
+            ? 'Your wallet does not hold enough USDC on Solana mainnet for this amount, so there is nothing to sign.'
+            : `Your wallet does not hold enough ${symbol} for this amount, so there is nothing to sign.`
+          : `Jupiter could not build this swap for your wallet${fresh.errorMessage ? `: ${fresh.errorMessage}` : ''}.`,
+      )
       return
     }
     sign.mutate(
@@ -222,6 +238,7 @@ export function GapFeatureAct() {
               onChangeText={(t) => {
                 setAmount(t)
                 setOrder(null)
+                setNotice(null)
                 sign.reset()
               }}
               placeholder="0.00"
@@ -239,6 +256,7 @@ export function GapFeatureAct() {
                   onPress={() => {
                     setAmount(p.value)
                     setOrder(null)
+                    setNotice(null)
                     sign.reset()
                   }}
                 >
@@ -299,6 +317,12 @@ export function GapFeatureAct() {
         </>
       )}
 
+      {notice ? (
+        <View className="rounded-2xl bg-neutral-100 p-4 dark:bg-panel-2">
+          <Text className="text-base font-semibold text-neutral-900 dark:text-ink">{notice}</Text>
+          <Text className="mt-1 text-sm text-neutral-500 dark:text-dim">Nothing was sent.</Text>
+        </View>
+      ) : null}
       {rejected ? (
         <View className="rounded-2xl bg-neutral-100 p-4 dark:bg-panel-2">
           <Text className="text-base font-semibold text-neutral-900 dark:text-ink">Rejected in your wallet.</Text>
