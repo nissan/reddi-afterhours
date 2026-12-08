@@ -1100,6 +1100,55 @@
         "docs/DECISIONS.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-08-holdings-and-act",
+      "source": "Nissan 8 Dec: deliver every gap and improvement from the judge's-eye review through plan, design, build, review, deploy and verify. Coordinator assigned AH-013 (holdings) and AH-014 (act on an alert with a wallet-signed swap) to this builder.",
+      "asks": [
+        {
+          "id": "holdings",
+          "summary": "Read the signed-in wallet's wrappers on mainnet, mark them held and state dollar exposure in alerts"
+        },
+        {
+          "id": "act-swap",
+          "summary": "Act or Reduce from an alert with a Jupiter quote the user signs or rejects through Mobile Wallet Adapter"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "holdings",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/15",
+          "body_sha256": "5bfb50a88ef7087fd898c7f675bb83af33df7ffd9547c0d8c0e22d332ac7e735"
+        },
+        {
+          "ask": "act-swap",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/16",
+          "body_sha256": "9d37ffb16bcfc5e0e3ec6984797c1aa43662eac4f7a262bc2e41748d800867ea"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/16",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-jhv046",
+      "owned_paths": [
+        "src/features/gap/holdings*.ts",
+        "src/features/gap/act*.ts",
+        "src/features/gap/jupiter*.ts",
+        "src/features/gap/alert-plan.ts",
+        "src/features/gap/gap-feature-act.tsx",
+        "src/features/gap/gap-feature-board.tsx",
+        "src/features/gap/data-access/use-holdings.ts",
+        "src/features/gap/data-access/use-act.ts",
+        "src/features/gap/data-access/local-alerts.ts",
+        "src/features/gap/ui/gap-ui-holdings.tsx",
+        "src/features/gap/ui/gap-ui-act.tsx",
+        "src/features/gap/ui/gap-ui-wrapper-row.tsx",
+        "src/app/(gaps)/act.tsx",
+        "src/app/(gaps)/_layout.tsx",
+        "docs/DECISIONS.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
