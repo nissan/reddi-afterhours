@@ -5,12 +5,15 @@ import { Linking, Pressable, RefreshControl, ScrollView, Text, TextInput, View }
 import { classify, ISSUERS, readGap, sessionAt } from '@/features/gap/gap-engine'
 import { referenceOf } from '@/features/gap/quotes'
 import { useQuotes } from '@/features/gap/data-access/use-quotes'
+import { useHoldings } from '@/features/gap/data-access/use-holdings'
 import { useLocalAlerts } from '@/features/gap/data-access/use-local-alerts'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { heroOf, matchesQuery, sessionTone, sortByWidest, splitRows } from '@/features/gap/board-view'
 import { usePins } from '@/features/gap/data-access/use-pins'
 import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
+import { GapUiActRow } from '@/features/gap/ui/gap-ui-act'
 import { GapUiHero } from '@/features/gap/ui/gap-ui-hero'
+import { GapUiHoldings } from '@/features/gap/ui/gap-ui-holdings'
 import { Stagger } from '@/features/gap/ui/gap-ui-motion'
 import { GapBarLegend, LiveDot, SessionChip, StockLogo } from '@/features/gap/ui/gap-ui-parts'
 import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
@@ -18,6 +21,7 @@ import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
 export function GapFeatureBoard() {
   const quotes = useQuotes()
   const { thresholds } = useThresholds()
+  const holdings = useHoldings(quotes.data)
   const { pins, toggle } = usePins()
   const [query, setQuery] = useState('')
   const [pinnedOnly, setPinnedOnly] = useState(false)
@@ -68,7 +72,7 @@ export function GapFeatureBoard() {
           onRefresh={async () => {
             setPulling(true)
             setNow(new Date())
-            await quotes.refetch()
+            await Promise.all([quotes.refetch(), holdings.owner ? holdings.query.refetch() : undefined])
             setPulling(false)
             void Haptics.selectionAsync()
           }}
@@ -98,6 +102,7 @@ export function GapFeatureBoard() {
       <Stagger index={0}>
         <GapUiHero hero={hero} />
       </Stagger>
+      <GapUiHoldings holdings={holdings} />
       <GapBarLegend />
 
       {stocks.length > 3 ? (
@@ -163,7 +168,20 @@ export function GapFeatureBoard() {
           </View>
           {liveRows.map(({ reading, signals }, ri) => (
             <Stagger index={1 + si * 2 + ri} key={reading.quote.mint}>
-              <GapUiWrapperRow reading={reading} signals={signals} thresholds={thresholds} />
+              <GapUiWrapperRow
+                footer={
+                  <GapUiActRow
+                    heldTokens={holdings.held[reading.quote.mint] ?? 0}
+                    live={data?.origin === 'live'}
+                    reading={reading}
+                    signals={signals}
+                    thresholds={thresholds}
+                  />
+                }
+                reading={reading}
+                signals={signals}
+                thresholds={thresholds}
+              />
             </Stagger>
           ))}
           {folded.length ? (

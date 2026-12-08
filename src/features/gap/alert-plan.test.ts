@@ -105,20 +105,20 @@ describe('pinned stocks drive alerts (issue #47)', () => {
     return { ...b, stocks: [tsla, nvda] }
   }
   it('SC-018-03: with only Tesla pinned, Nvidia crossing the risk threshold sends no alert', () => {
-    const { notifications } = planNotifications(two(), DEFAULT_THRESHOLDS, {}, {}, TUE_AFTER, ['tesla'])
+    const { notifications } = planNotifications(two(), DEFAULT_THRESHOLDS, {}, {}, TUE_AFTER, {}, ['tesla'])
     assert.deepEqual(
       notifications.map((n) => n.stockId),
       ['tesla'],
     )
   })
   it('pinning later does not replay a gap that was already open', () => {
-    const quiet = planNotifications(two(), DEFAULT_THRESHOLDS, {}, {}, TUE_AFTER, ['tesla'])
+    const quiet = planNotifications(two(), DEFAULT_THRESHOLDS, {}, {}, TUE_AFTER, {}, ['tesla'])
     const later = new Date(TUE_AFTER.getTime() + 5 * 60_000)
-    const both = planNotifications(two(), DEFAULT_THRESHOLDS, quiet.memory, {}, later, ['tesla', 'nvidia'])
+    const both = planNotifications(two(), DEFAULT_THRESHOLDS, quiet.memory, {}, later, {}, ['tesla', 'nvidia'])
     assert.equal(both.notifications.length, 0)
   })
   it('no pins means no alerts; no pin list means every stock', () => {
-    assert.equal(planNotifications(two(), DEFAULT_THRESHOLDS, {}, {}, TUE_AFTER, []).notifications.length, 0)
+    assert.equal(planNotifications(two(), DEFAULT_THRESHOLDS, {}, {}, TUE_AFTER, {}, []).notifications.length, 0)
     assert.equal(planNotifications(two(), DEFAULT_THRESHOLDS, {}, {}, TUE_AFTER).notifications.length, 2)
   })
 })
