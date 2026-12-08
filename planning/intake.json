@@ -880,6 +880,31 @@
         "src/features/gap/ui/*",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-08-readme-v012",
+      "source": "Nissan approved release v0.1.1 then v0.1.2 (cards 7-8 Dec). README download now points at v0.1.2 with its APK SHA-256; the checksum line moves next to the download.",
+      "asks": [
+        {
+          "id": "readme-v012",
+          "summary": "README download link points at the v0.1.2 release"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "readme-v012",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-readme-v012",
+      "owned_paths": [
+        "README.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
