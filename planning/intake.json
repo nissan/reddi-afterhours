@@ -1149,6 +1149,163 @@
         "docs/DECISIONS.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-08-judge-review-improvements",
+      "source": "Nissan on 8 Dec 2026 (18:52 Sydney), in the review thread: for all the gaps identified and improvements suggested in the judge's-eye review, use the reddi-workbench flow to file the issues needed to scope and plan them, then go through plan, design, build, review, deploy, verify to deliver each, in separate threads as needed; at the end redo the demo scripts and recorded videos to integrate them into the submission story. Also Nissan, 8 Dec 18:57 to 18:59 Sydney, in the project chat: let the mobile app user swap in their own CoinGecko API key as a setting so it works after ours expires; mention it in the submission as planned post-hackathon work, framed as: we found the app so useful we want to publish it to the dApp Store and plan to submit it.",
+      "asks": [
+        {
+          "id": "plan-and-track",
+          "summary": "File, scope and plan every gap and improvement from the 8 Dec judge's-eye review through the workbench flow, then deliver each via Plan to Verify in separate threads"
+        },
+        {
+          "id": "wallet-proof",
+          "summary": "Prove sign-in from the public APK on Solflare, Phantom and Seed Vault; resolve Fake Wallet's 'Verification failed'"
+        },
+        {
+          "id": "test-alert",
+          "summary": "Let a judge see an alert within a minute of install"
+        },
+        {
+          "id": "coverage",
+          "summary": "Cover every stock with a liquid Solana wrapper, not three"
+        },
+        {
+          "id": "judge-path",
+          "summary": "README judge path: arm64 APK first, four steps, alert GIF"
+        },
+        {
+          "id": "swap",
+          "summary": "One-tap swap from an alert signed through Mobile Wallet Adapter"
+        },
+        {
+          "id": "gap-history",
+          "summary": "Show the widest gaps this week from stored scans"
+        },
+        {
+          "id": "real-capture",
+          "summary": "Capture a real weekend gap on 12 to 13 Dec"
+        },
+        {
+          "id": "holdings",
+          "summary": "Read the wallet's holdings and show exposure in dollars"
+        },
+        {
+          "id": "skr",
+          "summary": "Use SKR for extra watch slots, free for Genesis holders"
+        },
+        {
+          "id": "fcm-push",
+          "summary": "Real push so alerts do not wait for Android's background window"
+        },
+        {
+          "id": "dapp-store",
+          "summary": "Submit to the dApp Store and record the status"
+        },
+        {
+          "id": "demo-redo",
+          "summary": "Redo the demo script and recorded video to carry the new features in the submission story"
+        },
+        {
+          "id": "byo-key",
+          "summary": "Post-hackathon: a setting for the user's own CoinGecko key, stored securely on the phone and sent through the backend, with the key's plan shown"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "plan-and-track",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+          "body_sha256": "3039b0b1f469580857c1e36a66172499835528a93080f23f191414c2cb1cbd11"
+        },
+        {
+          "ask": "wallet-proof",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/45",
+          "body_sha256": "6473ff980013b377620c661b2ff1af89f34369051875ca8e2f7aaa25cc2f7111"
+        },
+        {
+          "ask": "test-alert",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/46",
+          "body_sha256": "92ab5720daf8ee2a9f07e92accd74126325574b79850e91e51308b6a1b914f0c"
+        },
+        {
+          "ask": "coverage",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/47",
+          "body_sha256": "19100cef32f156c7ae72464fe29b185111aa87677dbe55f17418343583a93910"
+        },
+        {
+          "ask": "judge-path",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/48",
+          "body_sha256": "d7b60cb6126b2ba4c39019333072c8df57ff88885109b27dc6b11601503f29ba"
+        },
+        {
+          "ask": "swap",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/16",
+          "body_sha256": "9d37ffb16bcfc5e0e3ec6984797c1aa43662eac4f7a262bc2e41748d800867ea"
+        },
+        {
+          "ask": "gap-history",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/14",
+          "body_sha256": "718906d106a53ec76b704f712fb716b2f4320ba46a3b5a16c289a8ce9c28ea69"
+        },
+        {
+          "ask": "real-capture",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/12",
+          "body_sha256": "34920081136975abed35029812b4da01b298020f819e74ce7d671fe8797ed830"
+        },
+        {
+          "ask": "holdings",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/15",
+          "body_sha256": "5bfb50a88ef7087fd898c7f675bb83af33df7ffd9547c0d8c0e22d332ac7e735"
+        },
+        {
+          "ask": "skr",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/17",
+          "body_sha256": "29282a48090f52d5d41d2a71d96cae30696e707e5d78267c20798b746b66a9b5"
+        },
+        {
+          "ask": "fcm-push",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/7",
+          "body_sha256": "ae83b376b2cb76b189bc638438251110570abc7f2ef2740b6bef62cb52ca6683"
+        },
+        {
+          "ask": "dapp-store",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/9",
+          "body_sha256": "d631a1c26483148479f5a1ecad49cfa2232951b0b6056d420876ac5a57a03337"
+        },
+        {
+          "ask": "demo-redo",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        },
+        {
+          "ask": "byo-key",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/50",
+          "body_sha256": "dd4ad787f5a34186ebad62d75d48935b394c7be99b515ca4b000565b53634536"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/1",
+      "owner": "Claude Code (cloud session, Claude Fable 5.2) on claude/project-thread-25987x, planning only",
+      "owned_paths": [
+        "planning/graph.json",
+        "planning/intake.json",
+        "docs/issues/*",
+        "README.md"
+      ]
     }
   ]
 }
