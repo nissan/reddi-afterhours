@@ -983,6 +983,42 @@
         "docs/dapp-store/screenshots/*",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-08-skew-rounding",
+      "source": "Nissan 8 Dec 'please continue'. Follow-ups from the emulator runs: a drifted emulator clock broke sign-in ('expired'); alert text rounded the gap to one decimal (+0.5%) while the board shows two (+0.58%).",
+      "asks": [
+        {
+          "id": "siws-skew",
+          "summary": "Sign-in tolerates a phone clock up to 5 minutes off"
+        },
+        {
+          "id": "alert-decimals",
+          "summary": "Alert text shows the gap to two decimals like the board"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "siws-skew",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/6",
+          "body_sha256": "ba983293e0fdea0a16429a41d7fb141d35e3cd732ab1873bb917b1fbdc35e447"
+        },
+        {
+          "ask": "alert-decimals",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/7",
+          "body_sha256": "ae83b376b2cb76b189bc638438251110570abc7f2ef2740b6bef62cb52ca6683"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/6",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-alert-polish",
+      "owned_paths": [
+        "src/features/gap/*",
+        "supabase/functions/_shared/*",
+        "planning/intake.json"
+      ]
     }
   ]
 }
