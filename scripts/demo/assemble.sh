@@ -23,7 +23,7 @@ caption_png() { # $1 text, $2 out.png: wrapped to 620 px, left-aligned, app ink 
   python3 - "$1" "$2" <<'PY'
 import sys, textwrap, html, subprocess
 text, out = sys.argv[1], sys.argv[2]
-lines = textwrap.wrap(text, 22, break_long_words=False)
+lines = textwrap.wrap(text, 22, break_long_words=False, break_on_hyphens=False)
 tspans = ''.join(f'<tspan x="0" dy="{0 if i == 0 else 60}">{html.escape(l)}</tspan>' for i, l in enumerate(lines))
 h = 60 * len(lines) + 20
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="{h}">'
