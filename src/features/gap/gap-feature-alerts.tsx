@@ -7,7 +7,7 @@ import { DEFAULT_THRESHOLDS, type Thresholds } from '@/features/gap/gap-engine'
 import { useBiometricLock } from '@/features/gap/data-access/use-biometric-lock'
 import { useSaveWatchlist } from '@/features/gap/data-access/use-save-watchlist'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
-import { STOCKS } from '@/features/gap/scan'
+import { usePins } from '@/features/gap/data-access/use-pins'
 import { Squish, useShake } from '@/features/gap/ui/gap-ui-motion'
 
 function Stepper({
@@ -70,6 +70,7 @@ function Stepper({
 export function GapFeatureAlerts() {
   const { thresholds, update } = useThresholds()
   const save = useSaveWatchlist()
+  const { pins } = usePins()
   const bandPct = thresholds.band.kind === 'pct-below' ? thresholds.band.pct : 2
   const lock = useBiometricLock()
   const patch = (p: Partial<Thresholds>) => void lock.guard(() => update({ ...thresholds, ...p }))
@@ -80,6 +81,11 @@ export function GapFeatureAlerts() {
       <Text className="text-sm text-neutral-600 dark:text-neutral-300">
         Alerts compare each Solana wrapper with the real share price. A fair-value band is your own view: it tells you
         when a token is cheaper than that, not that it will rise.
+      </Text>
+      <Text className="text-sm text-neutral-600 dark:text-neutral-300">
+        {pins.length
+          ? `Alerts cover your ${pins.length} pinned stock${pins.length === 1 ? '' : 's'}. Pin or unpin with the star on the board.`
+          : 'No stocks pinned, so no alerts. Pin a stock with the star on the board.'}
       </Text>
       <Stepper
         hint="Warn me when a liquid wrapper is this far from the share price, either way."
@@ -108,13 +114,13 @@ export function GapFeatureAlerts() {
         <Squish
           accessibilityRole="button"
           className={cn('items-center rounded-2xl bg-violet-600 px-4 py-4 dark:bg-sol-purple', {
-            'opacity-60': save.isPending,
+            'opacity-60': save.isPending || pins.length === 0,
           })}
-          disabled={save.isPending}
+          disabled={save.isPending || pins.length === 0}
           onPress={() => {
             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
             save.mutate(
-              { stocks: STOCKS.map((s) => s.id), thresholds },
+              { stocks: pins, thresholds },
               {
                 onError: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
                 onSuccess: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),

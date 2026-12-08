@@ -1,13 +1,14 @@
 import * as Haptics from 'expo-haptics'
 import { useEffect, useMemo, useState } from 'react'
-import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { Linking, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native'
 
 import { classify, ISSUERS, readGap, sessionAt } from '@/features/gap/gap-engine'
 import { referenceOf } from '@/features/gap/quotes'
 import { useQuotes } from '@/features/gap/data-access/use-quotes'
 import { useLocalAlerts } from '@/features/gap/data-access/use-local-alerts'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
-import { heroOf, sessionTone, splitRows } from '@/features/gap/board-view'
+import { heroOf, matchesQuery, sessionTone, sortByWidest, splitRows } from '@/features/gap/board-view'
+import { usePins } from '@/features/gap/data-access/use-pins'
 import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
 import { GapUiHero } from '@/features/gap/ui/gap-ui-hero'
 import { Stagger } from '@/features/gap/ui/gap-ui-motion'
@@ -17,6 +18,9 @@ import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
 export function GapFeatureBoard() {
   const quotes = useQuotes()
   const { thresholds } = useThresholds()
+  const { pins, toggle } = usePins()
+  const [query, setQuery] = useState('')
+  const [pinnedOnly, setPinnedOnly] = useState(false)
   useLocalAlerts(quotes.isPlaceholderData ? undefined : quotes.data)
   const [now, setNow] = useState(() => new Date())
   // Keep "Scanned … ago" and the live dot honest between scans.
@@ -31,17 +35,23 @@ export function GapFeatureBoard() {
 
   const stocks = useMemo(
     () =>
-      (data?.stocks ?? []).map((stock) => {
-        const ref = referenceOf(stock)
-        const rows = stock.wrappers.map((w) => {
-          const reading = readGap(w, ref, at)
-          return { reading, signals: classify(reading, thresholds) }
-        })
-        return { stock, rows, ...splitRows(rows) }
-      }),
+      sortByWidest(
+        (data?.stocks ?? []).map((stock) => {
+          const ref = referenceOf(stock)
+          const rows = stock.wrappers.map((w) => {
+            const reading = readGap(w, ref, at)
+            return { reading, signals: classify(reading, thresholds) }
+          })
+          return { stock, rows, ...splitRows(rows) }
+        }),
+      ),
     [data, at, thresholds],
   )
   const hero = useMemo(() => heroOf(stocks), [stocks])
+  const shown = useMemo(
+    () => stocks.filter(({ stock }) => matchesQuery(stock, query) && (!pinnedOnly || pins.includes(stock.id))),
+    [stocks, query, pinnedOnly, pins],
+  )
   // The dot breathes while the board is fresh and goes grey once the last scan is 10+ minutes old.
   const live = data?.origin === 'live' && now.getTime() - new Date(data.generatedAt).getTime() < 10 * 60_000
   // Only a pull shows the spinner; the timed background refetch updates the board quietly.
@@ -90,10 +100,52 @@ export function GapFeatureBoard() {
       </Stagger>
       <GapBarLegend />
 
-      {stocks.map(({ stock, live: liveRows, folded }, si) => (
+      {stocks.length > 3 ? (
+        <View className="flex-row items-center gap-2">
+          <TextInput
+            accessibilityLabel="Search stocks"
+            autoCapitalize="none"
+            autoCorrect={false}
+            className="flex-1 rounded-xl border border-neutral-200 px-3 py-2 text-sm text-neutral-900 dark:border-line dark:bg-panel dark:text-ink"
+            onChangeText={setQuery}
+            placeholder={`Search ${stocks.length} stocks`}
+            placeholderTextColor="#8A8F98"
+            value={query}
+          />
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityState={{ checked: pinnedOnly }}
+            className={`rounded-xl border px-3 py-2 ${pinnedOnly ? 'border-amber-500 dark:border-premium' : 'border-neutral-200 dark:border-line'}`}
+            onPress={() => {
+              void Haptics.selectionAsync()
+              setPinnedOnly((v) => !v)
+            }}
+          >
+            <Text className="text-sm text-neutral-900 dark:text-ink">★ Pinned</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {shown.length === 0 && stocks.length ? (
+        <Text className="text-sm text-neutral-500 dark:text-dim">
+          {pinnedOnly && !query ? 'No pinned stocks yet. Tap ☆ on a stock to pin it.' : 'No stock matches.'}
+        </Text>
+      ) : null}
+
+      {shown.map(({ stock, live: liveRows, folded }, si) => (
         <View key={stock.id} className="gap-3">
           <View className="flex-row items-end justify-between border-b border-neutral-200 pb-2 dark:border-line">
             <View className="flex-row items-center gap-3">
+              <Pressable
+                accessibilityLabel={pins.includes(stock.id) ? `Unpin ${stock.name}` : `Pin ${stock.name} for alerts`}
+                accessibilityRole="button"
+                hitSlop={10}
+                onPress={() => {
+                  void Haptics.selectionAsync()
+                  toggle(stock.id)
+                }}
+              >
+                <Text className="text-xl text-amber-500 dark:text-premium">{pins.includes(stock.id) ? '★' : '☆'}</Text>
+              </Pressable>
               <StockLogo image={stock.image} />
               <View>
                 <Text className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-dim">

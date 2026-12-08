@@ -78,3 +78,31 @@ export function heroOf<T>(stocks: { stock: T; rows: Row[] }[]): Hero<T> | null {
   }
   return best
 }
+
+/** Widest trusted gap on a stock, or null when none of its wrappers has one. */
+export function widestGap(rows: Row[]): number | null {
+  const live = splitRows(rows).live
+  return live.length ? Math.abs(live[0].reading.gap ?? 0) : null
+}
+
+/** Stocks by widest trusted gap; stocks with no live gap last, by name. Stable and pure. */
+export function sortByWidest<S extends { stock: { name: string }; rows: Row[] }>(stocks: S[]): S[] {
+  return stocks
+    .map((s) => ({ s, w: widestGap(s.rows) }))
+    .sort((a, b) =>
+      a.w === null && b.w === null
+        ? a.s.stock.name.localeCompare(b.s.stock.name)
+        : a.w === null
+          ? 1
+          : b.w === null
+            ? -1
+            : b.w - a.w,
+    )
+    .map(({ s }) => s)
+}
+
+/** Search by ticker or name, case-insensitive; an empty query matches everything. */
+export function matchesQuery(stock: { ticker: string; name: string }, query: string): boolean {
+  const q = query.trim().toLowerCase()
+  return !q || stock.ticker.toLowerCase().includes(q) || stock.name.toLowerCase().includes(q)
+}

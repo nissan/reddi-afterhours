@@ -74,6 +74,8 @@ export function planNotifications(
   memory: AlertMemory,
   snoozes: Snoozes,
   now: Date,
+  /** Only these stocks alert (UC-018). Omit to alert on every stock. */
+  pinned?: readonly string[],
 ): { notifications: PlannedNotification[]; memory: AlertMemory } {
   // The bundled sample is labelled on screen; it must never page anyone.
   if (board.origin !== 'live') return { notifications: [], memory }
@@ -84,8 +86,9 @@ export function planNotifications(
     const readings = stock.wrappers.map((w) => readGap(w, ref, now))
     const res = nextAlerts(readings, mem, now, thresholds)
     mem = res.memory
-    // Snoozed stocks still update memory, so waking from a snooze doesn't replay a stale alert.
+    // Snoozed and unpinned stocks still update memory, so pinning or waking doesn't replay a stale alert.
     if (Math.max(snoozes[stock.id] ?? 0, snoozes[ALL_STOCKS] ?? 0) > now.getTime()) continue
+    if (pinned && !pinned.includes(stock.id)) continue
     for (const a of res.alerts) {
       const channel: AlertChannel = a.signal.kind
       notifications.push({
