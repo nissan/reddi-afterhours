@@ -165,3 +165,25 @@ describe('similar-gap history (UC-012)', () => {
     assert.deepEqual([0.1, 0.3, -1.2, 3, -4.5].map(bandOf), [-1, 0, 1, 2, 3])
   })
 })
+
+describe('outcome job cost (Edge Function CPU limit)', () => {
+  it('handles a weekend of 5-minute scans across 24 stocks in well under a second', () => {
+    const scans: ScanRow[] = []
+    for (let t = Date.parse('2026-12-11T20:50:00Z'); t <= Date.parse('2026-12-14T15:15:00Z'); t += 5 * 60_000) {
+      const p = payload(new Date(t), 400, 400 * (1 + Math.sin(t / 1e7) * 0.02))
+      p.stocks = Array.from({ length: 24 }, (_, i) => ({
+        ...p.stocks[0],
+        id: `s${i}`,
+        wrappers: [0, 1, 2, 3].map((k) => ({ ...p.stocks[0].wrappers[0], mint: `m${i}_${k}` })),
+      }))
+      scans.push({ at: new Date(t), payload: p })
+    }
+    const started = performance.now()
+    const out = outcomesForOpen(scans, '2026-12-14')
+    assert.ok(out.length > 0)
+    assert.ok(
+      performance.now() - started < 1000,
+      'outcomesForOpen must stay cheap: it runs inside one Edge Function call',
+    )
+  })
+})
