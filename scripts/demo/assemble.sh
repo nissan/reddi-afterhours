@@ -24,10 +24,12 @@ caption_png() { # $1 text, $2 out.png: wrapped to 620 px, left-aligned, app ink 
 import sys, textwrap, html, subprocess
 text, out = sys.argv[1], sys.argv[2]
 lines = textwrap.wrap(text, 22, break_long_words=False, break_on_hyphens=False)
-tspans = ''.join(f'<tspan x="0" dy="{0 if i == 0 else 60}">{html.escape(l)}</tspan>' for i, l in enumerate(lines))
-h = 60 * len(lines) + 20
+size = 48 if max(len(l) for l in lines) <= 22 else 34  # long unbreakable words (URLs) get a smaller size
+step = int(size * 1.25)
+tspans = ''.join(f'<tspan x="0" dy="{0 if i == 0 else step}">{html.escape(l)}</tspan>' for i, l in enumerate(lines))
+h = step * len(lines) + 20
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="{h}">'
-       f'<text y="48" font-family="Helvetica Neue, Helvetica, Arial" font-weight="700" font-size="48" fill="#E8ECF5">{tspans}</text></svg>')
+       f'<text y="{size}" font-family="Helvetica Neue, Helvetica, Arial" font-weight="700" font-size="{size}" fill="#E8ECF5">{tspans}</text></svg>')
 subprocess.run(['rsvg-convert', '-o', out], input=svg.encode(), check=True)
 PY
 }
