@@ -9,6 +9,7 @@ import { useSaveWatchlist } from '@/features/gap/data-access/use-save-watchlist'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { usePins } from '@/features/gap/data-access/use-pins'
 import { Squish, useShake } from '@/features/gap/ui/gap-ui-motion'
+import { GapUiTestAlertCard } from '@/features/gap/ui/gap-ui-test-alert'
 
 function Stepper({
   label,
@@ -87,6 +88,7 @@ export function GapFeatureAlerts() {
           ? `Alerts cover your ${pins.length} pinned stock${pins.length === 1 ? '' : 's'}. Pin or unpin with the star on the board.`
           : 'No stocks pinned, so no alerts. Pin a stock with the star on the board.'}
       </Text>
+      <GapUiTestAlertCard />
       <Stepper
         hint="Warn me when a liquid wrapper is this far from the share price, either way."
         label="Risk threshold"

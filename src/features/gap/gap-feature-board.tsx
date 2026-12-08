@@ -10,12 +10,14 @@ import { useLocalAlerts } from '@/features/gap/data-access/use-local-alerts'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
 import { heroOf, matchesQuery, sessionTone, sortByWidest, splitRows } from '@/features/gap/board-view'
 import { usePins } from '@/features/gap/data-access/use-pins'
+import { historyLine, parseHistory, summarise } from '@/features/gap/history'
 import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
 import { GapUiActRow } from '@/features/gap/ui/gap-ui-act'
 import { GapUiHero } from '@/features/gap/ui/gap-ui-hero'
 import { GapUiHoldings } from '@/features/gap/ui/gap-ui-holdings'
 import { Stagger } from '@/features/gap/ui/gap-ui-motion'
 import { GapBarLegend, LiveDot, SessionChip, StockLogo } from '@/features/gap/ui/gap-ui-parts'
+import { GapUiTestAlertHint } from '@/features/gap/ui/gap-ui-test-alert'
 import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
 
 export function GapFeatureBoard() {
@@ -56,6 +58,13 @@ export function GapFeatureBoard() {
     () => stocks.filter(({ stock }) => matchesQuery(stock, query) && (!pinnedOnly || pins.includes(stock.id))),
     [stocks, query, pinnedOnly, pins],
   )
+  // How similar recorded gaps ended at the next open (#14): the app's own record, never a forecast.
+  const past = useMemo(() => {
+    const history = parseHistory(data?.history)
+    const r = hero?.row.reading
+    if (!history || !r || r.gap === null) return null
+    return historyLine(summarise(history, { issuer: r.quote.issuer, session: r.session, gapPct: r.gap * 100 }))
+  }, [data, hero])
   // The dot breathes while the board is fresh and goes grey once the last scan is 10+ minutes old.
   const live = data?.origin === 'live' && now.getTime() - new Date(data.generatedAt).getTime() < 10 * 60_000
   // Only a pull shows the spinner; the timed background refetch updates the board quietly.
@@ -102,7 +111,9 @@ export function GapFeatureBoard() {
       <Stagger index={0}>
         <GapUiHero hero={hero} />
       </Stagger>
+      {past ? <Text className="-mt-3 px-1 text-xs text-neutral-500 dark:text-dim">{past}</Text> : null}
       <GapUiHoldings holdings={holdings} />
+      <GapUiTestAlertHint />
       <GapBarLegend />
 
       {stocks.length > 3 ? (
