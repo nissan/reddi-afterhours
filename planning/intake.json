@@ -1420,6 +1420,31 @@
         "docs/CAPTURE.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-08-test-alert-error-text",
+      "source": "Review finding on merged PR 51 (8 Dec): an error thrown while sending a test alert only reset the button. Follow-up within #46.",
+      "asks": [
+        {
+          "id": "test-alert-error",
+          "summary": "Show a message when a test alert fails to send"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "test-alert-error",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/46",
+          "body_sha256": "92ab5720daf8ee2a9f07e92accd74126325574b79850e91e51308b6a1b914f0c"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/46",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-v6u35r",
+      "owned_paths": [
+        "src/features/gap/ui/gap-ui-test-alert.tsx",
+        "planning/intake.json"
+      ]
     }
   ]
 }
