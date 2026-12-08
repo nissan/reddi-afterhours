@@ -24,9 +24,11 @@ grep -E '^\| [0-9]+ \|' "$script" | while IFS='|' read -r _ n _ _ vo _; do
   n=$(printf '%02d' "$(echo "$n" | tr -d ' ')")
   text=$(echo "$vo" | sed 's/^ *//; s/ *$//')
   if [ "$engine" = kokoro ]; then
-    raw="$out/$n-draft.wav"
-    # kokoro_say.py resolves paths relative to its repo, so run it from there.
-    (cd "$(dirname "$ksay")/.." && PYTORCH_ENABLE_MPS_FALLBACK=1 "$kpy" -I "$ksay" "$text" "$raw" "$voice" "$speed") </dev/null
+    raw="$out/$n-draft.wav"; txt="$out/$n-draft.txt"
+    # kokoro_say.py takes a text FILE (or -) as its first argument, not the text itself.
+    printf '%s' "$text" > "$txt"
+    (cd "$(dirname "$ksay")/.." && PYTORCH_ENABLE_MPS_FALLBACK=1 "$kpy" -I "$ksay" "$txt" "$raw" "$voice" "$speed") </dev/null
+    rm "$txt"
   else
     raw="$out/$n-draft.aiff"
     say -v "${2:-Samantha}" -r 170 -o "$raw" "$text"
