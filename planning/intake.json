@@ -1304,6 +1304,33 @@
         "planning/intake.json",
         "docs/DECISIONS.md"
       ]
+    },
+    {
+      "id": "2026-12-08-live-capture-tooling",
+      "source": "Same request as 2026-12-08-test-alert-history-capture; this receipt moves active work to #12 (live capture, weekend of 12 to 13 Dec) and declares its paths.",
+      "asks": [
+        {
+          "id": "real-capture",
+          "summary": "Capture a real after-hours and weekend gap, 12 to 13 Dec, as committed fixtures"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "real-capture",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/12",
+          "body_sha256": "34920081136975abed35029812b4da01b298020f819e74ce7d671fe8797ed830"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/12",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-v6u35r",
+      "owned_paths": [
+        "scripts/capture/*",
+        "fixtures/live/*",
+        "docs/CAPTURE.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
