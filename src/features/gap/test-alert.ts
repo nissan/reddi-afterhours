@@ -43,6 +43,8 @@ export function planTestAlert(board: QuotesPayload, now: Date): TestAlert {
       id: TEST_ALERT_ID,
       channel: 'risk',
       stockId: board.stocks[0]?.id ?? '',
+      mint: '',
+      held: false,
       test: true,
       title: `${label}: no priced wrapper right now`,
       body: 'Real alerts and your bands are unchanged. Data provided by CoinGecko.',
@@ -53,6 +55,9 @@ export function planTestAlert(board: QuotesPayload, now: Date): TestAlert {
     id: TEST_ALERT_ID,
     channel: 'risk',
     stockId: w.stockId,
+    mint: r.quote.mint,
+    // Never offers Act or Reduce: a test alert keeps the plain Open / Snooze / Adjust actions.
+    held: false,
     test: true,
     title: `${label} · ${w.ticker}: ${r.quote.symbol} (${ISSUER_TEXT[r.quote.issuer] ?? r.quote.issuer}) ${pct(r.gap ?? 0)} gap`,
     body: `Widest gap on the board now, ${SESSION_TEXT[r.session]}. Real alerts and your bands are unchanged. Data provided by CoinGecko.`,
