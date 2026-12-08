@@ -1525,6 +1525,40 @@
       ]
     },
     {
+      "id": "2026-12-08-wider-coverage-app",
+      "source": "Same 8 Dec ask as 2026-12-08-wider-coverage-backend (judge's-eye review improvements; AH-018, #47). Slice 2: the app's long board (sort by widest gap, search, pins) and alerts for pinned stocks only.",
+      "asks": [
+        {
+          "id": "wider-coverage-app",
+          "summary": "Board sorts by widest gap with search and pins; alerts follow pinned stocks"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "wider-coverage-app",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/47",
+          "body_sha256": "19100cef32f156c7ae72464fe29b185111aa87677dbe55f17418343583a93910"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/47",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-6opui8",
+      "owned_paths": [
+        "src/features/gap/pins.ts",
+        "src/features/gap/pins.test.ts",
+        "src/features/gap/data-access/use-pins.ts",
+        "src/features/gap/data-access/local-alerts.ts",
+        "src/features/gap/alert-plan.ts",
+        "src/features/gap/alert-plan.test.ts",
+        "src/features/gap/board-view.ts",
+        "src/features/gap/board-view.test.ts",
+        "src/features/gap/gap-feature-board.tsx",
+        "src/features/gap/gap-feature-alerts.tsx",
+        "planning/intake.json"
+      ]
+    },
+    {
       "id": "2026-12-08-wallet-mainnet-signin",
       "source": "Wallet test 8 Dec on v0.1.3: Phantom 26.44.0 refuses ('Incorrect mode… trying to use a testnet') because sign-in authorizes solana:devnet; payload reused the previous wallet's address. Nissan 13:13 UTC chose 'Sign in on mainnet (message only)'.",
       "asks": [

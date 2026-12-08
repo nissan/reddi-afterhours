@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { barGeometry, heroOf, sessionTone, splitRows, toneOf } from './board-view.ts'
+import {
+  barGeometry,
+  heroOf,
+  matchesQuery,
+  sessionTone,
+  sortByWidest,
+  splitRows,
+  toneOf,
+  widestGap,
+} from './board-view.ts'
 import { classify, DEFAULT_THRESHOLDS, readGap } from './gap-engine.ts'
 
 const TUE_AFTER = new Date('2026-12-08T22:30:00Z') // Tue 17:30 ET, after hours
@@ -61,5 +70,32 @@ describe('board view', () => {
     assert.equal(sessionTone('regular'), 'open')
     assert.equal(sessionTone('after'), 'extended')
     assert.equal(sessionTone('weekend'), 'closed')
+  })
+})
+
+describe('long board (issue #47)', () => {
+  const stock = (name: string, rows: ReturnType<typeof row>[]) => ({
+    stock: { name, ticker: name.slice(0, 4).toUpperCase() },
+    rows,
+  })
+  it('SC-018-01: sorts stocks by widest trusted gap, stocks with no live gap last by name', () => {
+    const sorted = sortByWidest([
+      stock('Apple', [row('A', 100.5)]),
+      stock('Zeta', [row('Z', null)]),
+      stock('Nvidia', [row('N1', 98), row('N2', 103)]),
+      stock('Beta', [row('B', 101, 500)]), // thin pool: not a trusted gap
+      stock('Tesla', [row('T', 101)]),
+    ])
+    assert.deepEqual(
+      sorted.map((s) => s.stock.name),
+      ['Nvidia', 'Tesla', 'Apple', 'Beta', 'Zeta'],
+    )
+    assert.equal(widestGap([row('X', null)]), null)
+  })
+  it('searches ticker and name, case-insensitively', () => {
+    assert.ok(matchesQuery({ ticker: 'TSLA', name: 'Tesla' }, 'tsl'))
+    assert.ok(matchesQuery({ ticker: 'NVDA', name: 'Nvidia' }, ' NVID '))
+    assert.ok(matchesQuery({ ticker: 'NVDA', name: 'Nvidia' }, ''))
+    assert.ok(!matchesQuery({ ticker: 'AAPL', name: 'Apple' }, 'tes'))
   })
 })
