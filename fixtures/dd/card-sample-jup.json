@@ -1,0 +1,419 @@
+{
+  "runId": "sample",
+  "startedAt": "2026-12-06T14:28:07.827Z",
+  "synthetic": false,
+  "catalogId": "https://reddi-redd-web.vercel.app/a2ui/catalog/v1.json",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "card_sample",
+        "catalogId": "https://reddi-redd-web.vercel.app/a2ui/catalog/v1.json",
+        "metadata": {
+          "extensions": {
+            "reddi_redd": {
+              "runId": "sample"
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "card_sample",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "intro",
+              "verdict_market",
+              "verdict_liquidity",
+              "verdict_safety",
+              "figures",
+              "sources"
+            ]
+          },
+          {
+            "id": "intro",
+            "component": "Text",
+            "variant": "caption",
+            "text": "Reddi-REDD due diligence. Each figure is bound to a CoinGecko observation the claim checker passed."
+          },
+          {
+            "id": "verdict_market",
+            "component": "VerdictCard",
+            "answer": {
+              "@path": "/answers/market"
+            }
+          },
+          {
+            "id": "verdict_liquidity",
+            "component": "VerdictCard",
+            "answer": {
+              "@path": "/answers/liquidity"
+            }
+          },
+          {
+            "id": "verdict_safety",
+            "component": "VerdictCard",
+            "answer": {
+              "@path": "/answers/safety"
+            }
+          },
+          {
+            "id": "figures",
+            "component": "FigureTiles",
+            "items": [
+              {
+                "@path": "/observations/S4"
+              },
+              {
+                "@path": "/observations/S6"
+              },
+              {
+                "@path": "/observations/M4"
+              },
+              {
+                "@path": "/observations/M5"
+              }
+            ]
+          },
+          {
+            "id": "sources",
+            "component": "CitationList",
+            "items": [
+              {
+                "@path": "/observations/M4"
+              },
+              {
+                "@path": "/observations/M5"
+              },
+              {
+                "@path": "/observations/M2"
+              },
+              {
+                "@path": "/observations/M6"
+              },
+              {
+                "@path": "/observations/L1"
+              },
+              {
+                "@path": "/observations/L2"
+              },
+              {
+                "@path": "/observations/L24"
+              },
+              {
+                "@path": "/observations/S1"
+              },
+              {
+                "@path": "/observations/S2"
+              },
+              {
+                "@path": "/observations/S4"
+              },
+              {
+                "@path": "/observations/S6"
+              },
+              {
+                "@path": "/observations/S3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "card_sample",
+        "path": "/",
+        "value": {
+          "asset": {
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+          },
+          "answers": {
+            "market": {
+              "key": "market",
+              "question": "Is the market real?",
+              "status": "clear",
+              "headline": "price $0.2097 · market cap $696.1M · 24h volume $55.95M",
+              "points": [
+                {
+                  "text": "Trading: listed 24h volume $55.95M.",
+                  "ids": [
+                    "M4"
+                  ]
+                },
+                {
+                  "text": "Price moved 14.9% in 24 hours.",
+                  "ids": [
+                    "M5"
+                  ]
+                },
+                {
+                  "text": "Listed and deepest-pool prices agree within 0.22%.",
+                  "ids": [
+                    "M2",
+                    "M6"
+                  ]
+                }
+              ]
+            },
+            "liquidity": {
+              "key": "liquidity",
+              "question": "Is there exit liquidity?",
+              "status": "clear",
+              "headline": "deepest pool $1.42M · 24h pool volume $1.85M · 20 pools",
+              "points": [
+                {
+                  "text": "The deepest pool holds $1.42M across both sides; a sample, not executable depth.",
+                  "ids": [
+                    "L1"
+                  ]
+                },
+                {
+                  "text": "24h pool volume $1.85M.",
+                  "ids": [
+                    "L2"
+                  ]
+                },
+                {
+                  "text": "All 20 returned pools hold $3.19M together, which overstates this token's own side.",
+                  "ids": [
+                    "L24"
+                  ]
+                }
+              ]
+            },
+            "safety": {
+              "key": "safety",
+              "question": "Can someone mint, freeze or dominate supply?",
+              "status": "caution",
+              "headline": "no mint authority · no freeze authority · top 10 hold 64.7%",
+              "points": [
+                {
+                  "text": "No mint authority: nobody can mint new supply.",
+                  "ids": [
+                    "S1"
+                  ]
+                },
+                {
+                  "text": "No freeze authority: nobody can freeze holders' tokens.",
+                  "ids": [
+                    "S2"
+                  ]
+                },
+                {
+                  "text": "Concentrated: the ten largest addresses hold 64.7%, over 50%.",
+                  "ids": [
+                    "S4"
+                  ],
+                  "flag": true
+                },
+                {
+                  "text": "One address holds 24.8%, over 20% (it may be a pool or exchange).",
+                  "ids": [
+                    "S6"
+                  ],
+                  "flag": true
+                },
+                {
+                  "text": "825,126 holders reported.",
+                  "ids": [
+                    "S3"
+                  ]
+                }
+              ]
+            }
+          },
+          "observations": {
+            "S4": {
+              "id": "S4",
+              "metric": "top10_holder_share",
+              "exact": "64.6757 percent",
+              "readable": "64.7%",
+              "unit": "percent",
+              "coverage": "present",
+              "endpoint": "/onchain/networks/solana/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN/info",
+              "query": "",
+              "pointer": "/data/attributes/holders/distribution_percentage/top_10",
+              "retrievedAt": "2026-12-06T14:25:29.421Z",
+              "digest": "d86b69febc9c943b26bef58be2b31fd0110fd64ae10cdd0ed360b20513156f68",
+              "synthetic": false,
+              "note": "Share held by the ten largest reported addresses; does not establish beneficial ownership."
+            },
+            "S6": {
+              "id": "S6",
+              "metric": "largest_holder_share",
+              "exact": "24.776 percent",
+              "readable": "24.8%",
+              "unit": "percent",
+              "coverage": "present",
+              "endpoint": "/onchain/networks/solana/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN/top_holders",
+              "query": "",
+              "pointer": "/data/attributes/holders/0/percentage",
+              "retrievedAt": "2026-12-06T14:25:29.745Z",
+              "digest": "a25a5a5ea658f349c384986633b7a5eb7a2981f6ce39f9973f9c4a5a5c96d82f",
+              "synthetic": false,
+              "note": "Largest reported address; may be a pool, exchange or program account."
+            },
+            "M4": {
+              "id": "M4",
+              "metric": "volume_24h",
+              "exact": "55952036 USD",
+              "readable": "$55.95M",
+              "unit": "USD",
+              "coverage": "present",
+              "endpoint": "/coins/markets",
+              "query": "vs_currency=usd&ids=jupiter-exchange-solana",
+              "pointer": "/0/total_volume",
+              "retrievedAt": "2026-12-06T14:25:29.955Z",
+              "observedAt": "2026-12-06T14:24:58.000Z",
+              "digest": "e22b4510a5e3df4b17ddcebc1be18257ded7b5f14823560686a4600de77b4971",
+              "synthetic": false
+            },
+            "M5": {
+              "id": "M5",
+              "metric": "price_change_24h",
+              "exact": "14.89624 percent",
+              "readable": "14.9%",
+              "unit": "percent",
+              "coverage": "present",
+              "endpoint": "/coins/markets",
+              "query": "vs_currency=usd&ids=jupiter-exchange-solana",
+              "pointer": "/0/price_change_percentage_24h",
+              "retrievedAt": "2026-12-06T14:25:29.955Z",
+              "observedAt": "2026-12-06T14:24:58.000Z",
+              "digest": "e22b4510a5e3df4b17ddcebc1be18257ded7b5f14823560686a4600de77b4971",
+              "synthetic": false
+            },
+            "M2": {
+              "id": "M2",
+              "metric": "price",
+              "exact": "0.209713 USD",
+              "readable": "$0.2097",
+              "unit": "USD",
+              "coverage": "present",
+              "endpoint": "/coins/markets",
+              "query": "vs_currency=usd&ids=jupiter-exchange-solana",
+              "pointer": "/0/current_price",
+              "retrievedAt": "2026-12-06T14:25:29.955Z",
+              "observedAt": "2026-12-06T14:24:58.000Z",
+              "digest": "e22b4510a5e3df4b17ddcebc1be18257ded7b5f14823560686a4600de77b4971",
+              "synthetic": false
+            },
+            "M6": {
+              "id": "M6",
+              "metric": "pool_price",
+              "exact": "0.2092429868 USD",
+              "readable": "$0.2092",
+              "unit": "USD",
+              "coverage": "present",
+              "endpoint": "/onchain/networks/solana/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN/pools",
+              "query": "include=base_token,quote_token,dex",
+              "pointer": "/data/0/attributes/token_price_usd",
+              "retrievedAt": "2026-12-06T14:25:23.165Z",
+              "digest": "3b105f5736515ecf64299e38237d42b415dee769d10994e0f322dd891d7b426c",
+              "synthetic": false,
+              "note": "Price in pool JUP / SOL (meteora); asset is the base token."
+            },
+            "L1": {
+              "id": "L1",
+              "metric": "pool_reserve",
+              "exact": "1421195.76 USD",
+              "readable": "$1.42M",
+              "unit": "USD",
+              "coverage": "present",
+              "endpoint": "/onchain/networks/solana/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN/pools",
+              "query": "include=base_token,quote_token,dex",
+              "pointer": "/data/0/attributes/reserve_in_usd",
+              "retrievedAt": "2026-12-06T14:25:23.165Z",
+              "digest": "3b105f5736515ecf64299e38237d42b415dee769d10994e0f322dd891d7b426c",
+              "synthetic": false,
+              "note": "Most active deep pool: JUP / SOL on meteora, asset on the base side. Reserve counts both sides of the pool; a sample, not total liquidity or executable depth."
+            },
+            "L2": {
+              "id": "L2",
+              "metric": "pool_volume_24h",
+              "exact": "1850510.73051882 USD",
+              "readable": "$1.85M",
+              "unit": "USD",
+              "coverage": "present",
+              "endpoint": "/onchain/networks/solana/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN/pools",
+              "query": "include=base_token,quote_token,dex",
+              "pointer": "/data/0/attributes/volume_usd/h24",
+              "retrievedAt": "2026-12-06T14:25:23.165Z",
+              "digest": "3b105f5736515ecf64299e38237d42b415dee769d10994e0f322dd891d7b426c",
+              "synthetic": false
+            },
+            "L24": {
+              "id": "L24",
+              "metric": "returned_pools_reserve_total",
+              "exact": "3187789.19 USD",
+              "readable": "$3.19M",
+              "unit": "USD",
+              "coverage": "present",
+              "endpoint": "/onchain/networks/solana/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN/pools",
+              "query": "include=base_token,quote_token,dex",
+              "pointer": "(derived)",
+              "retrievedAt": "2026-12-06T14:25:23.165Z",
+              "digest": "3b105f5736515ecf64299e38237d42b415dee769d10994e0f322dd891d7b426c",
+              "synthetic": false,
+              "derivation": "sum(L1 + L5 + L6 + L7 + L8 + L9 + L10 + L11 + L12 + L13 + L14 + L15 + L16 + L17 + L18 + L19 + L20 + L21 + L22 + L23) (2 decimal places)",
+              "note": "Sum of whole-pool reserves (both sides) over the pools CoinGecko returned; overstates this token's own liquidity."
+            },
+            "S1": {
+              "id": "S1",
+              "metric": "mint_authority",
+              "exact": "none authority",
+              "readable": "none set",
+              "unit": "authority",
+              "coverage": "present",
+              "endpoint": "/onchain/networks/solana/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN/info",
+              "query": "",
+              "pointer": "/data/attributes/mint_authority",
+              "retrievedAt": "2026-12-06T14:25:29.421Z",
+              "digest": "d86b69febc9c943b26bef58be2b31fd0110fd64ae10cdd0ed360b20513156f68",
+              "synthetic": false,
+              "note": "\"none\" means no authority is set; \"live\" means one is set (address not reported); missing means unknown."
+            },
+            "S2": {
+              "id": "S2",
+              "metric": "freeze_authority",
+              "exact": "none authority",
+              "readable": "none set",
+              "unit": "authority",
+              "coverage": "present",
+              "endpoint": "/onchain/networks/solana/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN/info",
+              "query": "",
+              "pointer": "/data/attributes/freeze_authority",
+              "retrievedAt": "2026-12-06T14:25:29.421Z",
+              "digest": "d86b69febc9c943b26bef58be2b31fd0110fd64ae10cdd0ed360b20513156f68",
+              "synthetic": false,
+              "note": "\"none\" means no authority is set; \"live\" means one is set (address not reported); missing means unknown."
+            },
+            "S3": {
+              "id": "S3",
+              "metric": "holder_count",
+              "exact": "825126 count",
+              "readable": "825,126",
+              "unit": "count",
+              "coverage": "present",
+              "endpoint": "/onchain/networks/solana/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN/info",
+              "query": "",
+              "pointer": "/data/attributes/holders/count",
+              "retrievedAt": "2026-12-06T14:25:29.421Z",
+              "digest": "d86b69febc9c943b26bef58be2b31fd0110fd64ae10cdd0ed360b20513156f68",
+              "synthetic": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

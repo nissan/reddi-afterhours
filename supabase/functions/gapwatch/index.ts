@@ -261,6 +261,64 @@ async function saveWatchlist(req: Request): Promise<Response> {
   return json({ ok: true, wallet: v.address, ...w, ...t })
 }
 
+// ---- Due-diligence card (#65): token due diligence composed by Reddi-REDD's agent ----
+// Server to server, so the APK holds no keys. The phone validates the reply itself before drawing it.
+const REDD_ORIGIN = env('REDD_ORIGIN').replace(/\/+$/, '')
+const MINT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
+const REDD_MAX_BYTES = 256 * 1024
+
+/** Only wrapper mints on the current board, so the card can't be pointed at arbitrary tokens. */
+async function onBoard(mint: string): Promise<boolean> {
+  const [row] = await sql`select payload from gapwatch.board where id = 1`
+  const payload = row?.payload as QuotesPayload | undefined
+  return !!payload?.stocks.some((s) => s.wrappers.some((w) => w.mint === mint))
+}
+
+async function redd(path: string, init: RequestInit = {}): Promise<Response> {
+  const res = await fetch(`${REDD_ORIGIN}${path}`, {
+    ...init,
+    headers: { accept: 'application/json', ...(init.body ? { 'content-type': 'application/json' } : {}) },
+    signal: AbortSignal.timeout(15_000),
+  })
+  const text = await res.text()
+  if (text.length > REDD_MAX_BYTES) return json({ error: 'reply too large' }, 502)
+  // Pass through only the statuses the app understands; the body is validated on the device.
+  const status = [200, 202, 404, 409, 422].includes(res.status) ? res.status : 502
+  return new Response(status === 502 ? JSON.stringify({ error: 'upstream failure' }) : text, {
+    status,
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+  })
+}
+
+async function ddCard(req: Request, route: string): Promise<Response> {
+  if (!REDD_ORIGIN) return json({ error: 'dd_off' }, 503)
+  const url = new URL(req.url)
+  const mint = (
+    url.searchParams.get('mint') ??
+    (
+      await req
+        .clone()
+        .json()
+        .catch(() => ({}))
+    ).mint ??
+    ''
+  ).trim()
+  if (!MINT.test(mint)) return json({ error: 'not a Solana mint' }, 400)
+  if (!(await onBoard(mint))) return json({ error: 'not a wrapper on the board' }, 404)
+  if (req.method === 'GET' && route === '/dd-card') return await redd(`/api/a2ui/card?mint=${mint}`)
+  if (req.method === 'GET' && route === '/dd-quote') return await redd(`/api/quote?mode=live&mint=${mint}`)
+  // A new brief spends Reddi-REDD's (devnet) budget: off unless the owner turns it on.
+  if (req.method === 'POST' && route === '/dd-run') {
+    if (env('DD_PAID_RUNS') !== 'on') return json({ error: 'paid_runs_off' }, 403)
+    const max = Number(env('DD_MAX_USDC') || '0.01')
+    return await redd('/api/brief', {
+      method: 'POST',
+      body: JSON.stringify({ mint, mode: 'live', max_usdc: max, wait_seconds: 0 }),
+    })
+  }
+  return json({ error: 'not found' }, 404)
+}
+
 Deno.serve(async (req) => {
   const route = new URL(req.url).pathname.replace(/^.*\/gapwatch/, '') || '/'
   try {
@@ -284,6 +342,7 @@ Deno.serve(async (req) => {
       return await outcomes(req)
     }
     if (req.method === 'POST' && route === '/watchlist') return await saveWatchlist(req)
+    if (route === '/dd-card' || route === '/dd-quote' || route === '/dd-run') return await ddCard(req, route)
     return json({ error: 'not found' }, 404)
   } catch (e) {
     console.error('gapwatch', route, e instanceof Error ? e.message : 'error')

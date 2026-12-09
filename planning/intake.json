@@ -1761,7 +1761,16 @@
         "AGENTS.md",
         "planning/intake.json",
         "planning/graph.json",
-        "docs/issues/AH-022.md"
+        "docs/issues/AH-022.md",
+        "src/features/gap/dd/*",
+        "src/features/gap/data-access/use-dd-card.ts",
+        "src/features/gap/gap-feature-diligence.tsx",
+        "src/app/(gaps)/diligence.tsx",
+        "src/app/(gaps)/_layout.tsx",
+        "src/features/gap/ui/gap-ui-act.tsx",
+        "supabase/functions/gapwatch/index.ts",
+        "fixtures/dd/*",
+        "README.md"
       ]
     }
   ]

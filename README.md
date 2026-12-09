@@ -112,11 +112,14 @@ Code in `supabase/` (schema `gapwatch`, function `gapwatch`). Shared logic is co
 
 1. Apply `supabase/migrations/*.sql`.
 2. Set function secrets: `COINGECKO_API_KEY`, `COINGECKO_PLAN` (`pro` or `demo`), `CRON_SECRET`, and
-   optionally `SOLANA_RPC_URL` and `SOLANA_MAINNET_RPC_URL`.
+   optionally `SOLANA_RPC_URL` and `SOLANA_MAINNET_RPC_URL`. For the due-diligence card (#65), set
+   `REDD_ORIGIN` (the Reddi-REDD web origin); paid briefs stay off unless `DD_PAID_RUNS=on`, capped by
+   `DD_MAX_USDC` (default 0.01, devnet).
 3. `supabase functions deploy gapwatch --no-verify-jwt`.
 4. Schedule the scans with `supabase/cron.sql.example`.
 
-Endpoints: `GET /quotes` (cached board), `POST /scan` (cron only), `POST /watchlist` (signed in).
+Endpoints: `GET /quotes` (cached board), `POST /scan` (cron only), `POST /watchlist` (signed in),
+`GET /dd-card` and `GET /dd-quote` (`?mint=` of a wrapper on the board) and `POST /dd-run` (paid, off by default).
 
 ## Limits
 

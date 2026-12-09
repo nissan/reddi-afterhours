@@ -34,6 +34,7 @@ export default function GapsLayout() {
       />
       <Stack.Screen name="alerts" options={{ title: 'Alerts' }} />
       <Stack.Screen name="act" options={{ title: 'Act on alert' }} />
+      <Stack.Screen name="diligence" options={{ title: 'Due diligence' }} />
     </Stack>
   )
 }
