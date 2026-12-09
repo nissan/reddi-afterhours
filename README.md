@@ -61,9 +61,15 @@ Phantom or Solflare, the live gap board and an alert.
 
 ## What it does
 
-- **Gap board.** For Tesla, Nvidia and Apple, every Solana wrapper's price against the real share price,
-  scaled by the token's on-chain multiplier. Each row shows the session (pre-market, after hours,
-  overnight, weekend, holiday), pool size, and whether that issuer's redemption is open now.
+- **Gap board.** Every stock CoinGecko lists with a liquid Solana wrapper (24 on 9 Dec), each wrapper's
+  price against the real share price, scaled by the token's on-chain multiplier. Each row shows the session
+  (pre-market, after hours, overnight, weekend, holiday), pool size, and whether that issuer's redemption
+  is open now.
+- **How similar gaps closed.** The board and alerts show how past gaps of the same kind closed at the next
+  open, recorded from our own scans.
+- **Holdings and one-tap swaps.** The app shows the connected wallet's tokenized-stock holdings in dollars.
+  From an alert, Act or Reduce builds a Jupiter swap that you review and sign in your wallet through
+  Mobile Wallet Adapter.
 - **Two lines you set.** A risk threshold (drift either way) and a fair-value band (how far below the
   share a token must trade before it's worth a look). A rise of 10% or more with a flat share price is
   flagged as a spike likely to revert, never as a buy-in.
