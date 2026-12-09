@@ -5,3 +5,5 @@ handoff/
 *.md
 src/uniwind-types.d.ts
 fixtures/
+# Vendored shared catalog keeps its upstream formatting (scripts/sync-catalog.mjs)
+src/vendor/

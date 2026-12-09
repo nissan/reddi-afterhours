@@ -1,0 +1,17 @@
+{
+  "source": "https://github.com/nissan/reddi-ui",
+  "package": "@redditech/reddi-ui",
+  "commit": "9de934c2866faec5a7a54a1c19650d520205e1da",
+  "files": {
+    "board.ts": "5bd707831008e2f714e02d6814c9e6d6d1297773267fd5b28aefcaa900fc3b7b",
+    "catalog.ts": "91bcc30a5765f0fdff6c5587834e719dac45bcd773c3f09ec2d9eb1fb0e17f84",
+    "components.ts": "c4cb47afa52a08012d5688c0207af14a6eb13400be951bcd5c874d8fe469472f",
+    "format.ts": "3d5990a39d90dcb713055bc04597efcdd6ed023187152d0cef225e18dc9245c5",
+    "index.ts": "f0b6e73927f743eb367ff5e4e40c900637bc041100f50574a26186b18f1782a0",
+    "messages.ts": "8c009c5ac8019ec582bd8701c821d335e991db7eb595be04550754e4bc93cd85",
+    "prose.ts": "1f71dd6969eb72acd01d0b59e4dff62d38d0a0f10e51af870f6c7bcfaed6e357",
+    "receipt.ts": "c912c6b0d82cec648e7920ad78858c05636eb6faa5344831bc1b9bf923295b0f",
+    "types.ts": "0a75313461a898a4b1f9cc84783e1068332ec03a5bd8154509efc891ab76d98a",
+    "validate.ts": "92581505e76f2b7e49f1bce2f09ca60617c31ec01ab1ec87ce7e83b84b4f376d"
+  }
+}

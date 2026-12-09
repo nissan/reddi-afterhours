@@ -3,12 +3,13 @@
  * observations with their CoinGecko source, so the same view can be drawn by any catalog renderer.
  * Pure, so it is tested off-device.
  */
-import { splitRows, toneOf, type Row } from '../board-view.ts'
+import type { Row } from '../board-view.ts'
 import { ISSUERS, type Thresholds } from '../gap-engine.ts'
 import { REDEMPTION_LABEL, signalLabel } from '../ui/gap-format.ts'
 import {
   CATALOG_ID,
-  type Component,
+  splitRows,
+  toneOf,
   type DataModel,
   type Observation,
   type Surface,
@@ -162,30 +163,35 @@ export function wrapperRowOf(
   }
 }
 
-/** The whole board as one catalog surface: a column of wrapper tables, widest first as given. */
-export function boardSurface(
+/**
+ * The whole board as one data model: a wrapper table per stock, rows widest live gap first and
+ * unpriced rows after them, every figure an observation.
+ */
+export function boardModel(
   stocks: { stock: BoardStock; rows: Row[] }[],
   thresholds: Thresholds,
   src: BoardSource,
-): Surface {
-  const dataModel: DataModel = { observations: {}, wrappers: {} }
-  const components: Component[] = []
+): DataModel {
+  const model: DataModel = { observations: {}, wrappers: {}, synthetic: src.origin === 'sample' }
   const bandPct = thresholds.band.kind === 'pct-below' ? thresholds.band.pct : 0
   for (const { stock, rows } of stocks) {
     const { live, folded } = splitRows(rows)
-    dataModel.wrappers[stock.ticker] = {
+    model.wrappers[stock.ticker] = {
       ticker: stock.ticker,
       name: stock.name,
       ...(stock.image ? { image: stock.image } : {}),
       thresholds: { riskPct: thresholds.riskPct, bandPct },
-      rows: [...live, ...folded].map((r) => wrapperRowOf(dataModel, stock, r, src)),
+      rows: [...live, ...folded].map((r) => wrapperRowOf(model, stock, r, src)),
     }
-    components.push({
-      id: `table-${stock.ticker}`,
-      component: 'WrapperComparisonTable',
-      stock: { '@path': `/wrappers/${seg(stock.ticker)}` },
-    })
   }
-  components.unshift({ id: 'board', component: 'Column', children: components.map((c) => c.id) })
-  return { catalogId: CATALOG_ID, root: 'board', components, dataModel }
+  return model
+}
+
+/** One stock's wrapper table as a catalog surface over the board's data model. */
+export function stockSurface(model: DataModel, ticker: string): Surface {
+  return {
+    catalogId: CATALOG_ID,
+    components: [{ id: 'root', component: 'WrapperComparisonTable', stock: { '@path': `/wrappers/${seg(ticker)}` } }],
+    dataModel: model,
+  }
 }

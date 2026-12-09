@@ -8,9 +8,10 @@ import { Text, View } from 'react-native'
 import { cn } from 'heroui-native/utils'
 
 import {
+  check,
   figureValue,
+  gapValue,
   resolve,
-  validate,
   type Component,
   type DataModel,
   type Surface,
@@ -33,7 +34,7 @@ export function gaugeThresholds(stock: Pick<WrapperStock, 'thresholds'>): Thresh
 
 /** GapGauge: the gap bar for one wrapper row. Geometry is derived here, never carried in data. */
 export function CatalogGapGauge({ model, row, stock }: { model: DataModel; row: WrapperRow; stock: WrapperStock }) {
-  const gap = figureValue(model, row.gap)
+  const gap = gapValue(model, row.gap)
   return gap === null ? null : <GapBar gap={gap} thresholds={gaugeThresholds(stock)} tone={row.tone} />
 }
 
@@ -50,7 +51,7 @@ export function CatalogWrapperRow({
   /** App-specific actions (held tag, Act / Reduce); never part of catalog data. */
   footer?: ReactNode
 }) {
-  const gap = figureValue(model, row.gap)
+  const gap = gapValue(model, row.gap)
   const price = figureValue(model, row.price)
   const pool = figureValue(model, row.pool)
 
@@ -97,20 +98,21 @@ export function CatalogWrapperRow({
   )
 }
 
-/** Footers keyed by `${ticker}/${symbol}`, for app-specific actions under a row. */
+/** App-specific content under a row (held tag, Act / Reduce), by stock ticker and row. */
 export type RowFooters = (ticker: string, row: WrapperRow) => ReactNode
 
-function renderNode(surface: Surface, id: string, footers: RowFooters | undefined, seen: Set<string>): ReactNode {
-  if (seen.has(id)) return null
-  seen.add(id)
-  const c = surface.components.find((x) => x.id === id) as Component | undefined
+/** The catalog components GapWatch draws natively. A surface naming any other draws nothing. */
+const NATIVE = new Set(['Column', 'WrapperComparisonTable', 'GapGauge', 'TokenMark'])
+
+function renderNode(surface: Surface, id: string, footers: RowFooters | undefined): ReactNode {
+  const c = surface.components.find((x) => x.id === id)
   if (!c) return null
   const model = surface.dataModel
   switch (c.component) {
     case 'Column':
       return (
         <View className="gap-3" key={c.id}>
-          {c.children.map((child) => renderNode(surface, child, footers, seen))}
+          {c.children.map((child) => renderNode(surface, child, footers))}
         </View>
       )
     case 'WrapperComparisonTable': {
@@ -134,17 +136,23 @@ function renderNode(surface: Surface, id: string, footers: RowFooters | undefine
     case 'GapGauge': {
       const ticker = c.row['@path'].split('/')[2]
       const stock = resolve(model, `/wrappers/${ticker}`) as WrapperStock
-      return (
-        <CatalogGapGauge key={c.id} model={model} row={resolve(model, c.row['@path']) as WrapperRow} stock={stock} />
-      )
+      const row = resolve(model, c.row['@path']) as WrapperRow
+      return <CatalogGapGauge key={c.id} model={model} row={row} stock={stock} />
     }
     case 'TokenMark':
       return <TokenMark image={c.tokenImage} issuer={c.issuer} issuerImage={c.issuerImage} key={c.id} />
+    default:
+      return null
   }
+}
+
+/** True when this surface passes the catalog's checks and uses only components GapWatch draws. */
+export function drawable(surface: Surface): boolean {
+  return surface.components.every((c: Component) => NATIVE.has(c.component)) && check(surface).length === 0
 }
 
 /** Draw a validated catalog surface, or nothing when it fails validation. */
 export function CatalogSurface({ surface, footers }: { surface: Surface; footers?: RowFooters }) {
-  if (validate(surface).length) return null
-  return <>{renderNode(surface, surface.root, footers, new Set())}</>
+  if (!drawable(surface)) return null
+  return <>{renderNode(surface, 'root', footers)}</>
 }

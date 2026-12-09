@@ -1701,7 +1701,13 @@
         "src/features/gap/ui/gap-ui-wrapper-row.tsx",
         "planning/intake.json",
         "planning/graph.json",
-        "docs/issues/AH-021.md"
+        "docs/issues/AH-021.md",
+        "src/vendor/reddi-ui/*",
+        "scripts/sync-catalog.mjs",
+        "package.json",
+        "package-lock.json",
+        ".prettierignore",
+        "eslint.config.js"
       ]
     }
   ]
