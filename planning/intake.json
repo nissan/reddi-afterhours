@@ -1703,6 +1703,32 @@
       ]
     },
     {
+      "id": "2026-12-09-readme-v015",
+      "source": "Nissan 8 Dec 23:02 UTC: 'Merge PR 63, release v0.1.5'. v0.1.5 released from main ca6a7f1 and wallet-tested on the emulator; README judge path points to it.",
+      "asks": [
+        {
+          "id": "readme-v015",
+          "summary": "README judge path: v0.1.5 links, hashes, wallet table, wallet-asleep tip, identity note; keep Fake Wallet out of demo recordings (Nissan 9 Dec 00:00 UTC) but documented for debugging"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "readme-v015",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/48",
+          "body_sha256": "d7b60cb6126b2ba4c39019333072c8df57ff88885109b27dc6b11601503f29ba"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/48",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-readme-v015",
+      "owned_paths": [
+        "README.md",
+        "docs/demo/DEMO-SCRIPT.md",
+        "planning/intake.json"
+      ]
+    },
+    {
       "id": "2026-12-09-native-board-catalog-build",
       "source": "Owner on 9 December 2026 (11:26 Sydney): asks are for the submission unless he says otherwise; spawn the threads needed. Coordinator assigned #64 (board from the shared catalog) to this thread; shapes agreed with the reddi-ui catalog thread.",
       "asks": [
