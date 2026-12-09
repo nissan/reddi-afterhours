@@ -1703,7 +1703,8 @@
         "src/features/gap/gap-feature-act.tsx",
         "planning/graph.json",
         "planning/intake.json",
-        "docs/issues/AH-023.md"
+        "docs/issues/AH-023.md",
+        "docs/evidence/issue67/*"
       ]
     }
   ]
