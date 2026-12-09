@@ -13,6 +13,7 @@ import {
   type ActSide,
   type QuoteReview,
 } from '@/features/gap/act'
+import { shortName } from '@/features/gap/board-view'
 import { ISSUERS, readGap } from '@/features/gap/gap-engine'
 import { fmtTokens } from '@/features/gap/holdings'
 import { toBaseUnits, type JupiterOrder } from '@/features/gap/jupiter'
@@ -211,7 +212,7 @@ export function GapFeatureAct() {
           {side === 'buy' ? 'Buy' : 'Sell'} {symbol}
         </Text>
         <Text className="text-sm text-neutral-500 dark:text-dim">
-          {ISSUERS[reading.quote.issuer].name} · {stock.name} share {usd(stock.reference.priceUsd)} · now{' '}
+          {ISSUERS[reading.quote.issuer].name} · {shortName(stock.name)} share {usd(stock.reference.priceUsd)} · now{' '}
           {fmtGap(reading.gap)} vs the share
         </Text>
       </View>

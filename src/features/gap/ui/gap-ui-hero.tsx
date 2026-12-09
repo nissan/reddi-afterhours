@@ -2,7 +2,7 @@ import { Text, View } from 'react-native'
 import { cn } from 'heroui-native/utils'
 
 import { ISSUERS } from '@/features/gap/gap-engine'
-import { toneOf, type Hero } from '@/features/gap/board-view'
+import { shortName, toneOf, type Hero } from '@/features/gap/board-view'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 
 import { fmtGap, usd } from '@/features/gap/ui/gap-format'
@@ -70,7 +70,7 @@ export function GapUiHero({
         value={row.reading.gap}
       />
       <Text className="text-sm text-neutral-600 dark:text-dim">
-        {above ? 'over' : 'under'} {stock.name}&apos;s{' '}
+        {above ? 'over' : 'under'} {shortName(stock.name)}&apos;s{' '}
         <RollingNumber
           format={(v) => usd(v ?? 0)}
           key={`${row.reading.quote.mint}:price`}
