@@ -29,6 +29,12 @@ Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the 
    Tip: if your wallet opens but shows no sign-in request, it was asleep; leave it open and tap the
    button again.
 
+**See an alert now.** Real alerts wait for a gap to cross your line. To see one at once, tap **Send me a test
+alert** on the Alerts tab: it posts a notification labelled "Test alert" with today's widest gap, its session
+and the CoinGecko attribution, and changes none of your settings.
+
+![A GapWatch test alert landing on the phone](docs/screenshots/alert.gif)
+
 | Wallet tested (9 Dec, v0.1.5, Android 15 emulator) | Version | Approve | Reject |
 | --- | --- | --- | --- |
 | Solflare | 2.33.3 | Signs in and saves | "Sign-in cancelled in your wallet. Nothing was saved." |

@@ -1727,6 +1727,32 @@
         "docs/demo/DEMO-SCRIPT.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-09-judge-alert",
+      "source": "Nissan 8 Dec: deliver every judge-review gap via the workbench flow; #48 acceptance items 1 (alert GIF) and 4 (see an alert at once via #46).",
+      "asks": [
+        {
+          "id": "judge-alert",
+          "summary": "README judge path: 'See an alert now' step using Send me a test alert, plus an alert GIF"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "judge-alert",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/48",
+          "body_sha256": "d7b60cb6126b2ba4c39019333072c8df57ff88885109b27dc6b11601503f29ba"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/48",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-judge-alert",
+      "owned_paths": [
+        "README.md",
+        "docs/screenshots/alert.gif",
+        "planning/intake.json"
+      ]
     }
   ]
 }
