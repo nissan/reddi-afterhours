@@ -1898,6 +1898,31 @@
         "src/features/gap/held-order.test.ts",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-09-readme-v017",
+      "source": "Seeker listing re-read (9 Dec 09:09 UTC) after Nissan deferred the dApp Store upload: the README judge path still linked the v0.1.5 APKs while v0.1.7 is the verified judging build.",
+      "asks": [
+        {
+          "id": "readme-v017",
+          "summary": "Point the README download links and SHA-256 table at the v0.1.7 release."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "readme-v017",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code (Opus 5.5, cloud session, ReddiREDD project thread), builder",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+      "owned_paths": [
+        "README.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
