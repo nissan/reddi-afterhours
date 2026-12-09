@@ -4,9 +4,11 @@ import {
   barGeometry,
   heroOf,
   matchesQuery,
+  shortName,
   sessionTone,
   sortByWidest,
   splitRows,
+  titleSize,
   toneOf,
   widestGap,
 } from './board-view.ts'
@@ -97,5 +99,38 @@ describe('long board (issue #47)', () => {
     assert.ok(matchesQuery({ ticker: 'NVDA', name: 'Nvidia' }, ' NVID '))
     assert.ok(matchesQuery({ ticker: 'NVDA', name: 'Nvidia' }, ''))
     assert.ok(!matchesQuery({ ticker: 'AAPL', name: 'Apple' }, 'tes'))
+  })
+})
+
+describe('shortName (SC-023-02, SC-023-03)', () => {
+  it('drops legal suffixes and share classes', () => {
+    assert.equal(shortName('Alphabet Inc. Class A'), 'Alphabet')
+    assert.equal(shortName('NVIDIA Corporation'), 'NVIDIA')
+    assert.equal(shortName('Alibaba Group Holding Limited'), 'Alibaba')
+    assert.equal(shortName('Taiwan Semiconductor Manufacturing Company Limited'), 'Taiwan Semiconductor Manufacturing')
+    assert.equal(shortName('Berkshire Hathaway Inc. (Class B)'), 'Berkshire Hathaway')
+    assert.equal(shortName('Shell plc'), 'Shell')
+  })
+  it('drops a leading "The"', () => {
+    assert.equal(shortName('The Walt Disney Company'), 'Walt Disney')
+  })
+  it('leaves short names and inner words alone', () => {
+    assert.equal(shortName('Tesla'), 'Tesla')
+    assert.equal(shortName('Coinbase Global'), 'Coinbase Global')
+    assert.equal(shortName('Incyte'), 'Incyte')
+    assert.equal(shortName('Coca-Cola'), 'Coca-Cola')
+  })
+  it('never returns an empty title', () => {
+    assert.equal(shortName('Inc.'), 'Inc.')
+    assert.equal(shortName('The Group'), 'Group')
+  })
+})
+
+describe('titleSize (SC-023-01, SC-023-03)', () => {
+  it('keeps short names at full size and steps long ones down', () => {
+    assert.equal(titleSize('Tesla'), 'lg')
+    assert.equal(titleSize('Microsoft'), 'lg')
+    assert.equal(titleSize('Berkshire Hathaway'), 'md')
+    assert.equal(titleSize('Taiwan Semiconductor Manufacturing'), 'sm')
   })
 })

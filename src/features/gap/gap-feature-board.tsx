@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics'
 import { useEffect, useMemo, useState } from 'react'
 import { Linking, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native'
+import { cn } from 'heroui-native/utils'
 
 import { classify, ISSUERS, readGap, sessionAt } from '@/features/gap/gap-engine'
 import { referenceOf } from '@/features/gap/quotes'
@@ -8,7 +9,16 @@ import { useQuotes } from '@/features/gap/data-access/use-quotes'
 import { useHoldings } from '@/features/gap/data-access/use-holdings'
 import { useLocalAlerts } from '@/features/gap/data-access/use-local-alerts'
 import { useThresholds } from '@/features/gap/data-access/use-thresholds'
-import { heroOf, matchesQuery, sessionTone, sortByWidest, splitRows } from '@/features/gap/board-view'
+import {
+  heroOf,
+  matchesQuery,
+  sessionTone,
+  shortName,
+  sortByWidest,
+  splitRows,
+  titleSize,
+  type TitleSize,
+} from '@/features/gap/board-view'
 import { usePins } from '@/features/gap/data-access/use-pins'
 import { historyLine, parseHistory, summarise } from '@/features/gap/history'
 import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
@@ -19,6 +29,13 @@ import { Stagger } from '@/features/gap/ui/gap-ui-motion'
 import { GapBarLegend, LiveDot, SessionChip, StockLogo } from '@/features/gap/ui/gap-ui-parts'
 import { GapUiTestAlertHint } from '@/features/gap/ui/gap-ui-test-alert'
 import { GapUiWrapperRow } from '@/features/gap/ui/gap-ui-wrapper-row'
+
+/** Literal class names per step, so Uniwind sees them at build time. */
+const TITLE_CLASS: Record<TitleSize, string> = {
+  lg: 'text-2xl',
+  md: 'text-xl leading-tight',
+  sm: 'text-lg leading-tight',
+}
 
 export function GapFeatureBoard() {
   const quotes = useQuotes()
@@ -149,8 +166,8 @@ export function GapFeatureBoard() {
 
       {shown.map(({ stock, live: liveRows, folded }, si) => (
         <View key={stock.id} className="gap-3">
-          <View className="flex-row items-end justify-between border-b border-neutral-200 pb-2 dark:border-line">
-            <View className="flex-row items-center gap-3">
+          <View className="flex-row items-end justify-between gap-3 border-b border-neutral-200 pb-2 dark:border-line">
+            <View className="min-w-0 flex-1 flex-row items-center gap-3">
               <Pressable
                 accessibilityLabel={pins.includes(stock.id) ? `Unpin ${stock.name}` : `Pin ${stock.name} for alerts`}
                 accessibilityRole="button"
@@ -163,14 +180,26 @@ export function GapFeatureBoard() {
                 <Text className="text-xl text-amber-500 dark:text-premium">{pins.includes(stock.id) ? '★' : '☆'}</Text>
               </Pressable>
               <StockLogo image={stock.image} />
-              <View>
+              <View className="min-w-0 flex-1">
                 <Text className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-dim">
                   {stock.ticker}
                 </Text>
-                <Text className="text-2xl font-bold text-neutral-900 dark:text-ink">{stock.name}</Text>
+                {/* Long CoinGecko names (#67): short name, smaller step, two lines at most, then shrink to fit. */}
+                <Text
+                  accessibilityLabel={stock.name}
+                  adjustsFontSizeToFit
+                  className={cn(
+                    'font-bold text-neutral-900 dark:text-ink',
+                    TITLE_CLASS[titleSize(shortName(stock.name))],
+                  )}
+                  minimumFontScale={0.8}
+                  numberOfLines={2}
+                >
+                  {shortName(stock.name)}
+                </Text>
               </View>
             </View>
-            <View className="items-end">
+            <View className="shrink-0 items-end">
               <Text className="text-lg font-bold tabular-nums text-neutral-900 dark:text-ink">
                 {usd(stock.reference.priceUsd)}
               </Text>

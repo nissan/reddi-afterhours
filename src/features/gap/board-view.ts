@@ -106,3 +106,24 @@ export function matchesQuery(stock: { ticker: string; name: string }, query: str
   const q = query.trim().toLowerCase()
   return !q || stock.ticker.toLowerCase().includes(q) || stock.name.toLowerCase().includes(q)
 }
+
+/** Legal-form words CoinGecko keeps in a company name. Dropped from titles only; search and screen readers keep the full name. */
+const LEGAL_TAIL =
+  /(?:[\s,]+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|plc|llc|n\.v|s\.a|se|ag|holdings?|group|adr|common stock|ordinary shares|class [a-c])\.?|\s*\((?:the|adr|class [a-c])\))$/i
+
+/** A board-sized company name: "Alphabet Inc. Class A" reads "Alphabet". Never empty: falls back to the full name. */
+export function shortName(name: string): string {
+  let s = name.trim().replace(/^the\s+/i, '')
+  for (let prev = ''; prev !== s;) {
+    prev = s
+    s = s.replace(LEGAL_TAIL, '').replace(/[\s,&-]+$/, '')
+  }
+  return s || name.trim()
+}
+
+export type TitleSize = 'lg' | 'md' | 'sm'
+
+/** Title size steps down with length so a long name wraps onto two lines at most instead of running off screen. */
+export function titleSize(name: string): TitleSize {
+  return name.length <= 14 ? 'lg' : name.length <= 22 ? 'md' : 'sm'
+}

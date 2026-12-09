@@ -1638,6 +1638,37 @@
         "src/features/core/data-access/app-providers.tsx",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-09-long-names",
+      "source": "Nissan 8 Dec 23:57 UTC: 'In Gapwatch we saw the text for Taiwan Semiconductor title going off the screen. we need to find a way to address this for really long company names so it looks better in UI'",
+      "asks": [
+        {
+          "id": "long-names",
+          "summary": "Long company names fit the board header and other name text without running off screen"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "long-names",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/67",
+          "body_sha256": "906c94902df477388fe1e03bf6d4ea9e36301495ab5eafb5461fdf473d761e1f"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/67",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-58pilo",
+      "owned_paths": [
+        "src/features/gap/board-view.ts",
+        "src/features/gap/board-view.test.ts",
+        "src/features/gap/gap-feature-board.tsx",
+        "src/features/gap/ui/gap-ui-hero.tsx",
+        "src/features/gap/gap-feature-act.tsx",
+        "planning/graph.json",
+        "planning/intake.json",
+        "docs/issues/AH-023.md"
+      ]
     }
   ]
 }
