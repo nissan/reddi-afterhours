@@ -4,23 +4,37 @@
  * never imports Reddi-REDD code at runtime (#64). This file only names the parts the board uses and
  * adds the figure readers the native renderer needs. Pure: no React, React Native or DOM.
  */
-import {
-  CATALOG_ID,
-  resolve,
-  validate,
-  validateModel,
-  type Bound,
-  type Component as CatalogComponent,
-  type DataModel as CatalogModel,
-  type IssuerId,
-  type Tone,
-  type ViewObservation,
-  type WrapperRowData,
-  type WrapperStockData,
-} from '../../../vendor/reddi-ui/index.ts'
+// Only zod-free parts of the catalog are imported here, so the board never loads the validator
+// (and zod) at app start; validation lives in check.ts and loads when a screen needs it.
+import type { Component as CatalogComponent } from '../../../vendor/reddi-ui/components.ts'
+import type {
+  Bound,
+  DataModel as CatalogModel,
+  IssuerId,
+  Tone,
+  ViewObservation,
+  WrapperRowData,
+  WrapperStockData,
+} from '../../../vendor/reddi-ui/types.ts'
 
-export { barGeometry, splitRows, thresholdsOf, toneOf, toneOfStatus } from '../../../vendor/reddi-ui/index.ts'
-export { CATALOG_ID, resolve }
+export { barGeometry, splitRows, thresholdsOf, toneOf, toneOfStatus } from '../../../vendor/reddi-ui/board.ts'
+
+/** The shared catalog's id; a test keeps it equal to the vendored catalog's CATALOG_ID. */
+export const CATALOG_ID = 'https://reddi-redd-web.vercel.app/a2ui/catalog/v1.json'
+
+/** Resolve a JSON Pointer in the data model; undefined when it names nothing (same rule as the catalog's). */
+export function resolve(model: unknown, path: string): unknown {
+  if (!path.startsWith('/')) return undefined
+  if (path === '/') return model
+  let at: unknown = model
+  for (const raw of path.slice(1).split('/')) {
+    const key = raw.replace(/~1/g, '/').replace(/~0/g, '~')
+    if (at === null || typeof at !== 'object' || !Object.prototype.hasOwnProperty.call(at, key)) return undefined
+    at = (at as Record<string, unknown>)[key]
+  }
+  return at
+}
+
 export type { Bound, IssuerId, Tone }
 export type Observation = ViewObservation
 export type WrapperRow = WrapperRowData
@@ -62,19 +76,4 @@ export function gapValue(model: CatalogModel, bind: Bound | null): number | null
   if (o.unit === 'bps') return n / 10_000
   if (o.unit === 'percent' || o.unit === '%') return n / 100
   return n
-}
-
-/**
- * Check a surface before it is drawn: the catalog's component validation plus its data-model check
- * (every figure bound to an observation that exists). Returns the problems, each naming the field;
- * empty means it can be rendered.
- */
-export function check(surface: Surface): string[] {
-  const reasons: string[] = []
-  if (surface.catalogId !== CATALOG_ID) reasons.push(`catalogId: expected ${CATALOG_ID}`)
-  const v = validate(surface.components, surface.dataModel)
-  if (!v.ok) reasons.push(...v.reasons)
-  const m = validateModel(surface.dataModel)
-  if (!m.ok) reasons.push(...m.reasons)
-  return reasons
 }

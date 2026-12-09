@@ -8,20 +8,14 @@ import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { cn } from 'heroui-native/utils'
 
-import type { Card } from '@/features/gap/dd/dd-card'
+import { resolve } from '@/features/gap/catalog/contract'
+import type { Card } from '@/features/gap/dd/dd-types'
 import { ago } from '@/features/gap/ui/gap-format'
 import { TONE_BORDER, TONE_TEXT } from '@/features/gap/ui/gap-ui-parts'
-import {
-  proseParts,
-  resolve,
-  STATUS_LABEL,
-  toneOfStatus,
-  type Answer,
-  type Bound,
-  type Component,
-  type DataModel,
-  type ViewObservation,
-} from '@/vendor/reddi-ui/index'
+import { STATUS_LABEL, toneOfStatus } from '@/vendor/reddi-ui/board'
+import type { Component } from '@/vendor/reddi-ui/components'
+import { proseParts } from '@/vendor/reddi-ui/prose'
+import type { Answer, Bound, DataModel, ViewObservation } from '@/vendor/reddi-ui/types'
 
 const obsOf = (model: DataModel, b: Bound) => resolve(model, b['@path']) as ViewObservation | undefined
 

@@ -8,11 +8,9 @@ import { Text, View } from 'react-native'
 import { cn } from 'heroui-native/utils'
 
 import {
-  check,
   figureValue,
   gapValue,
   resolve,
-  type Component,
   type DataModel,
   type Surface,
   type WrapperRow,
@@ -102,9 +100,9 @@ export function CatalogWrapperRow({
 export type RowFooters = (ticker: string, row: WrapperRow) => ReactNode
 
 /** The catalog components GapWatch draws natively. A surface naming any other draws nothing. */
-const NATIVE = new Set(['Column', 'WrapperComparisonTable', 'GapGauge', 'TokenMark'])
+export const NATIVE = new Set(['Column', 'WrapperComparisonTable', 'GapGauge', 'TokenMark'])
 
-function renderNode(surface: Surface, id: string, footers: RowFooters | undefined): ReactNode {
+export function renderNode(surface: Surface, id: string, footers: RowFooters | undefined): ReactNode {
   const c = surface.components.find((x) => x.id === id)
   if (!c) return null
   const model = surface.dataModel
@@ -144,15 +142,4 @@ function renderNode(surface: Surface, id: string, footers: RowFooters | undefine
     default:
       return null
   }
-}
-
-/** True when this surface passes the catalog's checks and uses only components GapWatch draws. */
-export function drawable(surface: Surface): boolean {
-  return surface.components.every((c: Component) => NATIVE.has(c.component)) && check(surface).length === 0
-}
-
-/** Draw a validated catalog surface, or nothing when it fails validation. */
-export function CatalogSurface({ surface, footers }: { surface: Surface; footers?: RowFooters }) {
-  if (!drawable(surface)) return null
-  return <>{renderNode(surface, 'root', footers)}</>
 }

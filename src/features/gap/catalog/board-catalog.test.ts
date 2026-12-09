@@ -7,7 +7,6 @@ import { boardModel, digestOf, stockSurface } from './board-catalog.ts'
 import {
   barGeometry,
   CATALOG_ID,
-  check,
   figure,
   figureValue,
   gapValue,
@@ -17,6 +16,8 @@ import {
   type DataModel,
   type WrapperRow,
 } from './contract.ts'
+import { check } from './check.ts'
+import { CATALOG_ID as VENDORED_ID, resolve as vendoredResolve } from '../../../vendor/reddi-ui/index.ts'
 
 const at = new Date(SAMPLE_QUOTES.generatedAt)
 const sampleStocks = SAMPLE_QUOTES.stocks.map((stock) => {
@@ -133,6 +134,13 @@ describe('board as catalog data (#64)', () => {
     const m = sample()
     const [t, i] = firstGapRow(m)
     assert.equal(resolve(m, `/wrappers/${t}/rows/${i}`), m.wrappers[t].rows[i])
+  })
+
+  it('the zod-free catalog id and resolve match the vendored ones', () => {
+    assert.equal(CATALOG_ID, VENDORED_ID)
+    const m = sample()
+    for (const p of ['/', '/wrappers', '/observations/nope', 'x', `/wrappers/${Object.keys(m.wrappers)[0]}/rows/0`])
+      assert.equal(resolve(m, p), vendoredResolve(m, p), p)
   })
 
   it('digests are stable and differ by value', () => {

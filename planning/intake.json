@@ -1856,6 +1856,48 @@
         "docs/issues/AH-023.md",
         "docs/evidence/issue67/*"
       ]
+    },
+    {
+      "id": "2026-12-09-v017-startup-and-order",
+      "source": "v0.1.6 emulator check (9 Dec 02:40 UTC): first launch froze with the hero card blank, and wrapper rows re-sorted under a tap. Nissan had approved a new judging APK (12:44 Sydney); the coordinator chose to hold row order and fold both fixes into v0.1.7.",
+      "asks": [
+        {
+          "id": "lazy-validator",
+          "summary": "Keep the catalog validator (zod) out of app start-up; load it only when the due-diligence card is fetched."
+        },
+        {
+          "id": "hold-row-order",
+          "summary": "Hold the board's stock and wrapper order while the user browses; re-sort on pull to refresh."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "lazy-validator",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/65",
+          "body_sha256": "ab846f44ebb509e71b697581e87f22988498ddbc271d3ddb1731376c0f72e3fc"
+        },
+        {
+          "ask": "hold-row-order",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/65",
+          "body_sha256": "ab846f44ebb509e71b697581e87f22988498ddbc271d3ddb1731376c0f72e3fc"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code (Opus 5.5, cloud session, ReddiREDD project thread), builder for #64/#65",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/65",
+      "owned_paths": [
+        "src/features/gap/catalog/*",
+        "src/features/gap/dd/*",
+        "src/features/gap/ui/catalog/*",
+        "src/features/gap/data-access/use-dd-card.ts",
+        "src/features/gap/gap-feature-diligence.tsx",
+        "src/features/gap/gap-feature-board.tsx",
+        "src/features/gap/held-order.ts",
+        "src/features/gap/held-order.test.ts",
+        "planning/intake.json"
+      ]
     }
   ]
 }

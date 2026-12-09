@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { readCard, readQuote, readRunStart, type CardResult } from '@/features/gap/dd/dd-card'
+import { readQuote, readRunStart, type CardResult } from '@/features/gap/dd/dd-types'
 import { GAPWATCH_API_URL } from '@/features/gap/data-access/use-quotes'
 
 /** The card works only against the GapWatch backend, which calls Reddi-REDD; the APK holds no keys. */
@@ -17,6 +17,8 @@ export function useDdCard(mint: string, polling: boolean) {
     enabled: DD_ENABLED && !!mint,
     queryFn: async (): Promise<CardResult> => {
       const [status, body] = await getJson(`/dd-card?mint=${encodeURIComponent(mint)}`)
+      // The validator (and zod) load here, on first use, never at app start.
+      const { readCard } = await import('@/features/gap/dd/dd-card')
       return readCard(status, body)
     },
     queryKey: ['gapwatch', 'dd-card', mint],
