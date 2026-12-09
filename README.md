@@ -33,12 +33,12 @@ Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the 
 | --- | --- | --- | --- |
 | Solflare | 2.33.3 | Signs in and saves | "Sign-in cancelled in your wallet. Nothing was saved." |
 | Phantom | 26.44.0 | Signs in and saves (Connect, then Sign message) | "Sign-in cancelled in your wallet. Nothing was saved." |
-| Fake Wallet (Solana Mobile test wallet) | 1.0 | Signs in and saves | not run on v0.1.5; same message on v0.1.3 |
 
-All three show the GapWatch name and icon from [gapwatch-mu.vercel.app](https://gapwatch-mu.vercel.app),
+We also check builds with Solana Mobile's developer test wallet (`fakewallet`, debugging only): it signs in
+and saves on v0.1.5. All three show the GapWatch name and icon from [gapwatch-mu.vercel.app](https://gapwatch-mu.vercel.app),
 which publishes the app's [Digital Asset Links](https://gapwatch-mu.vercel.app/.well-known/assetlinks.json)
 for package `tech.reddi.afterhours` and the signing certificate below. Phantom still labels the app
-"identity could not be verified" and Fake Wallet says "Verification failed"; neither blocks sign-in,
+"identity could not be verified" and the test wallet says "Verification failed"; neither blocks sign-in,
 and the cause is still open in [#45](https://github.com/nissan/reddi-afterhours/issues/45).
 
 | APK | SHA-256 |
@@ -50,7 +50,7 @@ Both are signed with certificate SHA-256
 `BF:AA:30:9F:C4:6D:44:9F:0C:84:C2:F2:2D:23:79:BD:07:D8:AE:B8:CE:1B:E7:43:8D:59:05:0E:D5:67:D4:5B`.
 
 **Demo video (≤3 min):** link added at submission. It shows the wallet sign-in on an Android emulator with
-Fake Wallet, the live gap board and an alert.
+Phantom or Solflare, the live gap board and an alert.
 
 ## What it does
 

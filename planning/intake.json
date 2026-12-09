@@ -1645,7 +1645,7 @@
       "asks": [
         {
           "id": "readme-v015",
-          "summary": "README judge path: v0.1.5 links, hashes, wallet table, wallet-asleep tip, identity note"
+          "summary": "README judge path: v0.1.5 links, hashes, wallet table, wallet-asleep tip, identity note; keep Fake Wallet out of demo recordings (Nissan 9 Dec 00:00 UTC) but documented for debugging"
         }
       ],
       "mappings": [
@@ -1661,6 +1661,7 @@
       "owner": "Claude Code (Opus 5.5) on claude/ah-readme-v015",
       "owned_paths": [
         "README.md",
+        "docs/demo/DEMO-SCRIPT.md",
         "planning/intake.json"
       ]
     }
