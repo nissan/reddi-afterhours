@@ -1974,6 +1974,31 @@
         "docs/demo/DEMO-SCRIPT.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-10-readme-feature-list",
+      "source": "Nissan 10 Dec 07:48 AEDT: 'do the final pass on the doc's draft answers'. The pass found the README feature list stale (three stocks; no holdings, swap or gap history) next to the submission answers.",
+      "asks": [
+        {
+          "id": "readme-feature-list",
+          "summary": "README 'What it does' matches what v0.1.7 ships"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "readme-feature-list",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+      "owner": "Claude Code (Opus 5.5, cloud session) on claude/project-thread-y0m2ao",
+      "owned_paths": [
+        "README.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
