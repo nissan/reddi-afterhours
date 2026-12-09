@@ -1,4 +1,4 @@
-# GapWatch demo script (v0.1.3, about 2 min 45 s)
+# GapWatch demo script (v0.1.7, about 2 min 50 s)
 
 Status: **Draft** for Nissan's review (#11). The voiceover lines are written to be read aloud as they are.
 `scripts/demo/voiceover.sh` turns each line into a draft audio clip in the Kokoro af_heart voice, `scripts/demo/record-shots.sh` records
@@ -8,7 +8,8 @@ the draft voice, so the booth recording only has to replace the audio.
 Tools: `ffmpeg` and `rsvg-convert` (`brew install ffmpeg librsvg`). `assemble.sh silent` makes a same-timing cut with no voice for reading live in the booth.
 
 Record on the signed release (not a dev build) with Phantom or Solflare as the wallet, ideally while the board
-reads AFTER HOURS or OVERNIGHT and the numbers move (Tue–Sat 08:00–noon Sydney is US after-hours).
+reads AFTER HOURS, OVERNIGHT or WEEKEND and the numbers move (Tue–Sat 08:00–noon Sydney is US after-hours).
+Use a wallet that has already been opened once in this emulator session, so its first request is not dropped.
 
 Keep the developer test wallet (Fake Wallet) out of the video but installed for debugging: before
 recording run `adb shell pm disable-user --user 0 com.solana.mobilewalletadapter.fakewallet` so the
@@ -16,19 +17,30 @@ wallet picker only offers real wallets, and afterwards `adb shell pm enable com.
 
 | # | Shot | Screen (what to record) | Voiceover (draft) | Caption |
 |---|------|-------------------------|-------------------|---------|
-| 1 | 01-widget | Home screen: the GapWatch icon and the widest-gaps widget. Tap the widget; the app opens. | Tokenized stocks trade on Solana around the clock. The real shares don't. GapWatch tells you, on your phone, when a token has drifted from its share. | Tokenized stocks vs the real share, 24/7 |
-| 2 | 02-board | The board lands: session chip, the widest-gap card, cards fading in, logos. Wait for a scan so a number rolls. | The board compares every issuer's Solana token, from xStocks, Backpack, Ondo and Securitize, with the real share price. Both prices come from CoinGecko: on-chain pool prices on Solana, and the share price from CoinGecko's underlyings data. | Live board, CoinGecko on-chain + share price |
-| 3 | 03-rows | Scroll slowly through Tesla and Nvidia: the gap bars, redemption labels, pool sizes, then the folded line for Ondo and Securitize, and the CoinGecko attribution. | Not every gap means something. A thin pool is noise and is set aside. Securitize isn't quoted overnight, so it reads market closed. And when xStocks redemption is open, a big gap is unusual, because arbitrage should close it. | Context, not just a number |
-| 4 | 04-alerts | Tap the sliders icon: Alerts. Step the risk threshold and the fair-value band up and down. | You set two lines. A risk threshold for drift either way, and a fair-value band: your own view of when a token is cheap enough to look at. | Your thresholds |
-| 5 | 05-save | Tap "Sign in with your wallet and save". Phantom or Solflare opens through the Mobile Wallet Adapter; approve the message. Back to "✓ Saved for …". | Saving uses Sign In With Solana through the Mobile Wallet Adapter. It's a message signature: no transaction and no fee. The server checks the signature, so your alerts belong to your wallet. | Sign In With Solana via MWA, no transaction |
-| 6 | 06-alert | A gap alert drops in; open the shade, expand it, tap Snooze 1h. | When a token crosses your line, the alert lands with the gap, the session and the CoinGecko attribution. Snooze quiets that stock for an hour. | Alerts with the app closed |
-| 7 | 07-shortcuts | Home screen: long-press the GapWatch icon to show Widest gap now and Pause alerts 1h; tap Widest gap now. | Long-press the icon for the widest gap right now, or pause everything for an hour. | Built for the phone |
-| 8 | 08-close | Back on the board as a scan lands and the numbers roll. | GapWatch: after-hours drift for tokenized stocks, built for Solana Mobile. Get the APK from the GitHub release. Data provided by CoinGecko. | github.com/nissan/reddi-afterhours |
+| 1 | 01-widget | Home screen: the GapWatch icon and the widest-gaps widget. Hold two seconds, then tap the widget; the app opens. | Last weekend, with Wall Street shut, a tokenized Nvidia share on Solana traded seven percent above Friday's close. Tokenized stocks trade around the clock. The real shares don't. GapWatch watches that gap from your phone. | Tokens trade 24/7. The shares don't. |
+| 2 | 02-board | The board lands: session chip, the Widest gap now card, cards fading in with logos. Wait for a scan so a number rolls, then scroll far enough to show the length of the list and the CoinGecko attribution. | The board compares twenty-four stocks and every liquid Solana wrapper, from xStocks, Backpack, Ondo and Securitize, with the real share price. Both prices come from CoinGecko: on-chain pool prices on Solana, and the share price from its tokenized-stock data. The key stays on our server, never in the app. | 24 stocks, CoinGecko on-chain + share price |
+| 3 | 03-signin | Tap the sliders icon: Alerts. Step the risk threshold and the fair-value band once each. Tap "Sign in with your wallet and save"; Phantom or Solflare opens through the Mobile Wallet Adapter; approve the message. Back to "✓ Saved for …". | You set two lines: a risk threshold for drift either way, and a fair-value band, your own view of when a token is cheap enough to look at. Saving uses Sign In With Solana through the Mobile Wallet Adapter. It's a message signature: no transaction and no fee. | Sign In With Solana via MWA, no fee |
+| 4 | 04-alert | Still on Alerts: tap "Send me a test alert". The notification drops in; open the shade, expand it, tap Snooze 1h. | Real alerts wait for a gap to cross your line, even with the app closed. To see one right now, send yourself a test alert: today's widest gap, its session, and the CoinGecko attribution. Snooze quiets that stock for an hour. | Alerts with the app closed |
+| 5 | 05-pins | Back on the board: type "tsm" in search, tap ☆ to pin Taiwan Semiconductor, clear the search, tap "★ Pinned" to show only pinned stocks, then tap it off and pull down to re-sort. | Search by ticker or name, and pin the stocks you care about. The board sorts by the widest gap and holds still while you browse. Your alerts follow your pins. | Search, sort, pin |
+| 6 | 06-history | Scroll slowly through Tesla and Nvidia: gap bars, redemption labels, pool sizes, the folded line for unpriced wrappers, then hold on the "similar gaps" line (it reads "not enough history yet" until GapWatch has recorded a few opens). | Not every gap means something. A thin pool is noise and is set aside. When redemption is open, arbitrage should close a gap. And GapWatch keeps its own record: how often gaps like this one had closed by the next open. | Context, and GapWatch's own record |
+| 7 | 07-holdings | On the board, tap "Connect wallet" on the What you hold card; approve in the wallet; the card lists the wallet's tokenized stocks, or says it holds none. | Connect a wallet and GapWatch reads what you hold straight from Solana mainnet, so an alert can tell you what a gap means for your position. | Reads your holdings on Solana mainnet |
+| 8 | 08-act | Tap Act on a wrapper trading below the share. The Jupiter quote card fills in: You pay, You get, Against the share, Your band ceiling, Price impact. Hold on the result line. If the wallet's transaction prompt opens, reject it and hold on "Nothing was sent." | Act asks Jupiter for a live quote and checks it against your band again. If the discount isn't really there at the price you'd get, GapWatch says so and your wallet never opens. Nothing is signed unless you approve it in your wallet. | A live Jupiter quote, checked against your band |
+| 9 | 09-diligence | On Tesla's TSLAx (a token Reddi-REDD has a brief for), tap Due diligence: the card composed by the Reddi-REDD agent appears. Scroll it once. | Want to know more about the token itself? One tap asks our research agent for a due-diligence brief, built on CoinGecko data and checked on the phone before it is shown. | Due diligence on tap |
+| 10 | 10-close | Back on the board as a scan lands and the numbers roll. | GapWatch: after-hours drift for tokenized stocks, built for Solana Mobile. We found it useful enough that we're keeping it and submitting it to the Solana dApp Store. Get the APK from the GitHub release. Data provided by CoinGecko. | github.com/nissan/reddi-afterhours |
 
 ## Shot checklist
 
-- The board must read live (not "Sample") for shots 2, 3, 6 and 8; a sample board never sends alerts.
-- Shot 6 on demand: lower the risk threshold on the device below the current widest gap (do not save), wait up to a minute for the alert, then set it back.
-- Dismiss Android's own reminders (screen lock, photos) from the shade before shot 6.
+- Run `adb shell pm disable-user --user 0 com.solana.mobilewalletadapter.fakewallet` first, and `pm enable` it again afterwards.
+- The board must read live (not "Sample") for shots 2, 5, 6, 8 and 10; a sample board never offers Act.
+- Shot 1's number is GapWatch's own record: Nvidia peaked 7.4% above Friday's close on Sunday 6 Dec. If a later weekend is used, change the line to match what the app recorded.
+- Shot 4 uses the test alert, so no threshold needs changing. Dismiss Android's own reminders from the shade first.
+- Shot 8 needs no funds: with no fillable discount the app stops before the wallet. Never approve a swap; only ever reject the prompt.
+- Shot 9 needs the live backend; skip the shot (and delete its row before `voiceover.sh`) if the card reports that the agent could not be reached.
 - `record-shots.sh` turns on SystemUI demo mode (clock 21:30, full battery and wifi) for a clean status bar.
 - Each shot is its own file `NN-name.mp4` under `~/code/reddi-afterhours-captures/video/`.
+
+## Booth files
+
+- `assemble.sh silent` writes `~/code/reddi-afterhours-captures/gapwatch-demo-silent.mp4`: the picture to read against.
+- Record one clip per row as `~/code/reddi-afterhours-captures/voiceover/NN-booth.m4a` (01 to 10), then
+  `assemble.sh booth` writes `gapwatch-demo-booth.mp4`, the submission cut.
