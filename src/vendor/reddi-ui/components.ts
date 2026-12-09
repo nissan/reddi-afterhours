@@ -12,7 +12,7 @@ import { z } from "zod";
 /** A binding to the data model: a JSON Pointer whose shape is fixed per prop. */
 export function bound(pattern: RegExp, description: string) {
   return z
-    .strictObject({ "@path": z.string().regex(pattern, `must point at ${description}`) }, { error: `must be bound with {"@path": ...} to ${description}, not a literal` })
+    .strictObject({ "@path": z.string().regex(pattern, `must point under ${description}`) }, { error: `must be bound with {"@path": ...} to ${description}, not a literal` })
     .describe(description);
 }
 
@@ -36,7 +36,7 @@ const obs = bound(PATHS.observation, '/observations/<ID>');
 const id = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,40}$/, "must be a letter or _ then up to 40 letters, digits or _");
 /** Short label text. Numbers in it are policed by validate() (textNumbers option), not here. */
 const label = (max: number) => z.string().trim().min(1).max(max);
-const children = z.array(id).min(1).max(24);
+const children = z.array(id).max(24);
 const httpsUrl = z.string().url().regex(/^https:\/\//, "must be an https URL").max(300);
 
 function component<N extends string, S extends z.ZodRawShape>(name: N, shape: S) {

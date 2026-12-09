@@ -57,7 +57,7 @@ export function catalogDocument(catalogId: string = CATALOG_ID) {
 export const catalogJson = catalogDocument;
 
 /** Short prop signature per component, for the prompt. */
-const PROPS: Record<ComponentName, string> = {
+export const COMPONENT_PROPS: Record<ComponentName, string> = {
   Column: "children: [id, ...]",
   Row: "children: [id, ...]",
   Text: 'text: string (cite as [ID]), variant?: "body" | "caption" | "heading"',
@@ -83,7 +83,7 @@ const PROPS: Record<ComponentName, string> = {
 
 /** The planner's catalog prompt: rules, then one line per component. Optionally only some components. */
 export function catalogPrompt(only: ComponentName[] = COMPONENT_NAMES): string {
-  const lines = only.map((n) => `- ${n} {${PROPS[n]}}: ${DESCRIPTIONS[n]}`);
+  const lines = only.map((n) => `- ${n} {${COMPONENT_PROPS[n]}}: ${DESCRIPTIONS[n]}`);
   return [
     "Reply with a JSON array of A2UI 1.0 components: a flat list of {\"id\", \"component\", ...props}.",
     CATALOG_INSTRUCTIONS,

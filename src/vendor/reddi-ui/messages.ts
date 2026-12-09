@@ -64,7 +64,8 @@ export function slice(model: DataModel, components: Component[]): Partial<DataMo
   }
   const observations: DataModel["observations"] = {};
   for (const id of ids) if (model.observations[id]) observations[id] = model.observations[id]!;
-  out.observations = observations;
+  // Only send observations when something reads them (A2UI hosts check the model against the components).
+  if (Object.keys(observations).length) out.observations = observations;
   return out as Partial<DataModel>;
 }
 

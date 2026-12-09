@@ -99,10 +99,20 @@ export function validate(input: unknown, model: DataModel, opts: ValidateOptions
     }
     const parsed = schemas[name as ComponentName].safeParse(c);
     if (!parsed.success) {
+      const at = (path: PropertyKey[]) => `${id}${path.length ? `.${path.map(String).join(".")}` : ""}`;
+      // An object missing "@path" where a binding goes is a literal written in place of a figure: say so once.
+      const literal = new Set(
+        parsed.error.issues
+          .filter((e) => e.path[e.path.length - 1] === "@path" && e.code === "invalid_type")
+          .map((e) => at(e.path.slice(0, -1))),
+      );
+      for (const l of literal) add(l, 'must be bound with {"@path": ...}, not a literal');
       for (const e of parsed.error.issues) {
-        const field = e.path.map(String).join(".");
-        if (e.code === "unrecognized_keys") for (const k of e.keys) add(`${id}${field ? `.${field}` : ""}.${k}`, `${name} has no property ${k}`);
-        else add(`${id}${field ? `.${field}` : ""}`, e.message);
+        if (e.path[e.path.length - 1] === "@path" && literal.has(at(e.path.slice(0, -1)))) continue;
+        if (e.code === "unrecognized_keys") {
+          if (literal.has(at(e.path))) continue;
+          for (const k of e.keys) add(`${at(e.path)}.${k}`, `${name} has no property ${k}`);
+        } else add(at(e.path), e.message);
       }
       return;
     }
@@ -110,7 +120,7 @@ export function validate(input: unknown, model: DataModel, opts: ValidateOptions
     for (const b of bindingsOf(c)) {
       if (resolve(model, b.path) !== undefined) continue;
       const obsId = /^\/observations\/([^/]+)$/.exec(b.path)?.[1];
-      add(`${id}.${b.field}`, obsId ? `observation ${obsId} was not collected in this run` : `${b.path} names nothing in this data`);
+      add(`${id}.${b.field}`, `${b.path} names nothing in this data${obsId ? `: observation ${obsId} was not collected in this run` : ""}`);
     }
     if ((opts.textNumbers ?? "reject") === "reject") {
       for (const t of writtenText(comp)) {
