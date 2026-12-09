@@ -118,7 +118,13 @@ export function shortName(name: string): string {
     prev = s
     s = s.replace(LEGAL_TAIL, '').replace(/[\s,&-]+$/, '')
   }
-  return s || name.trim()
+  s = s || name.trim()
+  return COMMON_NAME[s] ?? s
+}
+
+/** Where the name people use is shorter than the legal one, after suffixes are gone. */
+const COMMON_NAME: Record<string, string> = {
+  'Taiwan Semiconductor Manufacturing': 'Taiwan Semiconductor',
 }
 
 export type TitleSize = 'lg' | 'md' | 'sm'
