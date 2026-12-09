@@ -1923,6 +1923,31 @@
         "README.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-09-demo-script-v017",
+      "source": "Nissan, 9 Dec 09:24 UTC, project thread: \"setup voice booth and give us the name of the video entries to do our re-record on\"; and 8 Dec: redo the demo scripts and recorded videos to fit the delivered improvements.",
+      "asks": [
+        {
+          "id": "demo-script-v017",
+          "summary": "Rewrite the GapWatch demo script for v0.1.7 (test alert, pins, history, holdings, Act, due diligence, dApp Store close) and name the booth files."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "demo-script-v017",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code (Fable 5.2, cloud session, ReddiREDD project thread), builder",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+      "owned_paths": [
+        "docs/demo/DEMO-SCRIPT.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
