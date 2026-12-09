@@ -4,11 +4,12 @@ import { Text, View } from 'react-native'
 import { cn } from 'heroui-native/utils'
 
 import { actGate, type ActSide } from '@/features/gap/act'
+import { DD_ENABLED } from '@/features/gap/data-access/use-dd-card'
 import type { GapReading, Signal, Thresholds } from '@/features/gap/gap-engine'
 import { fmtTokens } from '@/features/gap/holdings'
 import { Squish } from '@/features/gap/ui/gap-ui-motion'
 
-/** Held tag plus Act / Reduce under a wrapper row on the board (issues #15 and #16). */
+/** Held tag, Act / Reduce (issues #15 and #16) and the due-diligence link (#65) under a wrapper row. */
 export function GapUiActRow({
   reading,
   signals,
@@ -25,7 +26,9 @@ export function GapUiActRow({
   const sides: ActSide[] = []
   if (signals.some((s) => s.kind === 'buy-in')) sides.push('buy')
   if (heldTokens > 0) sides.push('reduce')
-  if (!sides.length) return null
+  // Due diligence is an optional extra on the live board; the sample board has no backend to ask.
+  const diligence = DD_ENABLED && live
+  if (!sides.length && !diligence) return null
 
   return (
     <View className="flex-row flex-wrap items-center gap-2">
@@ -61,6 +64,22 @@ export function GapUiActRow({
           </Squish>
         )
       })}
+      {diligence ? (
+        <Squish
+          accessibilityHint="Opens token due diligence composed by Reddi-REDD's agent"
+          accessibilityRole="button"
+          className="rounded-full border border-neutral-300 px-4 py-1.5 dark:border-line"
+          onPress={() => {
+            void Haptics.selectionAsync()
+            router.push({
+              pathname: '/diligence',
+              params: { issuer: reading.quote.issuer, mint: reading.quote.mint, symbol: reading.quote.symbol },
+            })
+          }}
+        >
+          <Text className="text-sm font-bold text-neutral-700 dark:text-ink">Due diligence</Text>
+        </Squish>
+      ) : null}
     </View>
   )
 }

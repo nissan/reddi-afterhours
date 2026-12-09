@@ -1753,6 +1753,77 @@
         "docs/screenshots/alert.gif",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-09-native-board-catalog-build",
+      "source": "Owner on 9 December 2026 (11:26 Sydney): asks are for the submission unless he says otherwise; spawn the threads needed. Coordinator assigned #64 (board from the shared catalog) to this thread; shapes agreed with the reddi-ui catalog thread.",
+      "asks": [
+        {
+          "id": "native-board-catalog",
+          "summary": "Draw the GapWatch board's wrapper rows from shared-catalog data through a native catalog renderer, before submission, look and behaviour unchanged, no runtime dependency on Reddi-REDD."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "native-board-catalog",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/64",
+          "body_sha256": "9112f133a548e1ae2527ab0c86848a8449801d27f54254fd08a58146e37b1d42"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code (Opus 5.5, cloud session, ReddiREDD project thread), builder for #64",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/64",
+      "owned_paths": [
+        "src/features/gap/catalog/*",
+        "src/features/gap/ui/catalog/*",
+        "src/features/gap/ui/gap-ui-wrapper-row.tsx",
+        "planning/intake.json",
+        "planning/graph.json",
+        "docs/issues/AH-021.md",
+        "src/vendor/reddi-ui/*",
+        "scripts/sync-catalog.mjs",
+        "package.json",
+        "package-lock.json",
+        ".prettierignore",
+        "eslint.config.js"
+      ]
+    },
+    {
+      "id": "2026-12-09-dd-card-boundary",
+      "source": "Owner on 9 December 2026 (11:45 Sydney), decision card in the #64 thread: 'Yes, via Reddi-REDD agent' for the GapWatch due-diligence card (#65). Coordinator assigned #65 to this thread after #64.",
+      "asks": [
+        {
+          "id": "dd-card-via-redd",
+          "summary": "Let GapWatch show a due-diligence card composed by Reddi-REDD's agent, before submission, validated on device, keys off the APK."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "dd-card-via-redd",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/65",
+          "body_sha256": "ab846f44ebb509e71b697581e87f22988498ddbc271d3ddb1731376c0f72e3fc"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code (Opus 5.5, cloud session, ReddiREDD project thread), builder for #64 then #65",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/65",
+      "owned_paths": [
+        "AGENTS.md",
+        "planning/intake.json",
+        "planning/graph.json",
+        "docs/issues/AH-022.md",
+        "src/features/gap/dd/*",
+        "src/features/gap/data-access/use-dd-card.ts",
+        "src/features/gap/gap-feature-diligence.tsx",
+        "src/app/(gaps)/diligence.tsx",
+        "src/app/(gaps)/_layout.tsx",
+        "src/features/gap/ui/gap-ui-act.tsx",
+        "supabase/functions/gapwatch/index.ts",
+        "fixtures/dd/*",
+        "README.md"
+      ]
     }
   ]
 }
