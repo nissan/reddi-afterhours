@@ -18,31 +18,39 @@ Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the 
 ## Judge path: four steps
 
 1. **Download.** On a phone or Seeker, get
-   [gapwatch-v0.1.3-arm64-v8a.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.3/gapwatch-v0.1.3-arm64-v8a.apk)
+   [gapwatch-v0.1.5-arm64-v8a.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.5/gapwatch-v0.1.5-arm64-v8a.apk)
    (48 MB). On an x86_64 emulator, get the universal
-   [gapwatch-v0.1.3.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.3/gapwatch-v0.1.3.apk)
-   (145 MB) instead. Both are on the [v0.1.3 release](https://github.com/nissan/reddi-afterhours/releases/tag/v0.1.3).
+   [gapwatch-v0.1.5.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.5/gapwatch-v0.1.5.apk)
+   (145 MB) instead. Both are on the [v0.1.5 release](https://github.com/nissan/reddi-afterhours/releases/tag/v0.1.5).
 2. **Install.** Allow installs from your browser or file manager, then open the APK.
 3. **Open.** GapWatch shows the live gap board straight away, with no sign-in needed to look.
 4. **Sign in and save.** On the Alerts tab, set your two lines and tap **Sign in with your wallet and
    save**, then approve in your wallet. Signing in signs a message only: no transaction and no fee.
+   Tip: if your wallet opens but shows no sign-in request, it was asleep; leave it open and tap the
+   button again.
 
-| Wallet tested (8 Dec, v0.1.3, Android 15 emulator) | Version | Result |
-| --- | --- | --- |
-| Solflare | 2.33.3 | Signs in and saves |
-| Fake Wallet (Solana Mobile test wallet) | 1.0 | Signs in and saves. Its sheet says "Verification failed" next to GapWatch: Fake Wallet can't verify a custom-scheme app identity. Sign-in still works. Solflare shows no such label. |
-| Phantom | 26.44.0 | v0.1.3 asks for devnet, so Phantom says "Incorrect mode" unless its Testnet mode is on. The next release signs in on mainnet (still a message only) and drops this step. |
+| Wallet tested (9 Dec, v0.1.5, Android 15 emulator) | Version | Approve | Reject |
+| --- | --- | --- | --- |
+| Solflare | 2.33.3 | Signs in and saves | "Sign-in cancelled in your wallet. Nothing was saved." |
+| Phantom | 26.44.0 | Signs in and saves (Connect, then Sign message) | "Sign-in cancelled in your wallet. Nothing was saved." |
+
+We also check builds with Solana Mobile's developer test wallet (`fakewallet`, debugging only): it signs in
+and saves on v0.1.5. All three show the GapWatch name and icon from [gapwatch-mu.vercel.app](https://gapwatch-mu.vercel.app),
+which publishes the app's [Digital Asset Links](https://gapwatch-mu.vercel.app/.well-known/assetlinks.json)
+for package `tech.reddi.afterhours` and the signing certificate below. Wallets verify the app against it:
+the test wallet reports "Verification successful" and Phantom shows no identity warning (checked 9 Dec,
+[#45](https://github.com/nissan/reddi-afterhours/issues/45)).
 
 | APK | SHA-256 |
 | --- | --- |
-| `gapwatch-v0.1.3-arm64-v8a.apk` | `bb9e1d3b8272b4faf7b187636bea8ff0ac93228291d86b8471c736827c6443e6` |
-| `gapwatch-v0.1.3.apk` (universal) | `8c45ab43ab3b12dff846f0ece16ebcedb7727122a5b46002c003713c62d142a9` |
+| `gapwatch-v0.1.5-arm64-v8a.apk` | `73c7290eed4749de7c0c8e2d02ed39a9265914bb696b469b61f8b09e4164ae1f` |
+| `gapwatch-v0.1.5.apk` (universal) | `3902510c1a9195871753732c633f3e10529b9d5ee14455f3d2ec8b2f8dca1c37` |
 
 Both are signed with certificate SHA-256
 `BF:AA:30:9F:C4:6D:44:9F:0C:84:C2:F2:2D:23:79:BD:07:D8:AE:B8:CE:1B:E7:43:8D:59:05:0E:D5:67:D4:5B`.
 
 **Demo video (≤3 min):** link added at submission. It shows the wallet sign-in on an Android emulator with
-Fake Wallet, the live gap board and an alert.
+Phantom or Solflare, the live gap board and an alert.
 
 ## What it does
 
@@ -80,8 +88,8 @@ link.
 - **Template:** `expo-kit-wallet` (Expo SDK 58, React Native 0.88, `@solana/kit`, `@wallet-ui/react-native-kit`).
 - **Mobile Wallet Adapter:** saving alert settings signs in with Sign In With Solana through MWA. It's a
   message signature (no transaction, no fee). The backend verifies the Ed25519 signature, the domain,
-  the address and a 5-minute Issued At window before storing anything. v0.1.3 asks the wallet for devnet;
-  the next release asks for mainnet so Phantom works in its default mode. Either way it moves no funds.
+  the address and a 5-minute Issued At window before storing anything. Sign-in asks the wallet for
+  mainnet (from v0.1.5), so Phantom works in its default mode; it still moves no funds.
 - **Seeker:** the wallet tab shows the Seeker Genesis Token badge and `.skr` name (template hooks). The
   backend checks Genesis Token ownership on mainnet (read-only) and gives holders the 1-minute tier.
 - **Token-2022 on-chain reads:** the scan reads each mint's `scaledUiAmountConfig` multiplier and
