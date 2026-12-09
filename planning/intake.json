@@ -1640,6 +1640,42 @@
       ]
     },
     {
+      "id": "2026-12-09-shared-ui-tickets",
+      "source": "Owner on 9 December 2026 (10:27 Sydney), after the 8 Dec shared agent-renderable UI proposal: use reddi-workbench to scope it into clear goal-oriented tickets and file them as issues for building later.",
+      "asks": [
+        {
+          "id": "shared-ui-native-board",
+          "summary": "Draw the gap board from the shared catalog native renderer, no visual change and no runtime dependency on Reddi-REDD."
+        },
+        {
+          "id": "shared-ui-dd-card",
+          "summary": "Show a cited due-diligence card for a watched wrapper; needs the owner boundary decision."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "shared-ui-native-board",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/64",
+          "body_sha256": "139f9d8ed897bf85c423b54fd695faee29dddc015c33f6e5491805cf7ee0c8ea"
+        },
+        {
+          "ask": "shared-ui-dd-card",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/65",
+          "body_sha256": "51d46a92e1982dc660e5642cf70238d4679e58fc9a0a903cbf9a4a7b221def69"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code (Opus 5.5, cloud session for the ReddiREDD project thread), filing tickets only; no build",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/64",
+      "owned_paths": [
+        "planning/graph.json",
+        "planning/intake.json",
+        "docs/issues/AH-02*.md"
+      ]
+    },
+    {
       "id": "2026-12-09-identity-content-type",
       "source": "Nissan 9 Dec 00:00 UTC card: 'Keep digging (up to ~2h)' on Phantom/Fake Wallet identity warning.",
       "asks": [
