@@ -1,11 +1,3 @@
 {
-  "headers": [
-    {
-      "source": "/.well-known/assetlinks.json",
-      "headers": [
-        { "key": "Content-Type", "value": "application/json" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" }
-      ]
-    }
-  ]
+  "rewrites": [{ "source": "/.well-known/assetlinks.json", "destination": "/api/well-known-assetlinks" }]
 }
