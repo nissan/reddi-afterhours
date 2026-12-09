@@ -1674,6 +1674,35 @@
         "planning/intake.json",
         "docs/issues/AH-02*.md"
       ]
+    },
+    {
+      "id": "2026-12-09-native-board-catalog-build",
+      "source": "Owner on 9 December 2026 (11:26 Sydney): asks are for the submission unless he says otherwise; spawn the threads needed. Coordinator assigned #64 (board from the shared catalog) to this thread; shapes agreed with the reddi-ui catalog thread.",
+      "asks": [
+        {
+          "id": "native-board-catalog",
+          "summary": "Draw the GapWatch board's wrapper rows from shared-catalog data through a native catalog renderer, before submission, look and behaviour unchanged, no runtime dependency on Reddi-REDD."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "native-board-catalog",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/64",
+          "body_sha256": "9112f133a548e1ae2527ab0c86848a8449801d27f54254fd08a58146e37b1d42"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code (Opus 5.5, cloud session, ReddiREDD project thread), builder for #64",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/64",
+      "owned_paths": [
+        "src/features/gap/catalog/*",
+        "src/features/gap/ui/catalog/*",
+        "src/features/gap/ui/gap-ui-wrapper-row.tsx",
+        "planning/intake.json",
+        "planning/graph.json",
+        "docs/issues/AH-021.md"
+      ]
     }
   ]
 }

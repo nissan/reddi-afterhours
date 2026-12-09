@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react'
-import { Text, View } from 'react-native'
-import { cn } from 'heroui-native/utils'
+import { useMemo, type ReactNode } from 'react'
 
-import { ISSUERS, type GapReading, type Signal, type Thresholds } from '@/features/gap/gap-engine'
-import { toneOf } from '@/features/gap/board-view'
-import { compactUsd, fmtGap, gapPct, REDEMPTION_LABEL, signalLabel, usd } from '@/features/gap/ui/gap-format'
-import { ChangeFlash, Glow, RollingNumber } from '@/features/gap/ui/gap-ui-motion'
-import { GapBar, TokenMark, TONE_BORDER, TONE_TEXT } from '@/features/gap/ui/gap-ui-parts'
+import { wrapperRowOf } from '@/features/gap/catalog/board-catalog'
+import type { DataModel, WrapperStock } from '@/features/gap/catalog/contract'
+import type { GapReading, Signal, Thresholds } from '@/features/gap/gap-engine'
+import { CatalogWrapperRow } from '@/features/gap/ui/catalog/catalog-renderer'
 
+/**
+ * One wrapper card on the board, drawn from shared-catalog data (#64): the reading becomes a
+ * WrapperRow with cited observations, and the catalog's native renderer draws it.
+ */
 export function GapUiWrapperRow({
   reading,
   signals,
@@ -20,48 +21,29 @@ export function GapUiWrapperRow({
   /** Held tag and Act / Reduce, when they apply. */
   footer?: ReactNode
 }) {
-  const issuer = ISSUERS[reading.quote.issuer]
-  const tone = toneOf(reading, signals)
+  const { model, row, stock } = useMemo(() => {
+    const q = reading.quote
+    // The share this row is measured against, recovered from the reading (one token = sharesPerToken shares).
+    const shareUsd = reading.fairTokenUsd / q.sharesPerToken
+    const board = {
+      id: q.symbol,
+      ticker: q.symbol,
+      name: q.symbol,
+      reference: { priceUsd: shareUsd, at: reading.reference.at.toISOString() },
+    }
+    const model: DataModel = { observations: {}, wrappers: {} }
+    const row = wrapperRowOf(model, board, { reading, signals }, { scannedAt: reading.reference.at, origin: 'live' })
+    const stock: WrapperStock = {
+      ticker: board.ticker,
+      name: board.name,
+      thresholds: {
+        riskPct: thresholds.riskPct,
+        bandPct: thresholds.band.kind === 'pct-below' ? thresholds.band.pct : 0,
+      },
+      rows: [row],
+    }
+    return { model, row, stock }
+  }, [reading, signals, thresholds])
 
-  return (
-    <View
-      accessibilityLabel={`${issuer.name} ${reading.quote.symbol}, gap ${gapPct(reading)}`}
-      className={cn('gap-3 rounded-2xl border bg-white p-4 dark:bg-panel', TONE_BORDER[tone])}
-    >
-      <ChangeFlash value={reading.gap} />
-      <Glow
-        active={tone === 'risk'}
-        className="absolute -inset-px rounded-2xl border-2 border-red-500 dark:border-risk"
-      />
-      <View className="flex-row items-center gap-3">
-        <TokenMark image={reading.quote.image} issuer={reading.quote.issuer} issuerImage={reading.quote.issuerImage} />
-        <View className="flex-1">
-          <Text className="text-base font-semibold text-neutral-900 dark:text-ink">{issuer.name}</Text>
-          <Text className="text-xs text-neutral-500 dark:text-dim">
-            {reading.quote.symbol} · {usd(reading.quote.priceUsd)} · pool {compactUsd(reading.quote.reserveUsd)}
-          </Text>
-        </View>
-        <RollingNumber
-          className={cn('text-2xl font-black tabular-nums', TONE_TEXT[tone])}
-          format={fmtGap}
-          value={reading.gap}
-        />
-      </View>
-
-      {reading.gap !== null ? <GapBar gap={reading.gap} thresholds={thresholds} tone={tone} /> : null}
-
-      {signals.map((s) => (
-        <Text
-          key={`${s.kind}-${s.reason ?? ''}`}
-          className={cn('text-sm font-semibold', TONE_TEXT[s.kind === 'risk' ? 'risk' : 'band'])}
-        >
-          {signalLabel(s)}
-        </Text>
-      ))}
-      <Text className="text-xs text-neutral-500 dark:text-dim">
-        {REDEMPTION_LABEL[reading.redemption]} · {issuer.redeemers}
-      </Text>
-      {footer}
-    </View>
-  )
+  return <CatalogWrapperRow footer={footer} model={model} row={row} stock={stock} />
 }
