@@ -1676,6 +1676,33 @@
       ]
     },
     {
+      "id": "2026-12-09-identity-content-type",
+      "source": "Nissan 9 Dec 00:00 UTC card: 'Keep digging (up to ~2h)' on Phantom/Fake Wallet identity warning.",
+      "asks": [
+        {
+          "id": "identity-ctype",
+          "summary": "Serve assetlinks.json with Content-Type exactly application/json so the Solana Mobile verifier accepts it"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "identity-ctype",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/45",
+          "body_sha256": "6473ff980013b377620c661b2ff1af89f34369051875ca8e2f7aaa25cc2f7111"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/45",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-identity-ctype",
+      "owned_paths": [
+        "site/vercel.json",
+        "site/api/well-known-assetlinks.js",
+        "site/.well-known/assetlinks.json",
+        "planning/intake.json"
+      ]
+    },
+    {
       "id": "2026-12-09-native-board-catalog-build",
       "source": "Owner on 9 December 2026 (11:26 Sydney): asks are for the submission unless he says otherwise; spawn the threads needed. Coordinator assigned #64 (board from the shared catalog) to this thread; shapes agreed with the reddi-ui catalog thread.",
       "asks": [
