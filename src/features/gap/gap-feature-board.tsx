@@ -20,6 +20,7 @@ import {
   type TitleSize,
 } from '@/features/gap/board-view'
 import { usePins } from '@/features/gap/data-access/use-pins'
+import { boardDiffers, holdBoard, snapshot, type HeldBoard } from '@/features/gap/held-order'
 import { historyLine, parseHistory, summarise } from '@/features/gap/history'
 import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
 import { GapUiActRow } from '@/features/gap/ui/gap-ui-act'
@@ -71,9 +72,17 @@ export function GapFeatureBoard() {
     [data, at, thresholds],
   )
   const hero = useMemo(() => heroOf(stocks), [stocks])
+  // Hold the order while someone browses, so a scan never moves a row under their finger;
+  // a pull re-sorts, and so does the switch from the bundled sample to live data.
+  const [resort, setResort] = useState(0)
+  const holdKey = `${resort}:${data?.origin ?? ''}`
+  const [held, setHeld] = useState<HeldBoard | null>(null)
+  if (stocks.length && held?.key !== holdKey) setHeld(snapshot(holdKey, stocks))
+  const ordered = useMemo(() => holdBoard(stocks, held?.key === holdKey ? held : null), [stocks, held, holdKey])
+  const resortable = useMemo(() => boardDiffers(stocks, ordered), [stocks, ordered])
   const shown = useMemo(
-    () => stocks.filter(({ stock }) => matchesQuery(stock, query) && (!pinnedOnly || pins.includes(stock.id))),
-    [stocks, query, pinnedOnly, pins],
+    () => ordered.filter(({ stock }) => matchesQuery(stock, query) && (!pinnedOnly || pins.includes(stock.id))),
+    [ordered, query, pinnedOnly, pins],
   )
   // How similar recorded gaps ended at the next open (#14): the app's own record, never a forecast.
   const past = useMemo(() => {
@@ -99,6 +108,8 @@ export function GapFeatureBoard() {
             setPulling(true)
             setNow(new Date())
             await Promise.all([quotes.refetch(), holdings.owner ? holdings.query.refetch() : undefined])
+            // Re-sort on the fresh data, not the board as it was before the pull.
+            setResort((n) => n + 1)
             setPulling(false)
             void Haptics.selectionAsync()
           }}
@@ -132,6 +143,11 @@ export function GapFeatureBoard() {
       <GapUiHoldings holdings={holdings} />
       <GapUiTestAlertHint />
       <GapBarLegend />
+      {resortable ? (
+        <Text className="text-xs text-neutral-500 dark:text-dim">
+          Order held while you browse · pull down to re-sort by widest gap
+        </Text>
+      ) : null}
 
       {stocks.length > 3 ? (
         <View className="flex-row items-center gap-2">

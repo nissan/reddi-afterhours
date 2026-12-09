@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 
 import { DD_ENABLED, useDdCard, useDdQuote, useDdRun } from '@/features/gap/data-access/use-dd-card'
-import { isMint } from '@/features/gap/dd/dd-card'
+import { isMint } from '@/features/gap/dd/dd-types'
 import { ISSUERS, type IssuerId } from '@/features/gap/gap-engine'
 import { DdCardView } from '@/features/gap/ui/catalog/card-renderer'
 import { ago } from '@/features/gap/ui/gap-format'
