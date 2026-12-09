@@ -37,9 +37,9 @@ Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the 
 We also check builds with Solana Mobile's developer test wallet (`fakewallet`, debugging only): it signs in
 and saves on v0.1.5. All three show the GapWatch name and icon from [gapwatch-mu.vercel.app](https://gapwatch-mu.vercel.app),
 which publishes the app's [Digital Asset Links](https://gapwatch-mu.vercel.app/.well-known/assetlinks.json)
-for package `tech.reddi.afterhours` and the signing certificate below. Phantom still labels the app
-"identity could not be verified" and the test wallet says "Verification failed"; neither blocks sign-in,
-and the cause is still open in [#45](https://github.com/nissan/reddi-afterhours/issues/45).
+for package `tech.reddi.afterhours` and the signing certificate below. Wallets verify the app against it:
+the test wallet reports "Verification successful" and Phantom shows no identity warning (checked 9 Dec,
+[#45](https://github.com/nissan/reddi-afterhours/issues/45)).
 
 | APK | SHA-256 |
 | --- | --- |
