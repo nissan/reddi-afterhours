@@ -1676,6 +1676,33 @@
       ]
     },
     {
+      "id": "2026-12-09-identity-content-type",
+      "source": "Nissan 9 Dec 00:00 UTC card: 'Keep digging (up to ~2h)' on Phantom/Fake Wallet identity warning.",
+      "asks": [
+        {
+          "id": "identity-ctype",
+          "summary": "Serve assetlinks.json with Content-Type exactly application/json so the Solana Mobile verifier accepts it"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "identity-ctype",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/45",
+          "body_sha256": "6473ff980013b377620c661b2ff1af89f34369051875ca8e2f7aaa25cc2f7111"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/45",
+      "owner": "Claude Code (Opus 5.5) on claude/ah-identity-ctype",
+      "owned_paths": [
+        "site/vercel.json",
+        "site/api/well-known-assetlinks.js",
+        "site/.well-known/assetlinks.json",
+        "planning/intake.json"
+      ]
+    },
+    {
       "id": "2026-12-09-long-names",
       "source": "Nissan 8 Dec 23:57 UTC: 'In Gapwatch we saw the text for Taiwan Semiconductor title going off the screen. we need to find a way to address this for really long company names so it looks better in UI'",
       "asks": [
