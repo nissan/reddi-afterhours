@@ -112,6 +112,15 @@ describe('shortName (SC-023-02, SC-023-03)', () => {
     assert.equal(shortName('Berkshire Hathaway Inc. (Class B)'), 'Berkshire Hathaway')
     assert.equal(shortName('Shell plc'), 'Shell')
   })
+  it('handles the live board names (9 Dec)', () => {
+    assert.equal(shortName('Taiwan Semiconductor Manufacturing - ADR'), 'Taiwan Semiconductor')
+    assert.equal(shortName('SK Hynix - ADR'), 'SK Hynix')
+    assert.equal(shortName('Alphabet Class A'), 'Alphabet')
+    assert.equal(shortName('Circle Internet Group'), 'Circle Internet')
+    assert.equal(shortName('Hims & Hers Health'), 'Hims & Hers Health')
+    assert.equal(shortName('BitMine Immersion Technologies'), 'BitMine Immersion Technologies')
+    assert.equal(titleSize(shortName('BitMine Immersion Technologies')), 'sm')
+  })
   it('drops a leading "The"', () => {
     assert.equal(shortName('The Walt Disney Company'), 'Walt Disney')
   })
