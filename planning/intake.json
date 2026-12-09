@@ -1925,6 +1925,32 @@
       ]
     },
     {
+      "id": "2026-12-09-defer-fillable-act",
+      "source": "Nissan 9 Dec: sign off and merge the outstanding GapWatch work; define outcome tickets for the optional ones but delay them until after the deadline. The funded-wallet reject shot and fillable-discount check from #16 become a deferred outcome.",
+      "asks": [
+        {
+          "id": "defer-fillable-act",
+          "summary": "Define the optional funded-wallet reject recording and fillable-discount check as an outcome, deferred past 15 Dec"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "defer-fillable-act",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/75",
+          "body_sha256": "60859c52d94045c6932b2ad824f13cacb959aa27193246c4aacaefa099a87e63"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/75",
+      "owner": "Claude Code (Opus 5.5) on claude/project-thread-jhv046",
+      "owned_paths": [
+        "planning/graph.json",
+        "planning/intake.json",
+        "docs/issues/AH-024.md"
+      ]
+    },
+    {
       "id": "2026-12-09-demo-script-v017",
       "source": "Nissan, 9 Dec 09:24 UTC, project thread: \"setup voice booth and give us the name of the video entries to do our re-record on\"; and 8 Dec: redo the demo scripts and recorded videos to fit the delivered improvements.",
       "asks": [
