@@ -1736,6 +1736,33 @@
         ".prettierignore",
         "eslint.config.js"
       ]
+    },
+    {
+      "id": "2026-12-09-dd-card-boundary",
+      "source": "Owner on 9 December 2026 (11:45 Sydney), decision card in the #64 thread: 'Yes, via Reddi-REDD agent' for the GapWatch due-diligence card (#65). Coordinator assigned #65 to this thread after #64.",
+      "asks": [
+        {
+          "id": "dd-card-via-redd",
+          "summary": "Let GapWatch show a due-diligence card composed by Reddi-REDD's agent, before submission, validated on device, keys off the APK."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "dd-card-via-redd",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/65",
+          "body_sha256": "ab846f44ebb509e71b697581e87f22988498ddbc271d3ddb1731376c0f72e3fc"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code (Opus 5.5, cloud session, ReddiREDD project thread), builder for #64 then #65",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/65",
+      "owned_paths": [
+        "AGENTS.md",
+        "planning/intake.json",
+        "planning/graph.json",
+        "docs/issues/AH-022.md"
+      ]
     }
   ]
 }
