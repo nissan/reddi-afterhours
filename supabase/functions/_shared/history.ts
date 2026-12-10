@@ -64,7 +64,7 @@ export interface BackfillCell {
   tokenGaveBack: number
 }
 
-/** Weekend gaps backfilled from CoinGecko token history, as counts only. */
+/** Closed-market gaps backfilled from CoinGecko token history for one session, as counts only. */
 export interface WeekendBackfill {
   source: 'coingecko-token-history'
   /** First and last open dates covered, YYYY-MM-DD. */
@@ -80,6 +80,8 @@ export interface GapHistory {
   outcomes: GapOutcome[]
   /** Older weekends from CoinGecko token history; absent until the backfill has run. */
   weekendBackfill?: WeekendBackfill
+  /** Weeknight overnight gaps from CoinGecko token history (#86); same shape, separate so v0.1.8 is unaffected. */
+  overnightBackfill?: WeekendBackfill
 }
 
 export interface HistorySummary {
@@ -91,7 +93,7 @@ export interface HistorySummary {
   /** Session of the gap being matched. Regular-hours gaps have no record to match. */
   session?: Session
   /** Set when our own record is too thin and the CoinGecko backfill has enough matches. */
-  backfill?: { n: number; shareCaughtUp: number; tokenGaveBack: number; from: string }
+  backfill?: { n: number; shareCaughtUp: number; tokenGaveBack: number; from: string; session: 'weekend' | 'overnight' }
 }
 
 /** The UTC instant of 09:30 New York time on a New York date, or null if that is not a trading open. */
@@ -210,17 +212,21 @@ export function summarise(
   )
   const n = hits.length
   if (n < MIN_MATCHES) {
-    const cell =
-      match.session === 'weekend' && band >= 0
-        ? history.weekendBackfill?.cells.find((c) => c.issuer === match.issuer && c.band === band)
-        : undefined
+    const source =
+      match.session === 'weekend'
+        ? history.weekendBackfill
+        : match.session === 'overnight'
+          ? history.overnightBackfill
+          : undefined
+    const cell = band >= 0 ? source?.cells.find((c) => c.issuer === match.issuer && c.band === band) : undefined
     const backfill =
-      cell && cell.n >= MIN_MATCHES && history.weekendBackfill
+      cell && cell.n >= MIN_MATCHES && source
         ? {
             n: cell.n,
             shareCaughtUp: cell.shareCaughtUp,
             tokenGaveBack: cell.tokenGaveBack,
-            from: history.weekendBackfill.from,
+            from: source.from,
+            session: match.session as 'weekend' | 'overnight',
           }
         : undefined
     return { n, closed: 0, medianOpenGapPct: null, since: history.since, ...(backfill ? { backfill } : {}) }
@@ -241,7 +247,8 @@ export function historyLine(s: HistorySummary): string {
   if (s.session === 'regular') return 'Similar gaps: the record covers closed-market gaps only.'
   if (s.backfill) {
     const b = s.backfill
-    return `${b.n} similar weekend gaps since ${day(`${b.from}T12:00:00Z`)} ${b.from.slice(0, 4)}: by Monday's open the share had caught up in ${b.shareCaughtUp} and the token had given back in ${b.tokenGaveBack} (CoinGecko token history).`
+    const open = b.session === 'weekend' ? "Monday's open" : 'the open'
+    return `${b.n} similar ${b.session} gaps since ${day(`${b.from}T12:00:00Z`)} ${b.from.slice(0, 4)}: by ${open} the share had caught up in ${b.shareCaughtUp} and the token had given back in ${b.tokenGaveBack} (CoinGecko token history).`
   }
   if (s.medianOpenGapPct === null) return `Similar gaps: not enough history yet (${s.n}).`
   return `${s.n} similar gaps since ${day(s.since)}: ${s.closed} closed by the open, median gap at the open ${s.medianOpenGapPct.toFixed(2)}% (GapWatch's own record).`
@@ -261,7 +268,13 @@ export function parseHistory(value: unknown): GapHistory | undefined {
       typeof o.closed === 'boolean',
   )
   const weekendBackfill = parseBackfill(v.weekendBackfill)
-  return { since: v.since, outcomes, ...(weekendBackfill ? { weekendBackfill } : {}) }
+  const overnightBackfill = parseBackfill(v.overnightBackfill)
+  return {
+    since: v.since,
+    outcomes,
+    ...(weekendBackfill ? { weekendBackfill } : {}),
+    ...(overnightBackfill ? { overnightBackfill } : {}),
+  }
 }
 
 function parseBackfill(value: unknown): WeekendBackfill | undefined {

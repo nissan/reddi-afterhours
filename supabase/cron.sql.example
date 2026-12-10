@@ -51,7 +51,7 @@ select cron.schedule(
   );
   $$
 );
--- 5. Weekend backfill from CoinGecko token history (#83): run once after deploying (not scheduled).
+-- 5. Weekend + overnight backfill from CoinGecko token history (#83, #86): run once after deploying (not scheduled).
 --    About 3 CoinGecko calls per priced wrapper for 12 weeks. Read the JSON result from
 --    net._http_response by the returned id; rerunning replaces the backfilled rows.
 -- select net.http_post(

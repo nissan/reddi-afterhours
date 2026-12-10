@@ -14,8 +14,8 @@ import { lastCloseBefore, newYorkParts, THIN_POOL_USD } from '../_shared/gap-eng
 import {
   BACKFILL_SOURCE,
   backfillCells,
-  weekendOutcomes,
-  weekendWindows,
+  closedOutcomes,
+  openWindows,
   type BackfillOutcome,
   type Candle,
 } from '../_shared/backfill.ts'
@@ -230,43 +230,47 @@ async function history(): Promise<GapHistory | undefined> {
   if (!first) return undefined
   const rows = await sql`select outcome from gapwatch.gap_outcomes where outcome->>'source' is null
                          order by open_date desc limit ${HISTORY_LIMIT}`
-  const weekendBackfill = await backfillSummary().catch(() => undefined)
+  const backfilled = await backfillSummary().catch(() => undefined)
   return {
     since: new Date(first.scanned_at).toISOString(),
     outcomes: rows.map((r) => r.outcome as GapOutcome),
-    ...(weekendBackfill ? { weekendBackfill } : {}),
+    ...(backfilled?.weekend ? { weekendBackfill: backfilled.weekend } : {}),
+    ...(backfilled?.overnight ? { overnightBackfill: backfilled.overnight } : {}),
   }
 }
 
-// ---- Weekend backfill from CoinGecko token history (#83) ----
+// ---- Closed-market backfill from CoinGecko token history (#83 weekends, #86 overnight) ----
 
 /** Counts change only when the backfill runs, so an isolate keeps them for a while. */
 const BACKFILL_TTL_MS = 10 * 60 * 1000
-let backfillCache: { at: number; value: GapHistory['weekendBackfill'] } | null = null
+type Backfilled = { weekend?: GapHistory['weekendBackfill']; overnight?: GapHistory['overnightBackfill'] }
+let backfillCache: { at: number; value: Backfilled } | null = null
 
-async function backfillSummary(): Promise<GapHistory['weekendBackfill']> {
+async function backfillSummary(): Promise<Backfilled> {
   if (backfillCache && Date.now() - backfillCache.at < BACKFILL_TTL_MS) return backfillCache.value
   const rows = await sql`select open_date, outcome->>'issuer' as issuer, (outcome->>'peakGapPct')::float8 as peak,
-                                outcome->>'mover' as mover
+                                outcome->>'mover' as mover, coalesce(outcome->>'session', 'weekend') as session
                          from gapwatch.gap_outcomes where outcome->>'source' = ${BACKFILL_SOURCE}`
-  let value: GapHistory['weekendBackfill'] = undefined
-  if (rows.length) {
-    const dates = rows
+  const summarise = (session: string) => {
+    const mine = rows.filter((r) => r.session === session)
+    if (!mine.length) return undefined
+    const dates = mine
       .map((r) => String(r.open_date instanceof Date ? r.open_date.toISOString() : r.open_date).slice(0, 10))
       .sort()
-    value = {
+    return {
       source: BACKFILL_SOURCE,
       from: dates[0],
       to: dates[dates.length - 1],
       cells: backfillCells(
-        rows.map((r) => ({
+        mine.map((r) => ({
           issuer: r.issuer,
           peakGapPct: Number(r.peak),
-          mover: r.mover === 'share' ? 'share' : 'token',
+          mover: r.mover === 'share' ? ('share' as const) : ('token' as const),
         })),
       ),
     }
   }
+  const value: Backfilled = { weekend: summarise('weekend'), overnight: summarise('overnight') }
   backfillCache = { at: Date.now(), value }
   return value
 }
@@ -287,7 +291,7 @@ async function hourlyCandles(mint: string, fromS: number, toS: number): Promise<
       limit: String(CANDLES_PER_CALL),
       before_timestamp: String(before),
       currency: 'usd',
-      // A quiet weekend hour carries the last price instead of leaving a hole at Friday's close.
+      // A quiet hour carries the last price instead of leaving a hole at the last close.
       include_empty_intervals: 'true',
     })) as { data?: { attributes?: { ohlcv_list?: Candle[] } } }
     calls++
@@ -302,8 +306,8 @@ async function hourlyCandles(mint: string, fromS: number, toS: number): Promise<
 }
 
 /**
- * POST /outcomes/backfill?weeks=12[&stock=tesla] (cron secret). Rebuilds the backfilled weekend
- * outcomes for every priced wrapper on the board, for weekends before our own record began.
+ * POST /outcomes/backfill?weeks=12[&stock=tesla] (cron secret). Rebuilds the backfilled weekend and
+ * overnight outcomes for every priced wrapper on the board, for opens before our own record began.
  */
 async function backfill(req: Request): Promise<Response> {
   const params = new URL(req.url).searchParams
@@ -319,8 +323,8 @@ async function backfill(req: Request): Promise<Response> {
   const until = newYorkParts(new Date(new Date(first.scanned_at).getTime() - 86_400_000)).date
   let from = newYorkParts(new Date(new Date(first.scanned_at).getTime() - weeks * 7 * 86_400_000)).date
   if (from < BACKFILL_EARLIEST) from = BACKFILL_EARLIEST
-  const windows = weekendWindows(from, until)
-  if (!windows.length) return json({ ok: true, from, until, weekends: 0, results: [] })
+  const windows = openWindows(from, until)
+  if (!windows.length) return json({ ok: true, from, until, opens: 0, results: [] })
   const fromS = Math.floor(windows[0].lastClose.getTime() / 1000) - 7200
   const toS = Math.floor(windows[windows.length - 1].openAt.getTime() / 1000) + 7200
 
@@ -332,13 +336,21 @@ async function backfill(req: Request): Promise<Response> {
         .filter((w) => w.priceUsd !== null && w.reserveUsd !== null && w.reserveUsd >= THIN_POOL_USD)
         .map((w) => ({ mint: w.mint, stockId: s.id, issuer: w.issuer, symbol: w.symbol })),
     )
-  const results: { mint: string; symbol: string; recorded: number; calls: number; error?: string }[] = []
+  const results: {
+    mint: string
+    symbol: string
+    recorded: number
+    weekend: number
+    overnight: number
+    calls: number
+    error?: string
+  }[] = []
   const queue = [...targets]
   async function worker() {
     for (let t = queue.shift(); t; t = queue.shift()) {
       try {
         const { candles, calls } = await hourlyCandles(t.mint, fromS, toS)
-        const outcomes: BackfillOutcome[] = weekendOutcomes(candles, t, windows)
+        const outcomes: BackfillOutcome[] = closedOutcomes(candles, t, windows)
         await sql.begin(async (tx) => {
           await tx`delete from gapwatch.gap_outcomes where mint = ${t.mint} and outcome->>'source' = ${BACKFILL_SOURCE}
                    and open_date >= ${from} and open_date <= ${until}`
@@ -347,12 +359,22 @@ async function backfill(req: Request): Promise<Response> {
                      on conflict do nothing`
           }
         })
-        results.push({ mint: t.mint, symbol: t.symbol, recorded: outcomes.length, calls })
+        const weekend = outcomes.filter((o) => o.session === 'weekend').length
+        results.push({
+          mint: t.mint,
+          symbol: t.symbol,
+          recorded: outcomes.length,
+          weekend,
+          overnight: outcomes.length - weekend,
+          calls,
+        })
       } catch (e) {
         results.push({
           mint: t.mint,
           symbol: t.symbol,
           recorded: 0,
+          weekend: 0,
+          overnight: 0,
           calls: 0,
           error: e instanceof Error ? e.message : 'error',
         })
@@ -366,7 +388,9 @@ async function backfill(req: Request): Promise<Response> {
     source: BACKFILL_SOURCE,
     from,
     until,
-    weekends: windows.length,
+    opens: windows.length,
+    weekend: results.reduce((n, r) => n + r.weekend, 0),
+    overnight: results.reduce((n, r) => n + r.overnight, 0),
     wrappers: targets.length,
     recorded: results.reduce((n, r) => n + r.recorded, 0),
     calls: results.reduce((n, r) => n + r.calls, 0),
