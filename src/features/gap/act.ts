@@ -23,7 +23,7 @@ export function actGate(r: GapReading, t: Thresholds, side: ActSide, heldTokens 
   if (r.state === 'market-closed') return { ok: false, reason: 'market closed' }
   if (r.state === 'no-price') return { ok: false, reason: 'no CoinGecko price' }
   if (r.state === 'thin') return { ok: false, reason: 'thin liquidity' }
-  if (r.state === 'suspect') return { ok: false, reason: 'price data suspect' }
+  if (r.state === 'suspect') return { ok: false, reason: 'CoinGecko price set aside as implausible' }
   if (side === 'reduce') return heldTokens > 0 ? { ok: true } : { ok: false, reason: 'not held in this wallet' }
   if (!classify(r, t).some((s) => s.kind === 'buy-in')) return { ok: false, reason: 'price left your band' }
   return { ok: true }
