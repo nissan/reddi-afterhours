@@ -2046,6 +2046,46 @@
         "planning/graph.json",
         "docs/issues/*"
       ]
+    },
+    {
+      "id": "2026-12-10-history-coverage-backfill",
+      "source": "Nissan 10 Dec 07:42 UTC: 'why do we have to wait tilll weekend for this'; chose 'CoinGecko backfill + wording fix' on the decision card at 07:54 UTC.",
+      "asks": [
+        {
+          "id": "regular-hours-wording",
+          "summary": "Say regular-hours gaps are outside the similar-gap record instead of showing (0)"
+        },
+        {
+          "id": "weekend-backfill",
+          "summary": "Backfill past weekends from CoinGecko history so weekend gaps show a rate now"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "regular-hours-wording",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/83",
+          "body_sha256": "cef28ae300f284d2ea5cf004fc925b9cdd1075ab4eb565b91432cb225f8793fb"
+        },
+        {
+          "ask": "weekend-backfill",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/83",
+          "body_sha256": "cef28ae300f284d2ea5cf004fc925b9cdd1075ab4eb565b91432cb225f8793fb"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/83",
+      "owner": "Claude Code (Opus 5.5, cloud session) on claude/ah-cg-backfill",
+      "owned_paths": [
+        "src/features/gap/history.ts",
+        "src/features/gap/history.test.ts",
+        "supabase/functions/_shared/history.ts",
+        "planning/intake.json",
+        "planning/graph.json",
+        "docs/issues/AH-026.md",
+        "docs/issues/AH-027.md"
+      ]
     }
   ]
 }

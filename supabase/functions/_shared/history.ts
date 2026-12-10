@@ -67,6 +67,8 @@ export interface HistorySummary {
   /** Median absolute gap at the open, percent; null under MIN_MATCHES. */
   medianOpenGapPct: number | null
   since: string
+  /** Session of the gap being matched. Regular-hours gaps have no record to match. */
+  session?: Session
 }
 
 /** The UTC instant of 09:30 New York time on a New York date, or null if that is not a trading open. */
@@ -177,6 +179,8 @@ export function summarise(
   history: GapHistory,
   match: { issuer: IssuerId; session: Session; gapPct: number },
 ): HistorySummary {
+  if (match.session === 'regular')
+    return { n: 0, closed: 0, medianOpenGapPct: null, since: history.since, session: 'regular' }
   const band = bandOf(match.gapPct)
   const hits = history.outcomes.filter(
     (o) => o.issuer === match.issuer && o.session === match.session && band >= 0 && bandOf(o.peakGapPct) === band,
@@ -196,6 +200,7 @@ function day(iso: string): string {
 
 /** One line for an alert or the gap detail. Past tense only: it describes the record, never this gap. */
 export function historyLine(s: HistorySummary): string {
+  if (s.session === 'regular') return 'Similar gaps: the record covers closed-market gaps only.'
   if (s.medianOpenGapPct === null) return `Similar gaps: not enough history yet (${s.n}).`
   return `${s.n} similar gaps since ${day(s.since)}: ${s.closed} closed by the open, median gap at the open ${s.medianOpenGapPct.toFixed(2)}% (GapWatch's own record).`
 }

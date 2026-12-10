@@ -140,6 +140,17 @@ describe('similar-gap history (UC-012)', () => {
     assert.doesNotMatch(historyLine(s), /closed|median|%/)
   })
 
+  it('a regular-hours gap says the record covers closed-market gaps, not "(0)"', () => {
+    const history: GapHistory = {
+      since: '2026-12-06T00:05:00Z',
+      outcomes: [2.1, 2.5, 3, 3.2, 3.9].map((p) => outcome({ peakGapPct: p, session: 'regular' as never })),
+    }
+    const s = summarise(history, { issuer: 'xstocks', session: 'regular', gapPct: 3.41 })
+    assert.equal(s.n, 0)
+    assert.equal(historyLine(s), 'Similar gaps: the record covers closed-market gaps only.')
+    assert.doesNotMatch(historyLine(s), /not enough|\(0\)/)
+  })
+
   it('SC-012-04: an alert carries past-tense history, never a prediction', () => {
     const at = new Date('2026-12-12T15:00:00Z') // Saturday
     const board = payload(at, 400, 413) // +3.25%
