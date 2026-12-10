@@ -13,6 +13,19 @@ export const STATE_LABEL: Record<Exclude<GapState, 'ok'>, string> = {
   'no-price': 'No CoinGecko price',
   thin: 'Pool too thin to price',
   'market-closed': 'Market closed',
+  suspect: 'Data suspect',
+}
+
+/** A wrapper left off the live rows, in one short phrase for the folded line under a stock. */
+export function foldedLabel(r: GapReading): string {
+  if (r.state === 'ok') return 'no price'
+  if (r.state === 'suspect' && r.quote.suspect)
+    return `data suspect (CoinGecko said ${usd(r.quote.suspect.priceUsd)}, no other wrapper agrees)`
+  return STATE_LABEL[r.state]
+    .replace(/^No /, 'no ')
+    .replace(/^Pool /, 'pool ')
+    .replace(/^Market /, 'market ')
+    .replace(/^Data /, 'data ')
 }
 
 export const REDEMPTION_LABEL: Record<Redemption, string> = {

@@ -2,7 +2,7 @@
  * The quotes payload the backend serves (issue #4) and the app reads (issue #5).
  * Dependency-free so the Deno backend can import it too.
  */
-import type { IssuerId, Reference, WrapperQuote } from './gap-engine.ts'
+import { screenImplausible, type IssuerId, type Reference, type WrapperQuote } from './gap-engine.ts'
 import type { GapHistory } from './history.ts'
 
 export interface StockQuotes {
@@ -52,9 +52,17 @@ export function parseQuotes(value: unknown): QuotesPayload {
         throw new Error(`quotes: bad price for ${w.mint}`)
       }
       if (!(w.sharesPerToken > 0)) throw new Error(`quotes: bad sharesPerToken for ${w.mint}`)
+      if (w.suspect !== undefined) {
+        const x = w.suspect
+        if (!(typeof x?.priceUsd === 'number' && x.priceUsd > 0) || !Number.isFinite(x.gapPct) || w.priceUsd !== null) {
+          throw new Error(`quotes: bad suspect price for ${w.mint}`)
+        }
+      }
       w.image = safeImage(w.image)
       w.issuerImage = safeImage(w.issuerImage)
     }
+    // Backends from before #80 send implausible prices as they came; screen them here too.
+    s.wrappers = screenImplausible(s.wrappers, s.reference.priceUsd)
     s.image = safeImage(s.image)
   }
   return v

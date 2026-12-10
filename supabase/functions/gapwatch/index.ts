@@ -20,6 +20,7 @@ import {
   scanBudget,
   scanQuotes,
   type CoinGeckoGet,
+  type GapAnomaly,
   type MintReader,
   type UniverseEntry,
 } from '../_shared/scan.ts'
@@ -128,11 +129,22 @@ async function scan(): Promise<Response> {
     await tx`insert into gapwatch.scans (scanned_at, payload, warnings, coingecko_calls)
              values (${r.quotes.generatedAt}, ${tx.json(r.quotes as never)}, ${tx.json(warnings as never)}, ${calls})`
   })
+  // The anomaly log is a record, not the board: a failure here (say, before its migration) never blocks a scan.
+  for (const a of r.anomalies) {
+    try {
+      await sql`insert into gapwatch.gap_anomalies (scanned_at, mint, stock_id, anomaly)
+                values (${a.scannedAt}, ${a.mint}, ${a.stockId}, ${sql.json(a as never)})`
+    } catch (e) {
+      warnings.push(`anomaly log failed: ${e instanceof Error ? e.message : 'error'}`)
+      break
+    }
+  }
   return json({
     ok: true,
     stocks: r.quotes.stocks.length,
     warnings,
     coingeckoCalls: calls,
+    anomalies: r.anomalies.length,
     scanCalls: r.calls,
     scanBudget: scanBudget(mints),
   })
@@ -209,6 +221,56 @@ async function history(): Promise<GapHistory | undefined> {
   if (!first) return undefined
   const rows = await sql`select outcome from gapwatch.gap_outcomes order by open_date desc limit ${HISTORY_LIMIT}`
   return { since: new Date(first.scanned_at).toISOString(), outcomes: rows.map((r) => r.outcome as GapOutcome) }
+}
+
+// ---- Implausible prices (#80) ----
+
+const ANOMALY_LIMIT = 1000
+
+/**
+ * GET /anomalies?from=YYYY-MM-DD: implausible prices held off the board, newest first, with a
+ * per-wrapper summary (scans seen, first and last seen, widest gap). Public market data only.
+ */
+async function anomalies(req: Request): Promise<Response> {
+  const from = new URL(req.url).searchParams.get('from') ?? '2026-12-01'
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return json({ error: 'from must be YYYY-MM-DD' }, 400)
+  const rows = await sql`select anomaly from gapwatch.gap_anomalies where scanned_at >= ${from}::date
+                         order by scanned_at desc limit ${ANOMALY_LIMIT}`
+  const list = rows.map((r) => r.anomaly as GapAnomaly)
+  const byMint = new Map<
+    string,
+    {
+      mint: string
+      symbol: string
+      stockId: string
+      scans: number
+      firstSeen: string
+      lastSeen: string
+      widestGapPct: number
+    }
+  >()
+  for (const a of list) {
+    const m = byMint.get(a.mint)
+    if (!m) {
+      byMint.set(a.mint, {
+        mint: a.mint,
+        symbol: a.symbol,
+        stockId: a.stockId,
+        scans: 1,
+        firstSeen: a.scannedAt,
+        lastSeen: a.scannedAt,
+        widestGapPct: a.gapPct,
+      })
+      continue
+    }
+    m.scans++
+    if (a.scannedAt < m.firstSeen) m.firstSeen = a.scannedAt
+    if (a.scannedAt > m.lastSeen) m.lastSeen = a.scannedAt
+    if (Math.abs(a.gapPct) > Math.abs(m.widestGapPct)) m.widestGapPct = a.gapPct
+  }
+  return json({ from, truncated: list.length === ANOMALY_LIMIT, summary: [...byMint.values()], anomalies: list }, 200, {
+    'cache-control': 'public, max-age=60',
+  })
 }
 
 const MAX_WATCHED = 50
@@ -341,6 +403,7 @@ Deno.serve(async (req) => {
       if (!secret || req.headers.get('x-gapwatch-cron') !== secret) return json({ error: 'forbidden' }, 403)
       return await outcomes(req)
     }
+    if (req.method === 'GET' && route === '/anomalies') return await anomalies(req)
     if (req.method === 'POST' && route === '/watchlist') return await saveWatchlist(req)
     if (route === '/dd-card' || route === '/dd-quote' || route === '/dd-run') return await ddCard(req, route)
     return json({ error: 'not found' }, 404)
