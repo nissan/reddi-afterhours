@@ -2046,6 +2046,31 @@
         "planning/graph.json",
         "docs/issues/*"
       ]
+    },
+    {
+      "id": "2026-12-10-weekend-capture-export",
+      "source": "Nissan 10 Dec 07:49 UTC: 'go' on exporting the stored 6 to 7 Dec weekend now instead of waiting for 12 to 13 Dec.",
+      "asks": [
+        {
+          "id": "export-stored-weekend",
+          "summary": "Export and summarise the stored 6 to 7 Dec weekend scans through Monday's open"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "export-stored-weekend",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/12",
+          "body_sha256": "34920081136975abed35029812b4da01b298020f819e74ce7d671fe8797ed830"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/12",
+      "owner": "Claude Code (Opus 5.5, cloud session) on claude/project-thread-v6u35r",
+      "owned_paths": [
+        "fixtures/live/*",
+        "planning/intake.json"
+      ]
     }
   ]
 }
