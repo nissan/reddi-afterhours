@@ -54,11 +54,32 @@ export interface ScanRow {
   payload: QuotesPayload
 }
 
+/** Backfilled weekend outcomes for one issuer and gap band (#83). */
+export interface BackfillCell {
+  issuer: IssuerId
+  band: number
+  n: number
+  /** Monday's price sat nearer the weekend peak than Friday's close. */
+  shareCaughtUp: number
+  tokenGaveBack: number
+}
+
+/** Weekend gaps backfilled from CoinGecko token history, as counts only. */
+export interface WeekendBackfill {
+  source: 'coingecko-token-history'
+  /** First and last open dates covered, YYYY-MM-DD. */
+  from: string
+  to: string
+  cells: BackfillCell[]
+}
+
 /** The history the backend serves inside /quotes. */
 export interface GapHistory {
   /** First stored scan: the record's start date. */
   since: string
   outcomes: GapOutcome[]
+  /** Older weekends from CoinGecko token history; absent until the backfill has run. */
+  weekendBackfill?: WeekendBackfill
 }
 
 export interface HistorySummary {
@@ -67,6 +88,10 @@ export interface HistorySummary {
   /** Median absolute gap at the open, percent; null under MIN_MATCHES. */
   medianOpenGapPct: number | null
   since: string
+  /** Session of the gap being matched. Regular-hours gaps have no record to match. */
+  session?: Session
+  /** Set when our own record is too thin and the CoinGecko backfill has enough matches. */
+  backfill?: { n: number; shareCaughtUp: number; tokenGaveBack: number; from: string }
 }
 
 /** The UTC instant of 09:30 New York time on a New York date, or null if that is not a trading open. */
@@ -177,12 +202,29 @@ export function summarise(
   history: GapHistory,
   match: { issuer: IssuerId; session: Session; gapPct: number },
 ): HistorySummary {
+  if (match.session === 'regular')
+    return { n: 0, closed: 0, medianOpenGapPct: null, since: history.since, session: 'regular' }
   const band = bandOf(match.gapPct)
   const hits = history.outcomes.filter(
     (o) => o.issuer === match.issuer && o.session === match.session && band >= 0 && bandOf(o.peakGapPct) === band,
   )
   const n = hits.length
-  if (n < MIN_MATCHES) return { n, closed: 0, medianOpenGapPct: null, since: history.since }
+  if (n < MIN_MATCHES) {
+    const cell =
+      match.session === 'weekend' && band >= 0
+        ? history.weekendBackfill?.cells.find((c) => c.issuer === match.issuer && c.band === band)
+        : undefined
+    const backfill =
+      cell && cell.n >= MIN_MATCHES && history.weekendBackfill
+        ? {
+            n: cell.n,
+            shareCaughtUp: cell.shareCaughtUp,
+            tokenGaveBack: cell.tokenGaveBack,
+            from: history.weekendBackfill.from,
+          }
+        : undefined
+    return { n, closed: 0, medianOpenGapPct: null, since: history.since, ...(backfill ? { backfill } : {}) }
+  }
   const abs = hits.map((o) => Math.abs(o.openGapPct)).sort((a, b) => a - b)
   const mid = Math.floor(n / 2)
   const median = n % 2 ? abs[mid] : (abs[mid - 1] + abs[mid]) / 2
@@ -196,6 +238,11 @@ function day(iso: string): string {
 
 /** One line for an alert or the gap detail. Past tense only: it describes the record, never this gap. */
 export function historyLine(s: HistorySummary): string {
+  if (s.session === 'regular') return 'Similar gaps: the record covers closed-market gaps only.'
+  if (s.backfill) {
+    const b = s.backfill
+    return `${b.n} similar weekend gaps since ${day(`${b.from}T12:00:00Z`)} ${b.from.slice(0, 4)}: by Monday's open the share had caught up in ${b.shareCaughtUp} and the token had given back in ${b.tokenGaveBack} (CoinGecko token history).`
+  }
   if (s.medianOpenGapPct === null) return `Similar gaps: not enough history yet (${s.n}).`
   return `${s.n} similar gaps since ${day(s.since)}: ${s.closed} closed by the open, median gap at the open ${s.medianOpenGapPct.toFixed(2)}% (GapWatch's own record).`
 }
@@ -213,5 +260,25 @@ export function parseHistory(value: unknown): GapHistory | undefined {
       Number.isFinite(o.openGapPct) &&
       typeof o.closed === 'boolean',
   )
-  return { since: v.since, outcomes }
+  const weekendBackfill = parseBackfill(v.weekendBackfill)
+  return { since: v.since, outcomes, ...(weekendBackfill ? { weekendBackfill } : {}) }
+}
+
+function parseBackfill(value: unknown): WeekendBackfill | undefined {
+  const b = value as WeekendBackfill | undefined
+  const date = /^\d{4}-\d{2}-\d{2}$/
+  if (!b || b.source !== 'coingecko-token-history' || !Array.isArray(b.cells)) return undefined
+  if (typeof b.from !== 'string' || !date.test(b.from) || typeof b.to !== 'string' || !date.test(b.to)) return undefined
+  const count = (x: unknown) => Number.isInteger(x) && (x as number) >= 0
+  const cells = b.cells.filter(
+    (c) =>
+      c &&
+      typeof c.issuer === 'string' &&
+      Number.isInteger(c.band) &&
+      count(c.n) &&
+      count(c.shareCaughtUp) &&
+      count(c.tokenGaveBack) &&
+      c.shareCaughtUp + c.tokenGaveBack === c.n,
+  )
+  return { source: b.source, from: b.from, to: b.to, cells }
 }

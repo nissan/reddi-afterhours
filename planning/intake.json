@@ -2110,6 +2110,53 @@
         "fixtures/live/*",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-10-history-coverage-backfill",
+      "source": "Nissan 10 Dec 07:42 UTC: 'why do we have to wait tilll weekend for this'; chose 'CoinGecko backfill + wording fix' on the decision card at 07:54 UTC. Chose 'Token-history backfill (labelled)' at 08:39 UTC.",
+      "asks": [
+        {
+          "id": "regular-hours-wording",
+          "summary": "Say regular-hours gaps are outside the similar-gap record instead of showing (0)"
+        },
+        {
+          "id": "weekend-backfill",
+          "summary": "Backfill past weekends from CoinGecko history so weekend gaps show a rate now"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "regular-hours-wording",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/83",
+          "body_sha256": "5e0c81445c81749435e3e96ab98a7f2409aa1a2ba7ef96f49f1bba8a1063f0a8"
+        },
+        {
+          "ask": "weekend-backfill",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/83",
+          "body_sha256": "5e0c81445c81749435e3e96ab98a7f2409aa1a2ba7ef96f49f1bba8a1063f0a8"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/83",
+      "owner": "Claude Code (Opus 5.5, cloud session) on claude/ah-cg-backfill",
+      "owned_paths": [
+        "src/features/gap/history.ts",
+        "src/features/gap/history.test.ts",
+        "supabase/functions/_shared/history.ts",
+        "planning/intake.json",
+        "planning/graph.json",
+        "docs/issues/AH-026.md",
+        "docs/issues/AH-027.md",
+        "src/features/gap/backfill.ts",
+        "src/features/gap/backfill.test.ts",
+        "supabase/functions/_shared/backfill.ts",
+        "supabase/functions/gapwatch/index.ts",
+        "supabase/cron.sql.example",
+        "scripts/sync-shared.mjs",
+        "docs/DECISIONS.md"
+      ]
     }
   ]
 }
