@@ -2157,6 +2157,40 @@
         "scripts/sync-shared.mjs",
         "docs/DECISIONS.md"
       ]
+    },
+    {
+      "id": "2026-12-10-overnight-backfill",
+      "source": "Nissan 10 Dec 23:20 UTC: 'Is there a way to fill the backfill before this weekend so that message doesnt appear?'; chose 'Backfill overnight gaps too' at 23:23 UTC.",
+      "asks": [
+        {
+          "id": "overnight-backfill",
+          "summary": "Backfill weeknight overnight gaps from CoinGecko token history so weekday gaps show a history line"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "overnight-backfill",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/86",
+          "body_sha256": "2e7814251eaf5e3c8c4048dbd64990104830f0dbab5d382233460fccb443cbbd"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/86",
+      "owner": "Claude Code (Opus 5.5, cloud session) on claude/ah-overnight-backfill",
+      "owned_paths": [
+        "src/features/gap/backfill.ts",
+        "src/features/gap/backfill.test.ts",
+        "src/features/gap/history.ts",
+        "supabase/functions/_shared/backfill.ts",
+        "supabase/functions/_shared/history.ts",
+        "supabase/functions/gapwatch/index.ts",
+        "supabase/cron.sql.example",
+        "docs/DECISIONS.md",
+        "planning/intake.json",
+        "planning/graph.json",
+        "docs/issues/AH-028.md"
+      ]
     }
   ]
 }
