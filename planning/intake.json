@@ -2049,7 +2049,7 @@
     },
     {
       "id": "2026-12-10-history-coverage-backfill",
-      "source": "Nissan 10 Dec 07:42 UTC: 'why do we have to wait tilll weekend for this'; chose 'CoinGecko backfill + wording fix' on the decision card at 07:54 UTC.",
+      "source": "Nissan 10 Dec 07:42 UTC: 'why do we have to wait tilll weekend for this'; chose 'CoinGecko backfill + wording fix' on the decision card at 07:54 UTC. Chose 'Token-history backfill (labelled)' at 08:39 UTC.",
       "asks": [
         {
           "id": "regular-hours-wording",
@@ -2065,13 +2065,13 @@
           "ask": "regular-hours-wording",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/83",
-          "body_sha256": "cef28ae300f284d2ea5cf004fc925b9cdd1075ab4eb565b91432cb225f8793fb"
+          "body_sha256": "5e0c81445c81749435e3e96ab98a7f2409aa1a2ba7ef96f49f1bba8a1063f0a8"
         },
         {
           "ask": "weekend-backfill",
           "disposition": "issue",
           "issue": "https://github.com/nissan/reddi-afterhours/issues/83",
-          "body_sha256": "cef28ae300f284d2ea5cf004fc925b9cdd1075ab4eb565b91432cb225f8793fb"
+          "body_sha256": "5e0c81445c81749435e3e96ab98a7f2409aa1a2ba7ef96f49f1bba8a1063f0a8"
         }
       ],
       "state": "working",
@@ -2084,7 +2084,14 @@
         "planning/intake.json",
         "planning/graph.json",
         "docs/issues/AH-026.md",
-        "docs/issues/AH-027.md"
+        "docs/issues/AH-027.md",
+        "src/features/gap/backfill.ts",
+        "src/features/gap/backfill.test.ts",
+        "supabase/functions/_shared/backfill.ts",
+        "supabase/functions/gapwatch/index.ts",
+        "supabase/cron.sql.example",
+        "scripts/sync-shared.mjs",
+        "docs/DECISIONS.md"
       ]
     }
   ]

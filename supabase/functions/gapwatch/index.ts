@@ -10,7 +10,15 @@ import {
   type GapHistory,
   type GapOutcome,
 } from '../_shared/history.ts'
-import { lastCloseBefore, newYorkParts } from '../_shared/gap-engine.ts'
+import { lastCloseBefore, newYorkParts, THIN_POOL_USD } from '../_shared/gap-engine.ts'
+import {
+  BACKFILL_SOURCE,
+  backfillCells,
+  weekendOutcomes,
+  weekendWindows,
+  type BackfillOutcome,
+  type Candle,
+} from '../_shared/backfill.ts'
 import type { QuotesPayload } from '../_shared/quotes.ts'
 import { verifySignIn, type SignedSession } from '../_shared/siws.ts'
 
@@ -191,7 +199,8 @@ async function recordOpen(nyDate: string, now: Date): Promise<{ date: string; re
     nyDate,
   )
   await sql.begin(async (tx) => {
-    await tx`delete from gapwatch.gap_outcomes where open_date = ${nyDate}`
+    // Our own record only: backfilled rows (#83) carry a source and stay.
+    await tx`delete from gapwatch.gap_outcomes where open_date = ${nyDate} and outcome->>'source' is null`
     for (const o of outcomes) {
       await tx`insert into gapwatch.gap_outcomes (mint, open_date, outcome) values (${o.mint}, ${nyDate}, ${tx.json(o as never)})`
     }
@@ -219,8 +228,150 @@ async function outcomes(req: Request): Promise<Response> {
 async function history(): Promise<GapHistory | undefined> {
   const [first] = await sql`select scanned_at from gapwatch.scans order by scanned_at asc limit 1`
   if (!first) return undefined
-  const rows = await sql`select outcome from gapwatch.gap_outcomes order by open_date desc limit ${HISTORY_LIMIT}`
-  return { since: new Date(first.scanned_at).toISOString(), outcomes: rows.map((r) => r.outcome as GapOutcome) }
+  const rows = await sql`select outcome from gapwatch.gap_outcomes where outcome->>'source' is null
+                         order by open_date desc limit ${HISTORY_LIMIT}`
+  const weekendBackfill = await backfillSummary().catch(() => undefined)
+  return {
+    since: new Date(first.scanned_at).toISOString(),
+    outcomes: rows.map((r) => r.outcome as GapOutcome),
+    ...(weekendBackfill ? { weekendBackfill } : {}),
+  }
+}
+
+// ---- Weekend backfill from CoinGecko token history (#83) ----
+
+/** Counts change only when the backfill runs, so an isolate keeps them for a while. */
+const BACKFILL_TTL_MS = 10 * 60 * 1000
+let backfillCache: { at: number; value: GapHistory['weekendBackfill'] } | null = null
+
+async function backfillSummary(): Promise<GapHistory['weekendBackfill']> {
+  if (backfillCache && Date.now() - backfillCache.at < BACKFILL_TTL_MS) return backfillCache.value
+  const rows = await sql`select open_date, outcome->>'issuer' as issuer, (outcome->>'peakGapPct')::float8 as peak,
+                                outcome->>'mover' as mover
+                         from gapwatch.gap_outcomes where outcome->>'source' = ${BACKFILL_SOURCE}`
+  let value: GapHistory['weekendBackfill'] = undefined
+  if (rows.length) {
+    const dates = rows
+      .map((r) => String(r.open_date instanceof Date ? r.open_date.toISOString() : r.open_date).slice(0, 10))
+      .sort()
+    value = {
+      source: BACKFILL_SOURCE,
+      from: dates[0],
+      to: dates[dates.length - 1],
+      cells: backfillCells(
+        rows.map((r) => ({
+          issuer: r.issuer,
+          peakGapPct: Number(r.peak),
+          mover: r.mover === 'share' ? 'share' : 'token',
+        })),
+      ),
+    }
+  }
+  backfillCache = { at: Date.now(), value }
+  return value
+}
+
+/** The engine's holiday calendar starts in 2026, so the backfill never reaches further back. */
+const BACKFILL_EARLIEST = '2026-01-05'
+const BACKFILL_MAX_WEEKS = 40
+const CANDLES_PER_CALL = 1000
+const BACKFILL_CONCURRENCY = 4
+
+async function hourlyCandles(mint: string, fromS: number, toS: number): Promise<{ candles: Candle[]; calls: number }> {
+  const candles: Candle[] = []
+  let before = toS
+  let calls = 0
+  while (before > fromS && calls < 10) {
+    const body = (await cg(`/onchain/networks/solana/tokens/${mint}/ohlcv/hour`, {
+      aggregate: '1',
+      limit: String(CANDLES_PER_CALL),
+      before_timestamp: String(before),
+      currency: 'usd',
+      // A quiet weekend hour carries the last price instead of leaving a hole at Friday's close.
+      include_empty_intervals: 'true',
+    })) as { data?: { attributes?: { ohlcv_list?: Candle[] } } }
+    calls++
+    const list = body.data?.attributes?.ohlcv_list ?? []
+    if (!list.length) break
+    candles.push(...list)
+    const oldest = Math.min(...list.map((c) => c[0]))
+    if (list.length < CANDLES_PER_CALL || oldest >= before) break
+    before = oldest - 1
+  }
+  return { candles, calls }
+}
+
+/**
+ * POST /outcomes/backfill?weeks=12[&stock=tesla] (cron secret). Rebuilds the backfilled weekend
+ * outcomes for every priced wrapper on the board, for weekends before our own record began.
+ */
+async function backfill(req: Request): Promise<Response> {
+  const params = new URL(req.url).searchParams
+  const weeks = Number(params.get('weeks') ?? '12')
+  if (!Number.isInteger(weeks) || weeks < 1 || weeks > BACKFILL_MAX_WEEKS) {
+    return json({ error: `weeks must be 1 to ${BACKFILL_MAX_WEEKS}` }, 400)
+  }
+  const stock = params.get('stock')
+  const [board] = await sql`select payload from gapwatch.board where id = 1`
+  const [first] = await sql`select scanned_at from gapwatch.scans order by scanned_at asc limit 1`
+  if (!board || !first) return json({ error: 'no scan yet' }, 503)
+  // Stop the day before our own record starts, so the two never overlap.
+  const until = newYorkParts(new Date(new Date(first.scanned_at).getTime() - 86_400_000)).date
+  let from = newYorkParts(new Date(new Date(first.scanned_at).getTime() - weeks * 7 * 86_400_000)).date
+  if (from < BACKFILL_EARLIEST) from = BACKFILL_EARLIEST
+  const windows = weekendWindows(from, until)
+  if (!windows.length) return json({ ok: true, from, until, weekends: 0, results: [] })
+  const fromS = Math.floor(windows[0].lastClose.getTime() / 1000) - 7200
+  const toS = Math.floor(windows[windows.length - 1].openAt.getTime() / 1000) + 7200
+
+  const payload = board.payload as QuotesPayload
+  const targets = payload.stocks
+    .filter((s) => !stock || s.id === stock)
+    .flatMap((s) =>
+      s.wrappers
+        .filter((w) => w.priceUsd !== null && w.reserveUsd !== null && w.reserveUsd >= THIN_POOL_USD)
+        .map((w) => ({ mint: w.mint, stockId: s.id, issuer: w.issuer, symbol: w.symbol })),
+    )
+  const results: { mint: string; symbol: string; recorded: number; calls: number; error?: string }[] = []
+  const queue = [...targets]
+  async function worker() {
+    for (let t = queue.shift(); t; t = queue.shift()) {
+      try {
+        const { candles, calls } = await hourlyCandles(t.mint, fromS, toS)
+        const outcomes: BackfillOutcome[] = weekendOutcomes(candles, t, windows)
+        await sql.begin(async (tx) => {
+          await tx`delete from gapwatch.gap_outcomes where mint = ${t.mint} and outcome->>'source' = ${BACKFILL_SOURCE}
+                   and open_date >= ${from} and open_date <= ${until}`
+          for (const o of outcomes) {
+            await tx`insert into gapwatch.gap_outcomes (mint, open_date, outcome) values (${o.mint}, ${o.openDate}, ${tx.json(o as never)})
+                     on conflict do nothing`
+          }
+        })
+        results.push({ mint: t.mint, symbol: t.symbol, recorded: outcomes.length, calls })
+      } catch (e) {
+        results.push({
+          mint: t.mint,
+          symbol: t.symbol,
+          recorded: 0,
+          calls: 0,
+          error: e instanceof Error ? e.message : 'error',
+        })
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: BACKFILL_CONCURRENCY }, worker))
+  backfillCache = null
+  return json({
+    ok: true,
+    source: BACKFILL_SOURCE,
+    from,
+    until,
+    weekends: windows.length,
+    wrappers: targets.length,
+    recorded: results.reduce((n, r) => n + r.recorded, 0),
+    calls: results.reduce((n, r) => n + r.calls, 0),
+    results,
+  })
 }
 
 // ---- Implausible prices (#80) ----
@@ -397,6 +548,11 @@ Deno.serve(async (req) => {
       const secret = env('CRON_SECRET')
       if (!secret || req.headers.get('x-gapwatch-cron') !== secret) return json({ error: 'forbidden' }, 403)
       return new URL(req.url).searchParams.get('fast') === '1' ? await fastScan() : await scan()
+    }
+    if (req.method === 'POST' && route === '/outcomes/backfill') {
+      const secret = env('CRON_SECRET')
+      if (!secret || req.headers.get('x-gapwatch-cron') !== secret) return json({ error: 'forbidden' }, 403)
+      return await backfill(req)
     }
     if (req.method === 'POST' && route === '/outcomes') {
       const secret = env('CRON_SECRET')

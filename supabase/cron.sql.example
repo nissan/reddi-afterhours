@@ -51,3 +51,16 @@ select cron.schedule(
   );
   $$
 );
+-- 5. Weekend backfill from CoinGecko token history (#83): run once after deploying (not scheduled).
+--    About 3 CoinGecko calls per priced wrapper for 12 weeks. Read the JSON result from
+--    net._http_response by the returned id; rerunning replaces the backfilled rows.
+-- select net.http_post(
+--   url := 'https://<project-ref>.supabase.co/functions/v1/gapwatch/outcomes/backfill?weeks=12',
+--   headers := jsonb_build_object(
+--     'content-type', 'application/json',
+--     'x-gapwatch-cron', (select decrypted_secret from vault.decrypted_secrets where name = 'gapwatch_cron_secret')
+--   ),
+--   body := '{}'::jsonb,
+--   timeout_milliseconds := 150000
+-- );
+-- select status_code, content from net._http_response where id = <id>;
