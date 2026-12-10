@@ -22,7 +22,7 @@ import {
 import { usePins } from '@/features/gap/data-access/use-pins'
 import { boardDiffers, holdBoard, snapshot, type HeldBoard } from '@/features/gap/held-order'
 import { historyLine, parseHistory, summarise } from '@/features/gap/history'
-import { ago, SESSION_LABEL, STATE_LABEL, usd } from '@/features/gap/ui/gap-format'
+import { ago, foldedLabel, SESSION_LABEL, usd } from '@/features/gap/ui/gap-format'
 import { GapUiActRow } from '@/features/gap/ui/gap-ui-act'
 import { GapUiHero } from '@/features/gap/ui/gap-ui-hero'
 import { GapUiHoldings } from '@/features/gap/ui/gap-ui-holdings'
@@ -243,17 +243,7 @@ export function GapFeatureBoard() {
           {folded.length ? (
             <Text className="text-xs text-neutral-500 dark:text-dim">
               {folded
-                .map(
-                  ({ reading }) =>
-                    `${ISSUERS[reading.quote.issuer].name}: ${
-                      reading.state === 'ok'
-                        ? 'no price'
-                        : STATE_LABEL[reading.state]
-                            .replace(/^No /, 'no ')
-                            .replace(/^Pool /, 'pool ')
-                            .replace(/^Market /, 'market ')
-                    }`,
-                )
+                .map(({ reading }) => `${ISSUERS[reading.quote.issuer].name}: ${foldedLabel(reading)}`)
                 .join(' · ')}
             </Text>
           ) : null}

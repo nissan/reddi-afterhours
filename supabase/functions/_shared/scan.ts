@@ -2,7 +2,14 @@
  * Build the quotes payload from CoinGecko (issue #4). Dependency-free: the backend passes in a
  * CoinGecko getter and a mint reader, tests pass in recorded fixtures.
  */
-import { THIN_POOL_USD, type IssuerId, type WrapperQuote } from './gap-engine.ts'
+import {
+  screenImplausible,
+  sessionAt,
+  THIN_POOL_USD,
+  type IssuerId,
+  type Session,
+  type WrapperQuote,
+} from './gap-engine.ts'
 import { safeImage, type QuotesPayload, type StockQuotes } from './quotes.ts'
 
 export interface StockDef {
@@ -300,9 +307,31 @@ export async function discoverUniverse(get: CoinGeckoGet): Promise<Discovery> {
   return { entries: kept, warnings }
 }
 
+/** One implausible price held off the board (#80), kept so we can tell glitches from real dislocations. */
+export interface GapAnomaly {
+  scannedAt: string
+  session: Session
+  stockId: string
+  ticker: string
+  mint: string
+  issuer: IssuerId
+  symbol: string
+  /** CoinGecko's onchain price for one token, as received. */
+  priceUsd: number
+  referenceUsd: number
+  sharesPerToken: number
+  gapPct: number
+  reserveUsd: number | null
+  /** The other wrappers' prices per share on the same scan, for comparison. */
+  peerShareUsd: number[]
+  reason: 'implausible-gap'
+}
+
 export interface ScanResult {
   quotes: QuotesPayload
   warnings: string[]
+  /** Implausible prices held off the board this scan. */
+  anomalies: GapAnomaly[]
   /** CoinGecko requests made, for the quota budget. */
   calls: number
 }
@@ -331,13 +360,15 @@ export async function scanQuotes(
   }
 
   const stocks: StockQuotes[] = []
+  const anomalies: GapAnomaly[] = []
+  const { session } = sessionAt(now)
   for (const u of universe) {
     const ref = refs[u.stock.id] ?? null
     if (ref === null) {
       warnings.push(`${u.stock.id}: no underlying price; stock left off this board`)
       continue
     }
-    const wrappers: WrapperQuote[] = u.wrappers.map((w) => {
+    const raw: WrapperQuote[] = u.wrappers.map((w) => {
       const m = mintState[w.mint]
       return {
         issuer: w.issuer,
@@ -352,6 +383,31 @@ export async function scanQuotes(
         issuerImage: w.issuerImage,
       }
     })
+    const wrappers = screenImplausible(raw, ref)
+    for (const w of wrappers) {
+      if (!w.suspect) continue
+      anomalies.push({
+        scannedAt: now.toISOString(),
+        session,
+        stockId: u.stock.id,
+        ticker: u.stock.ticker,
+        mint: w.mint,
+        issuer: w.issuer,
+        symbol: w.symbol,
+        priceUsd: w.suspect.priceUsd,
+        referenceUsd: ref,
+        sharesPerToken: w.sharesPerToken,
+        gapPct: w.suspect.gapPct,
+        reserveUsd: w.reserveUsd,
+        peerShareUsd: wrappers
+          .filter((o) => o.mint !== w.mint && o.priceUsd !== null && o.sharesPerToken > 0)
+          .map((o) => Math.round(((o.priceUsd as number) / o.sharesPerToken) * 100) / 100),
+        reason: w.suspect.reason,
+      })
+      warnings.push(
+        `${u.stock.id}: ${w.symbol} price ${w.suspect.priceUsd} USD implausible (${w.suspect.gapPct}%), held off the board`,
+      )
+    }
     stocks.push({
       id: u.stock.id,
       name: u.stock.name,
@@ -365,6 +421,7 @@ export async function scanQuotes(
   return {
     quotes: { generatedAt: now.toISOString(), attribution: 'Data provided by CoinGecko', origin: 'live', stocks },
     warnings,
+    anomalies,
     calls: 1 + tp.calls,
   }
 }

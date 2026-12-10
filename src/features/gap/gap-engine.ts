@@ -159,6 +159,19 @@ export interface WrapperQuote {
   image?: string
   /** The issuer's CoinGecko image, when it has one. */
   issuerImage?: string
+  /**
+   * Set when CoinGecko's price was implausible and nothing on the board confirmed it (#80). The
+   * price is then moved here and `priceUsd` is null, so older apps fold the wrapper as unpriced.
+   */
+  suspect?: SuspectPrice
+}
+
+export interface SuspectPrice {
+  /** CoinGecko's price for one token, as received. */
+  priceUsd: number
+  /** The gap that price would make, in percent. */
+  gapPct: number
+  reason: 'implausible-gap'
 }
 
 export interface Reference {
@@ -167,7 +180,7 @@ export interface Reference {
   at: Date
 }
 
-export type GapState = 'ok' | 'no-price' | 'thin' | 'market-closed'
+export type GapState = 'ok' | 'no-price' | 'thin' | 'market-closed' | 'suspect'
 
 export interface GapReading {
   quote: WrapperQuote
@@ -179,6 +192,47 @@ export interface GapReading {
   fairTokenUsd: number
   reference: { label: 'live' | 'last-close'; at: Date }
   redemption: Redemption
+}
+
+// ---------------------------------------------------------------------------------------------
+// Plausibility (#80)
+// ---------------------------------------------------------------------------------------------
+
+/** A gap wider than this, in percent, needs another wrapper of the same stock to back it up. */
+export const SUSPECT_GAP_PCT = 25
+/** Two wrappers back each other up when their prices per share agree within this, in percent. */
+export const PEER_AGREE_PCT = 10
+
+/**
+ * Marks prices no pool could fill. On 10 Dec 2026 CoinGecko's onchain token price for Backpack's
+ * SKHY read $110,112.68 while every pool traded near $133 and the share was $132.11: a +82,474% gap
+ * on a deep pool, which the thin-pool rule cannot catch. A priced wrapper on a pool of at least
+ * THIN_POOL_USD whose gap passes SUSPECT_GAP_PCT is kept only if another such wrapper of the same
+ * stock prices the share within PEER_AGREE_PCT of it (a real dislocation moves every wrapper).
+ * Otherwise its price moves to `suspect` and `priceUsd` becomes null. Pure and idempotent.
+ */
+export function screenImplausible(wrappers: WrapperQuote[], refUsd: number): WrapperQuote[] {
+  const perShare = (w: WrapperQuote) =>
+    w.priceUsd !== null && !w.suspect && w.sharesPerToken > 0 && (w.reserveUsd ?? 0) >= THIN_POOL_USD
+      ? w.priceUsd / w.sharesPerToken
+      : null
+  if (!(refUsd > 0)) return wrappers
+  return wrappers.map((w) => {
+    const share = perShare(w)
+    if (share === null || w.priceUsd === null) return w
+    const gapPct = (share / refUsd - 1) * 100
+    if (Math.abs(gapPct) <= SUSPECT_GAP_PCT) return w
+    const backed = wrappers.some((o) => {
+      const other = o.mint === w.mint ? null : perShare(o)
+      return other !== null && Math.abs(other / share - 1) * 100 <= PEER_AGREE_PCT
+    })
+    if (backed) return w
+    return {
+      ...w,
+      priceUsd: null,
+      suspect: { priceUsd: w.priceUsd, gapPct: Math.round(gapPct * 100) / 100, reason: 'implausible-gap' },
+    }
+  })
 }
 
 /** The end of the last regular NYSE session before `t` (holidays and weekends skipped). */
@@ -197,6 +251,7 @@ export function readGap(quote: WrapperQuote, ref: Reference, now: Date): GapRead
   const gap = quote.priceUsd === null ? null : quote.priceUsd / fairTokenUsd - 1
   let state: GapState = 'ok'
   if (!issuer.quoted(session)) state = 'market-closed'
+  else if (quote.suspect) state = 'suspect'
   else if (quote.priceUsd === null) state = 'no-price'
   else if (quote.reserveUsd === null || quote.reserveUsd < THIN_POOL_USD) state = 'thin'
   const age = now.getTime() - ref.at.getTime()

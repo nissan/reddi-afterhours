@@ -1999,6 +1999,53 @@
         "README.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-10-implausible-gap-skhy",
+      "source": "Nissan 10 Dec 18:00 AEDT: board screenshot of SKHY +82,474% ('a bug or an error we should capture and monitor it to see if it is useful to us'); chose 'Guard + anomaly log' on the decision card at 07:03 UTC.",
+      "asks": [
+        {
+          "id": "capture-skhy-gap",
+          "summary": "Find and record the cause of the SKHY +82,474% gap"
+        },
+        {
+          "id": "guard-and-monitor",
+          "summary": "Flag implausible gaps on the board and log them to judge whether any are real"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "capture-skhy-gap",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/80",
+          "body_sha256": "f261eb34742ebc902257404babda9fe1498794c34eb4229ca8bed4bd952fadd6"
+        },
+        {
+          "ask": "guard-and-monitor",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/80",
+          "body_sha256": "f261eb34742ebc902257404babda9fe1498794c34eb4229ca8bed4bd952fadd6"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/80",
+      "owner": "Claude Code (Opus 5.5, cloud session) on claude/project-thread-fimnhh",
+      "owned_paths": [
+        "src/features/gap/gap-engine.ts",
+        "src/features/gap/scan.ts",
+        "src/features/gap/quotes.ts",
+        "src/features/gap/history.ts",
+        "src/features/gap/act.ts",
+        "src/features/gap/gap-feature-board.tsx",
+        "src/features/gap/ui/gap-format.ts",
+        "src/features/gap/implausible.test.ts",
+        "supabase/functions/_shared/*",
+        "supabase/functions/gapwatch/index.ts",
+        "supabase/migrations/20261210000000_gapwatch_anomalies.sql",
+        "planning/intake.json",
+        "planning/graph.json",
+        "docs/issues/*"
+      ]
     }
   ]
 }

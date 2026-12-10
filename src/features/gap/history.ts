@@ -6,6 +6,7 @@
 import {
   ISSUERS,
   newYorkParts,
+  screenImplausible,
   sessionAt,
   THIN_POOL_USD,
   type IssuerId,
@@ -118,7 +119,7 @@ export function outcomesForOpen(scans: ScanRow[], nyDate: string): GapOutcome[] 
   for (const scan of closedPeriod) {
     const { session } = sessionAt(scan.at) // once per scan, not per wrapper
     for (const stock of scan.payload.stocks) {
-      for (const w of stock.wrappers) {
+      for (const w of screenImplausible(stock.wrappers, stock.reference.priceUsd)) {
         const r = trustedGap(w, stock.reference.priceUsd, session)
         if (!r || w.priceUsd === null) continue
         const prev = peaks.get(w.mint)
@@ -132,7 +133,7 @@ export function outcomesForOpen(scans: ScanRow[], nyDate: string): GapOutcome[] 
   const out: GapOutcome[] = []
   const checkSession = sessionAt(check.at).session
   for (const stock of check.payload.stocks) {
-    for (const w of stock.wrappers) {
+    for (const w of screenImplausible(stock.wrappers, stock.reference.priceUsd)) {
       const peak = peaks.get(w.mint)
       if (!peak || Math.abs(peak.gap) * 100 < MIN_RECORDED_GAP_PCT) continue
       const r = trustedGap(w, stock.reference.priceUsd, checkSession)
