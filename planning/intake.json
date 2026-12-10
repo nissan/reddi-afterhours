@@ -2046,6 +2046,45 @@
         "planning/graph.json",
         "docs/issues/*"
       ]
+    },
+    {
+      "id": "2026-12-10-skhy-demo-beat",
+      "source": "Nissan 10 Dec 18:05 AEDT: 'once we fix this its a good story for our submission video ... keep the screenshot'; 18:47 AEDT: 'yes do that' to replaying the 10 Dec reading for the after shot. 19:02 AEDT: 'we need a better message than \"data suspect\" its too vague and doesnt explain'.",
+      "asks": [
+        {
+          "id": "skhy-demo-beat",
+          "summary": "Before/after SKHY guard beat in the GapWatch demo script"
+        },
+        {
+          "id": "clearer-suspect-label",
+          "summary": "Replace the vague 'data suspect' wording with a line that explains why the price was set aside"
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "skhy-demo-beat",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/80",
+          "body_sha256": "f261eb34742ebc902257404babda9fe1498794c34eb4229ca8bed4bd952fadd6"
+        },
+        {
+          "ask": "clearer-suspect-label",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/80",
+          "body_sha256": "f261eb34742ebc902257404babda9fe1498794c34eb4229ca8bed4bd952fadd6"
+        }
+      ],
+      "state": "working",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/80",
+      "owner": "Claude Code (Opus 5.5, cloud session) on claude/project-thread-fimnhh",
+      "owned_paths": [
+        "docs/demo/DEMO-SCRIPT.md",
+        "planning/intake.json",
+        "docs/screenshots/skhy-82474-before.png",
+        "src/features/gap/act.ts",
+        "src/features/gap/implausible.test.ts",
+        "src/features/gap/ui/gap-format.ts"
+      ]
     }
   ]
 }

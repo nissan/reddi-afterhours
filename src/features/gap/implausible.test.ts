@@ -80,7 +80,10 @@ describe('implausible prices (#80)', () => {
     assert.equal(r.gap, null)
     assert.deepEqual(classify(r), [])
     assert.equal(actGate(r, DEFAULT_THRESHOLDS, 'buy').ok, false)
-    assert.match(foldedLabel(r), /^data suspect \(CoinGecko said \$110,112\.68/)
+    assert.equal(
+      foldedLabel(r),
+      'price set aside: CoinGecko quoted $110,112.68 a token, +82,474% against the share, and no other liquid wrapper trades near it',
+    )
   })
 
   it('is idempotent', () => {
