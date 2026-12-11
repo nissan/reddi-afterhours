@@ -22,8 +22,8 @@ Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the 
    (48 MB). On an x86_64 emulator, get the universal
    [gapwatch-v0.1.9.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.9/gapwatch-v0.1.9.apk)
    (145 MB) instead. Both are on the [v0.1.9 release](https://github.com/nissan/reddi-afterhours/releases/tag/v0.1.9).
-   v0.1.9 was checked on an x86_64 emulator on 11 Dec (live board, similar-gap history); the arm64 build was last
-   checked on a Seeker at v0.1.7 on 9 Dec: clean install, cold start, live board.
+   v0.1.9 was checked on a Seeker (arm64) and an x86_64 emulator on 11 Dec: install over USB, cold start, live board,
+   similar-gap history.
 2. **Install.** Allow installs from your browser or file manager, then open the APK.
 3. **Open.** GapWatch shows the live gap board straight away, with no sign-in needed to look.
 4. **Sign in and save.** On the Alerts tab, set your two lines and tap **Sign in with your wallet and
