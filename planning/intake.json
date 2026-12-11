@@ -2191,6 +2191,32 @@
         "planning/graph.json",
         "docs/issues/AH-028.md"
       ]
+    },
+    {
+      "id": "2026-12-11-readme-v019-shot6",
+      "source": "Judge pass for Nissan (10 Dec 22:37 UTC): the judged APK must match the video. v0.1.9 is the build the re-shot history scene was filmed on; README still linked v0.1.7.",
+      "asks": [
+        {
+          "id": "readme-v019-shot6",
+          "summary": "Point the README at the v0.1.9 APKs and bring demo script row 6 in line with the re-shot history scene."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "readme-v019-shot6",
+          "disposition": "issue",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code (Fable 5.2, cloud session, ReddiREDD project thread), builder",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+      "owned_paths": [
+        "README.md",
+        "docs/demo/DEMO-SCRIPT.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
