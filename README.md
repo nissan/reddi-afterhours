@@ -18,11 +18,12 @@ Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the 
 ## Judge path: four steps
 
 1. **Download.** On a phone or Seeker, get
-   [gapwatch-v0.1.7-arm64-v8a.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.7/gapwatch-v0.1.7-arm64-v8a.apk)
+   [gapwatch-v0.1.9-arm64-v8a.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.9/gapwatch-v0.1.9-arm64-v8a.apk)
    (48 MB). On an x86_64 emulator, get the universal
-   [gapwatch-v0.1.7.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.7/gapwatch-v0.1.7.apk)
-   (145 MB) instead. Both are on the [v0.1.7 release](https://github.com/nissan/reddi-afterhours/releases/tag/v0.1.7).
-   v0.1.7 was checked on a Seeker (arm64) and an x86_64 emulator on 9 Dec: clean install, cold start, live board.
+   [gapwatch-v0.1.9.apk](https://github.com/nissan/reddi-afterhours/releases/download/v0.1.9/gapwatch-v0.1.9.apk)
+   (145 MB) instead. Both are on the [v0.1.9 release](https://github.com/nissan/reddi-afterhours/releases/tag/v0.1.9).
+   v0.1.9 was checked on an x86_64 emulator on 11 Dec (live board, similar-gap history); the arm64 build was last
+   checked on a Seeker at v0.1.7 on 9 Dec: clean install, cold start, live board.
 2. **Install.** Allow installs from your browser or file manager, then open the APK.
 3. **Open.** GapWatch shows the live gap board straight away, with no sign-in needed to look.
 4. **Sign in and save.** On the Alerts tab, set your two lines and tap **Sign in with your wallet and
@@ -50,8 +51,8 @@ the test wallet reports "Verification successful" and Phantom shows no identity 
 
 | APK | SHA-256 |
 | --- | --- |
-| `gapwatch-v0.1.7-arm64-v8a.apk` | `79fa4b22eb2264b80bb14749c17d304eeb9253f6ea49e138df4387f19daf75ea` |
-| `gapwatch-v0.1.7.apk` (universal) | `fc1b46c826110b388e441014f6c14baaba65fcff2213cabb2f956fa224357b5f` |
+| `gapwatch-v0.1.9-arm64-v8a.apk` | `3c4201c2a62f5246f0454e268d6949ebf638c43c8552955b2619a77be51e542f` |
+| `gapwatch-v0.1.9.apk` (universal) | `fbe70a666bf34309525c1b647be549afb369eea1bd3abb01418260c33cc3cab5` |
 
 Both are signed with certificate SHA-256
 `BF:AA:30:9F:C4:6D:44:9F:0C:84:C2:F2:2D:23:79:BD:07:D8:AE:B8:CE:1B:E7:43:8D:59:05:0E:D5:67:D4:5B`.
