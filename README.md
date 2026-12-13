@@ -11,9 +11,9 @@ Why this matters, and what backs each token: [docs/PITCH.md](docs/PITCH.md).
 Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the official Solana Mobile
 `expo-kit-wallet` template (`npx solana-mobile@latest create`); the first commit is the untouched scaffold.
 
-| Gap board | Alerts, saved with a wallet signature | Home-screen widget | Gap alert |
-| --- | --- | --- | --- |
-| ![Gap board](docs/dapp-store/screenshots/01-board.png) | ![Alerts](docs/dapp-store/screenshots/05-saved.png) | ![Widget](docs/dapp-store/screenshots/06-widget.png) | ![Gap alert](docs/dapp-store/screenshots/07-notification.png) |
+| Gap board | Alerts, saved with a wallet signature | Home-screen widget |
+| --- | --- | --- |
+| ![Gap board](docs/dapp-store/screenshots/01-board.png) | ![Alerts](docs/dapp-store/screenshots/05-saved.png) | ![Widget](docs/dapp-store/screenshots/06-widget.png) |
 
 ## Judge path: four steps
 
@@ -26,13 +26,14 @@ Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the 
    similar-gap history.
 2. **Install.** Allow installs from your browser or file manager, then open the APK.
 3. **Open.** GapWatch shows the live gap board straight away, with no sign-in needed to look.
-4. **Sign in and save.** On the Alerts tab, set your two lines and tap **Sign in with your wallet and
-   save**, then approve in your wallet. Signing in signs a message only: no transaction and no fee.
-   Tip: if your wallet opens but shows no sign-in request, it was asleep; leave it open and tap the
+4. **Sign in and save.** On **Gaps**, tap the **sliders** at the top right (labelled **Alert settings**).
+   Set your two lines, scroll down and tap **Sign in with your wallet and
+   save**, then approve in your wallet. Look for **Saved** back in GapWatch. Signing in signs a message only: no transaction and no fee.
+   Tip: if your wallet opens but shows no sign-in request, it may have been asleep; leave it open and tap the
    button again.
 
-**See an alert now.** Real alerts wait for a gap to cross your line. To see one at once, tap **Send me a test
-alert** on the Alerts tab: it posts a notification labelled "Test alert" with today's widest gap, its session
+**See an alert now.** Real alerts wait for a gap to cross your line. To see one at once, scroll back up on **Alerts** and tap **Send me a test
+alert**. Allow notifications if asked. GapWatch posts a notification labelled "Test alert" with today's widest gap, its session
 and the CoinGecko attribution, and changes none of your settings.
 
 ![A GapWatch test alert landing on the phone](docs/screenshots/alert.gif)
@@ -57,8 +58,7 @@ the test wallet reports "Verification successful" and Phantom shows no identity 
 Both are signed with certificate SHA-256
 `BF:AA:30:9F:C4:6D:44:9F:0C:84:C2:F2:2D:23:79:BD:07:D8:AE:B8:CE:1B:E7:43:8D:59:05:0E:D5:67:D4:5B`.
 
-**Demo video (≤3 min):** link added at submission. It shows the wallet sign-in on an Android emulator with
-Phantom or Solflare, the live gap board and an alert.
+**Wallet verification.** The table above records v0.1.5 results. The v0.1.9 checks listed in step 1 cover launch and data display.
 
 ## What it does
 
@@ -144,6 +144,11 @@ Endpoints: `GET /quotes` (cached board), `POST /scan` (cron only), `POST /watchl
 `GET /dd-card` and `GET /dd-quote` (`?mint=` of a wrapper on the board) and `POST /dd-run` (paid, off by default).
 
 ## Limits
+
+- The test button posts a local example immediately. A real alert requires a qualifying scan. The
+  Genesis tier changes backend scan frequency, while Android schedules checks on the phone.
+- The optional due-diligence card asks the GapWatch backend for a [Reddi-REDD](https://github.com/nissan/reddi-redd)
+  brief. The board, wallet save and local alerts work independently of that service.
 
 - A gap is not a forecast. Weekend token moves point the right way about as often as guessing "up"
   (see [docs/PITCH.md](docs/PITCH.md)). Alerts say "cheaper than your band", never "will rise".
