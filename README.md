@@ -60,7 +60,16 @@ the test wallet reports "Verification successful" and Phantom shows no identity 
 Both are signed with certificate SHA-256
 `BF:AA:30:9F:C4:6D:44:9F:0C:84:C2:F2:2D:23:79:BD:07:D8:AE:B8:CE:1B:E7:43:8D:59:05:0E:D5:67:D4:5B`.
 
-**Wallet verification.** The table above records v0.1.5 results. The v0.1.9 checks listed in step 1 cover launch and data display.
+**Wallet verification on v0.1.9 (13 Dec).** The release APK (digest above) was installed fresh on an Android 15
+emulator and run with Solflare 2.33.3. Approve: "✓ Saved" and "Saved for 8YMg…cLNi." Decline in the wallet:
+"Sign-in cancelled in your wallet. Nothing was saved." Wallet left unanswered: "Couldn't reach your wallet. Open
+and unlock it, then try again." The test alert arrived with its Open, Snooze 1h and Adjust band actions. The table
+above records the v0.1.5 runs, which are the latest for Phantom.
+
+Two things to know. GapWatch waits about 30 seconds for the wallet after you tap the button, so approve promptly;
+with two wallets installed, Android first asks which one to open and that uses part of the wait. Your two lines
+are kept on the phone for local alerts as soon as you change them. The signature is what saves them to the
+backend for your wallet, and "Nothing was saved" refers to that signed save.
 
 ## What it does
 
