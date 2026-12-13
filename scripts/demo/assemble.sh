@@ -51,12 +51,28 @@ grep -E '^\| [0-9]+ \|' "$root/docs/demo/DEMO-SCRIPT.md" | while IFS='|' read -r
   [ -f "$voice" ] || { echo "missing $voice" >&2; exit 1; }
   vlen=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$voice")
   dur=$(python3 -c "print(round($vlen + 0.8, 2))")
+  # Optional timing for the December 11 takes only. The sign-in sheet is visible at 12 s.
+  timing=""
+  if [ "${V019_TAKES:-0}" = 1 ]; then
+    extra=0
+    case "$shot" in
+      02-board|05-pins|06-history|07-holdings|10-close) clip="$video/$shot.v019.mp4" ;;
+    esac
+    case "$shot" in
+      03-signin) timing="setpts=PTS+gte(T\,12.10)*3/TB,fps=30,"; extra=3 ;;
+      04-alert) timing="setpts=PTS+gte(T\,9)*2/TB,fps=30,"; extra=2 ;;
+      06-history) extra=6 ;;
+    esac
+    dur=$(python3 -c "print(round($dur + $extra, 2))")
+  fi
   # Hold the last frame if the shot is shorter than the voice.
   ffmpeg -nostdin -y -loglevel error -i "$clip" -i "$voice" -i "$work/$n-caption.png" -filter_complex \
-    "[0:v]tpad=stop_mode=clone:stop_duration=$dur,trim=duration=$dur,setpts=PTS-STARTPTS,scale=-2:1000,pad=1920:1080:(ow-iw)/2+240:(oh-ih)/2:color=$bg[p];[p][2:v]overlay=x=110:y=(H-h)/2,format=yuv420p,fps=30[v];[1:a]apad=whole_dur=$dur,aresample=48000[a]" \
+    "[0:v]${timing}tpad=stop_mode=clone:stop_duration=$dur,trim=duration=$dur,setpts=PTS-STARTPTS,scale=-2:1000,pad=1920:1080:(ow-iw)/2+240:(oh-ih)/2:color=$bg[p];[p][2:v]overlay=x=110:y=(H-h)/2,format=yuv420p,fps=30[v];[1:a]apad=whole_dur=$dur,aresample=48000[a]" \
     -map "[v]" -map "[a]" -t "$dur" -c:v libx264 -preset veryfast -crf 18 -c:a aac -ac 2 "$work/$n.mp4"
   echo "file '$n.mp4'" >> "$list"
 done
 card "$work/99-end.mp4" 3; echo "file '99-end.mp4'" >> "$list"
 ffmpeg -nostdin -y -loglevel error -f concat -safe 0 -i "$list" -c copy "$cap/gapwatch-demo-$kind.mp4"
-ffprobe -v error -show_entries format=duration -of csv=p=0 "$cap/gapwatch-demo-$kind.mp4" | xargs printf 'Wrote %s (%.0f s)\n' "$cap/gapwatch-demo-$kind.mp4"
+duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$cap/gapwatch-demo-$kind.mp4")
+printf 'Wrote %s (%s s)\n' "$cap/gapwatch-demo-$kind.mp4" "$duration"
+python3 -c 'import sys; sys.exit("Long Tail limit exceeded: re-time the cut") if float(sys.argv[1]) > 180 else None' "$duration"

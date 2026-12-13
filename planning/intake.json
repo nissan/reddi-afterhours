@@ -2217,6 +2217,34 @@
         "docs/demo/DEMO-SCRIPT.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-13-judge-polish",
+      "source": "Owner request on 13 December 2026 to fix review findings, add regression tests and retain the full three-minute product demo.",
+      "asks": [
+        {
+          "id": "judge-polish-11",
+          "summary": "Correct mobile judge navigation, screenshots, optional research disclosure and alert demo evidence with regression coverage."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "judge-polish-11",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "disposition": "issue",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        }
+      ],
+      "state": "working",
+      "owner": "OpenAI Codex GPT-6 builder",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+      "owned_paths": [
+        "docs/demo/DEMO-SCRIPT.md",
+        "scripts/demo/assemble.sh",
+        "tests/test_judge_path.py",
+        "README.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
