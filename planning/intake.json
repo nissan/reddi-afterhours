@@ -2270,6 +2270,31 @@
         "README.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-13-wallet-v019-evidence",
+      "source": "Owner chose on 13 December 2026 to re-run the wallet checks on v0.1.9 before submitting, and took part at the wallet prompts.",
+      "asks": [
+        {
+          "id": "wallet-v019-evidence",
+          "summary": "Record the v0.1.9 wallet approve, decline and timeout results and the 30-second wait in the README."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "wallet-v019-evidence",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "disposition": "issue",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code claude-fable-5-2 builder",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+      "owned_paths": [
+        "README.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
