@@ -2245,6 +2245,31 @@
         "README.md",
         "planning/intake.json"
       ]
+    },
+    {
+      "id": "2026-12-13-demo-video-link",
+      "source": "Owner approved the YouTube upload on 13 December 2026 and asked for the verified watch link in the README.",
+      "asks": [
+        {
+          "id": "demo-video-link",
+          "summary": "Link the uploaded demo video near the top of the README and list the history endpoint."
+        }
+      ],
+      "mappings": [
+        {
+          "ask": "demo-video-link",
+          "issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+          "disposition": "issue",
+          "body_sha256": "d25d452a43e3f8d0bf6a78a22a66b09865c7a7a89f036a5ec64abb25dc600c3e"
+        }
+      ],
+      "state": "working",
+      "owner": "Claude Code claude-fable-5-2 builder",
+      "active_issue": "https://github.com/nissan/reddi-afterhours/issues/11",
+      "owned_paths": [
+        "README.md",
+        "planning/intake.json"
+      ]
     }
   ]
 }
