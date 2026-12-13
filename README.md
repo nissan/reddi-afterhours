@@ -2,6 +2,8 @@
 
 **After-hours drift alerts for tokenized stocks on Solana, built for Solana Mobile.**
 
+**[Watch the GapWatch demo (2:57)](https://youtu.be/gql7tPbwVKQ)** with English captions. It shows the Solflare sign-in, a test alert, similar-gap history and a Jupiter quote check.
+
 Tokenized stocks (xStocks, Ondo, Backpack, Securitize) trade on Solana around the clock. The real shares
 don't. When the issuer's mint and redeem machinery is idle (nights, weekends, holidays), the on-chain price
 can drift from the share. GapWatch shows that gap per issuer, says whether it means anything (thin pool,
@@ -67,7 +69,8 @@ Both are signed with certificate SHA-256
   (pre-market, after hours, overnight, weekend, holiday), pool size, and whether that issuer's redemption
   is open now.
 - **How similar gaps closed.** The board and alerts show how past gaps of the same kind closed at the next
-  open, recorded from our own scans.
+  open, from CoinGecko's hourly token history for weekend and overnight gaps (labelled as backfilled)
+  and from our own scans.
 - **Holdings and one-tap swaps.** The app shows the connected wallet's tokenized-stock holdings in dollars.
   From an alert, Act or Reduce builds a Jupiter swap that you review and sign in your wallet through
   Mobile Wallet Adapter.
@@ -92,6 +95,7 @@ this repository.
 | `/rwas/{id}?tokens=true` | The Solana mints for each stock and their issuer (`platforms.solana`, `issuer_details`) | Once a day |
 | `/derivatives/underlyings?rwa_ids=…&underlying_type=rwa` | The reference share price (`current_price`) | Every scan |
 | `/onchain/simple/networks/solana/token_price/{mints}?include_total_reserve_in_usd=true` | Each wrapper's on-chain price and pool reserve | Every scan, one batched call |
+| `/onchain/networks/solana/tokens/{mint}/ohlcv/hour` | Hourly token history that fills the similar-gap record for weekend and overnight gaps | Backfill, on demand |
 
 A scan is 2 calls every 5 minutes (about 17.5k a month). Seeker Genesis Token holders get a 1-minute
 board, scanned only while one is watching. Every price in the app shows "Data provided by CoinGecko" with a
