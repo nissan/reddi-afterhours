@@ -10,7 +10,7 @@ can drift from the share. GapWatch shows that gap per issuer, says whether it me
 market closed, redemption open or closed), and alerts you on the lock screen when it crosses your line.
 Why this matters, and what backs each token: [docs/PITCH.md](docs/PITCH.md).
 
-Seeker Mobile track entry for the CoinGecko Long Tail hackathon. Built from the official Solana Mobile
+Seeker Mobile track entry for the CoinGecko Long Tail hackathon, submitted 13 December 2026 ([what was submitted](docs/SUBMISSION.md), [why it exists in one minute](https://youtu.be/xGnA_x44Oss)). The hackathon has ended and the project is parked; [the handoff](handoff/START-HERE.md) says how to pick it up. Built from the official Solana Mobile
 `expo-kit-wallet` template (`npx solana-mobile@latest create`); the first commit is the untouched scaffold.
 
 | Gap board | Alerts, saved with a wallet signature | Home-screen widget |
