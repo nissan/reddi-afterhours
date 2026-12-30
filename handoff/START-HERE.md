@@ -34,7 +34,7 @@ Nothing here spends real money. The signing keystore, the CoinGecko key and all 
 | Act only on discounts that fill; record a funded wallet rejecting | [#75](https://github.com/nissan/reddi-afterhours/issues/75) | A funded demo wallet and owner approval |
 | Show when the share price behind a gap last changed | [#76](https://github.com/nissan/reddi-afterhours/issues/76) | Builder |
 | Push alerts through a messaging service | [#7](https://github.com/nissan/reddi-afterhours/issues/7) | Owner's project |
-| Offer the gap scan as a paid service to other agents | The Reddi Agent Protocol roadmap | Owner decision |
+| Offer the gap scan as a paid service to other agents | [reddi-agent-protocol #1538](https://github.com/nissan/reddi-agent-protocol/issues/1538) | Owner decision |
 
 ## Rules that still apply
 
